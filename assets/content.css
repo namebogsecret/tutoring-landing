@@ -251,3 +251,4 @@ html[data-font="grotesk"] .subhero h1 em { font-style: normal; }
   .tap44 #book .book-inner { gap: 18px; }
   .tap44 #book .book-card { order: -1; }
 }
+.tap44 .nav-cta { flex-shrink: 0; white-space: nowrap; }

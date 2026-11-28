@@ -257,6 +257,13 @@ TAP44_PAGES = {"/physics-tutor-online/", "/en/physics-tutor-online/"}
 # Английские страницы без русской обвязки (шапка/подвал/без блока страницы репетитора).
 EN_ONLY_PAGES = {"/en/physics-tutor-online/"}
 
+# Пара tap44: заход по /…#book — после догрузки шрифтов/виджетов страница «уезжает», доводим один раз
+# (если посетитель сам ещё не листал).
+BOOK_ARRIVE = """<script>(function(){if(location.hash!=="#book")return;var u=false;
+["touchstart","wheel","keydown"].forEach(function(n){addEventListener(n,function(){u=true},{passive:true,once:true})});
+function go(){var b=document.getElementById("book");if(b&&!u)b.scrollIntoView({behavior:"instant",block:"start"})}
+addEventListener("load",function(){go();setTimeout(go,600);if(document.fonts)document.fonts.ready.then(go)})})();</script>"""
+
 # ── page assembly ────────────────────────────────────────────────────────
 def build_page(p):
     body = p["body_html"] if "body_html" in p else open(os.path.join(HERE, p["body"]), encoding="utf-8").read()
@@ -297,6 +304,8 @@ def build_page(p):
     content = f'{body}\n\n{"" if p["url"] == "/exam-prep-online/" or en_only else tutor_block(p["lang"])}'
     if p["url"] in MAIN_PAGES:
         content = f"<main>\n{content}\n</main>"
+    if p["url"] in TAP44_PAGES:
+        content += "\n" + BOOK_ARRIVE
     canonical = BASE + p["url"]
     html_lang = p["lang"]
     no_cta = bool(p.get("no_cta"))

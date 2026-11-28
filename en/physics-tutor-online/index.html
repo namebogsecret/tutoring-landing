@@ -341,6 +341,10 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
 
 
 </main>
+<script>(function(){if(location.hash!=="#book")return;var u=false;
+["touchstart","wheel","keydown"].forEach(function(n){addEventListener(n,function(){u=true},{passive:true,once:true})});
+function go(){var b=document.getElementById("book");if(b&&!u)b.scrollIntoView({behavior:"instant",block:"start"})}
+addEventListener("load",function(){go();setTimeout(go,600);if(document.fonts)document.fonts.ready.then(go)})})();</script>
 
 <footer class="footer band">
   <div class="wrap" style="display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px 32px;padding-block:56px;">
