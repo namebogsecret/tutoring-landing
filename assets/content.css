@@ -236,3 +236,18 @@ html[data-font="grotesk"] .subhero h1 em { font-style: normal; }
 @media (max-width: 480px) {
   .spec-table.spec-fit th, .spec-table.spec-fit td { padding: 10px 5px; font-size: 13px; letter-spacing: 0; text-transform: none; overflow-wrap: break-word; hyphens: auto; }
 }
+
+/* ---- пара «репетитор по физике онлайн» RU/EN (только body.tap44) ---- */
+.tap44 .lang-switch { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-weight: 600; font-size: 15px; }
+.tap44 #book { scroll-margin-top: 62px; }
+@media (max-width: 767.98px) {
+  .tap44 a, .tap44 button, .tap44 summary { min-height: 44px; min-width: 44px; }
+  .tap44 .crumbs a, .tap44 .prose p a, .tap44 .prose li a, .tap44 .fine a, .tap44 .faq-a a,
+  .tap44 .footer a, .tap44 .net-band a { display: inline-flex; align-items: center; }
+  .tap44 .footer a.btn { display: flex; }
+  .tap44 .crumbs { padding-top: 6px; }
+  .tap44 .subhero { padding-top: 16px; }
+  .tap44 #book { padding-top: 24px; }
+  .tap44 #book .book-inner { gap: 18px; }
+  .tap44 #book .book-card { order: -1; }
+}

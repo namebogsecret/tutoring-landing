@@ -19,7 +19,22 @@ TODAY = "2026-11-07"
 HOME_LASTMOD = "2026-11-28"   # index.html ведётся руками; дата его последней правки
 
 # ── shared nav ───────────────────────────────────────────────────────────
-def nav(no_cta=False, lang="en", has_book=False):
+def nav(no_cta=False, lang="en", has_book=False, en_only=False):
+    if en_only:
+        # EN-двойник: без пакетов/цен; кнопка ведёт прямо в Calendly
+        return """<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/">
+      <span class="brand-mark">VP</span>
+      <span class="brand-name"><b>Vladimir Podlevskikh</b></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/#method">Method</a>
+      <a href="/blog/">Blog</a>
+    </nav>
+    <a class="btn btn-primary btn-sm nav-cta" data-cta="calendly" href="#">Diagnostic →</a>
+  </div>
+</header>"""
     if lang == "ru" and not no_cta:
         # RU-страницы: русские подписи; кнопка ведёт в блок записи ЭТОЙ страницы,
         # а если его нет — прямо в Calendly (раньше уводила на англоязычную главную).
@@ -84,7 +99,7 @@ def net_band():
             'justify-content:center;max-width:860px;margin:0 auto">' + links + '</nav></div>')
 
 # ── shared footer (rich internal + network links on every page) ──────────
-def footer(lang, no_cta=False, lastmod=None, math=True):
+def footer(lang, no_cta=False, lastmod=None, math=True, en_only=False):
     # math=False для /answers/ (страницы замеров): их HTML не должен меняться.
     math_links = ('\n        <a href="/ege-math/" style="color:var(--muted);">Подготовка к ЕГЭ по математике</a>'
                   '\n        <a href="/oge-math/" style="color:var(--muted);">Подготовка к ОГЭ по математике</a>') if math else ""
@@ -108,10 +123,25 @@ def footer(lang, no_cta=False, lastmod=None, math=True):
              "Structured online preparation for IB, AP, SAT, A-Level, IGCSE &amp; ЕГЭ." if lang == "en" else
              "Физик МГУ · 23 года частного преподавания · 350+ учеников · 200/200 на обоих экзаменах US Praxis (физика и математика).\n        "
              "Структурированная онлайн-подготовка к IB, AP, SAT, A-Level, IGCSE и ЕГЭ.")
+    book_lbl = ("Book a diagnostic" if en_only else
+                "Book a free diagnostic" if lang == "en" else "Записаться на диагностику")
+    programmes = f"""        <a href="/ib-physics-tutor/" style="color:var(--muted);">IB Physics Tutor</a>
+        <a href="/ap-physics-tutor/" style="color:var(--muted);">AP Physics Tutor</a>
+        <a href="/igcse-physics-0625/" style="color:var(--muted);">IGCSE Physics 0625 Tutor</a>
+        <a href="/physics-tutor-online/" style="color:var(--muted);">Репетитор по физике онлайн</a>
+        <a href="/ege-physics/" style="color:var(--muted);">Подготовка к ЕГЭ по физике</a>{math_links}
+        <a href="/olympiad-physics/" style="color:var(--muted);">Подготовка к олимпиадам</a>
+        <a href="/russian-tutor-abroad/" style="color:var(--muted);">Русскоязычным за рубежом</a>
+        <a href="/exam-prep-online/" style="color:var(--muted);">Подготовка к экзаменам онлайн</a>"""
+    if en_only:
+        programmes = """        <a href="/ib-physics-tutor/" style="color:var(--muted);">IB Physics Tutor</a>
+        <a href="/ap-physics-tutor/" style="color:var(--muted);">AP Physics Tutor</a>
+        <a href="/igcse-physics-0625/" style="color:var(--muted);">IGCSE Physics 0625 Tutor</a>
+        <a href="/physics-tutor-online/" lang="ru" hreflang="ru" style="color:var(--muted);">Репетитор по физике онлайн (in Russian)</a>"""
     contact_html = "" if no_cta else f"""
       <div class="toc-lbl" style="margin:22px 0 12px;">{cont}</div>
       <div style="display:grid;gap:9px;font-size:14px;">
-        <a class="btn btn-primary btn-sm" data-cta="calendly" href="#" style="justify-content:center;">📅 {"Book a free diagnostic" if lang == "en" else "Записаться на диагностику"}</a>
+        <a class="btn btn-primary btn-sm" data-cta="calendly" href="#" style="justify-content:center;">📅 {book_lbl}</a>
         <div style="display:flex;gap:14px;margin-top:4px;">
           <a data-cta="telegram" href="#" style="color:var(--muted);">Telegram</a>
           <a data-cta="whatsapp" href="#" style="color:var(--muted);">WhatsApp</a>
@@ -134,14 +164,7 @@ def footer(lang, no_cta=False, lastmod=None, math=True):
     <div>
       <div class="toc-lbl" style="margin-bottom:14px;">{progr}</div>
       <div style="display:grid;gap:9px;font-size:14px;">
-        <a href="/ib-physics-tutor/" style="color:var(--muted);">IB Physics Tutor</a>
-        <a href="/ap-physics-tutor/" style="color:var(--muted);">AP Physics Tutor</a>
-        <a href="/igcse-physics-0625/" style="color:var(--muted);">IGCSE Physics 0625 Tutor</a>
-        <a href="/physics-tutor-online/" style="color:var(--muted);">Репетитор по физике онлайн</a>
-        <a href="/ege-physics/" style="color:var(--muted);">Подготовка к ЕГЭ по физике</a>{math_links}
-        <a href="/olympiad-physics/" style="color:var(--muted);">Подготовка к олимпиадам</a>
-        <a href="/russian-tutor-abroad/" style="color:var(--muted);">Русскоязычным за рубежом</a>
-        <a href="/exam-prep-online/" style="color:var(--muted);">Подготовка к экзаменам онлайн</a>
+{programmes}
       </div>
     </div>
     <div>
@@ -155,7 +178,7 @@ def footer(lang, no_cta=False, lastmod=None, math=True):
     </div>
     <div class="loc" style="grid-column:1/-1;">© <span data-year>2026</span> Vladimir Podlevskikh · {loc} · {upd_lbl}: {upd}</div>
   </div>
-</footer>""" + ("" if no_cta else net_band())
+</footer>""" + ("" if no_cta or en_only else net_band())
 
 # ── visible FAQ + FAQPage JSON-LD from one list ──────────────────────────
 def render_faq(faq, heading):
@@ -227,7 +250,12 @@ def tutor_block(lang):
 # /answers/ сюда не добавлять: это страницы замеров.
 MAIN_PAGES = {"/ap-physics-tutor/", "/ib-physics-tutor/", "/igcse-physics-0625/", "/ege-physics/",
               "/olympiad-physics/", "/physics-tutor-online/", "/russian-tutor-abroad/",
-              "/ege-math/", "/oge-math/"}
+              "/ege-math/", "/oge-math/", "/en/physics-tutor-online/"}
+
+# Пара RU/EN «репетитор по физике онлайн»: цели нажатия ≥44px (CSS .tap44 в content.css).
+TAP44_PAGES = {"/physics-tutor-online/", "/en/physics-tutor-online/"}
+# Английские страницы без русской обвязки (шапка/подвал/без блока страницы репетитора).
+EN_ONLY_PAGES = {"/en/physics-tutor-online/"}
 
 # ── page assembly ────────────────────────────────────────────────────────
 def build_page(p):
@@ -265,13 +293,15 @@ def build_page(p):
                 '.top-cta{display:none}'
                 '@media(max-width:680px){.top-cta{display:inline-flex;margin-left:auto;white-space:nowrap}'
                 '.nav-inner{gap:10px}.brand-name{font-size:13px}}</style>\n') if fast_head else ""
-    content = f'{body}\n\n{"" if p["url"] == "/exam-prep-online/" else tutor_block(p["lang"])}'
+    en_only = p["url"] in EN_ONLY_PAGES
+    content = f'{body}\n\n{"" if p["url"] == "/exam-prep-online/" or en_only else tutor_block(p["lang"])}'
     if p["url"] in MAIN_PAGES:
         content = f"<main>\n{content}\n</main>"
     canonical = BASE + p["url"]
     html_lang = p["lang"]
     no_cta = bool(p.get("no_cta"))
-    nav_html = nav(no_cta, html_lang, 'id="book"' in body)
+    nav_html = nav(no_cta, html_lang, 'id="book"' in body, en_only)
+    body_class = ' class="tap44"' if p["url"] in TAP44_PAGES else ""
     if fast_head:
         # CTA на первом экране телефона (360×800): раньше ссылка к репетитору была в 2800–12000 px ниже.
         # data-tutor-src="top-<страница>" → site.js шлёт cta-to-tutor-answers-top-<страница> (префикс клики_к_репетитору).
@@ -314,7 +344,7 @@ def build_page(p):
 <link rel="stylesheet" href="/assets/content.css" />
 {fast_css}<noscript><style>.reveal{{opacity:1!important;transform:none!important;}}</style></noscript>
 </head>
-<body>
+<body{body_class}>
 
 {nav_html}
 
@@ -322,7 +352,7 @@ def build_page(p):
 
 {content}
 
-{footer(html_lang, no_cta, p.get("lastmod"), math=not p["url"].startswith("/answers/"))}
+{footer(html_lang, no_cta, p.get("lastmod"), math=not p["url"].startswith("/answers/"), en_only=en_only)}
 
 <script src="/assets/site.js"{" defer" if fast_head else ""}></script>
 

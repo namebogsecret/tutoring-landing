@@ -136,9 +136,37 @@ PAGES = [
   ],
 },
 
+# ═══ Physics tutor online (EN twin of /physics-tutor-online/) ═══
+{
+  "url": "/en/physics-tutor-online/", "lang": "en", "body": "src/en-physics-tutor-online.html", "lastmod": "2026-11-29",
+  "alternates": [("ru", "/physics-tutor-online/"), ("en", "/en/physics-tutor-online/"),
+                 ("x-default", "/en/physics-tutor-online/")],
+  "title": "Physics Tutor Online, 1:1 — MSU Physicist, Praxis 200/200",
+  "desc": "Online one-to-one physics tutor: IB, AP, SAT, A-level, IGCSE 0625, ЕГЭ and ОГЭ. MSU physicist, 23 years of private tutoring, 350+ students.",
+  "og_title": "Physics Tutor Online — Vladimir Podlevskikh (MSU physicist)",
+  "crumbs": [("Home", "/"), ("Physics tutor online", None)],
+  "jsonld": [service("Online physics tutoring",
+                     "Online one-to-one physics lessons in English or Russian: IB, AP, SAT, A-level, Cambridge IGCSE Physics 0625, ЕГЭ, ОГЭ, ДВИ and olympiads.")],
+  "faq_heading": "Physics tutoring — common questions",
+  "faq": [
+    ('Which physics exams and programmes do you teach?',
+     'ЕГЭ, ОГЭ, ДВИ and olympiads; IB, AP, SAT and A-level; Cambridge IGCSE Physics 0625; AQA, Pearson Edexcel and OCR specifications.'),
+    ('What language are the lessons in?',
+     'Lessons are taught in English or in Russian.'),
+    ('Where do lessons take place?',
+     'Online and one-to-one, with students worldwide (GMT+2/+3).'),
+    ('What is your background?',
+     "I graduated from the Faculty of Physics of Lomonosov Moscow State University in 2006 (WES equivalent: US Bachelor's and Master's degrees). I have 23 years of private tutoring and have taught 350+ students."),
+    ('Do you have an external check of your subject knowledge?',
+     'Yes. I scored 200/200 on Praxis Physics 5266 (9 May 2025) and 200/200 on Praxis Mathematics 5165 (11 July 2025).'),
+  ],
+},
+
 # ═══════════════ PILLAR 3 — Репетитор по физике онлайн (RU) ═══════════════
 {
-  "url": "/physics-tutor-online/", "lang": "ru", "body": "src/physics-tutor-online.html", "lastmod": "2026-11-28",
+  "url": "/physics-tutor-online/", "lang": "ru", "body": "src/physics-tutor-online.html", "lastmod": "2026-11-29",
+  "alternates": [("ru", "/physics-tutor-online/"), ("en", "/en/physics-tutor-online/"),
+                 ("x-default", "/en/physics-tutor-online/")],
   "title": "Репетитор по физике онлайн — физик МГУ, 23 года, 350+ учеников",
   "desc": "Репетитор по физике онлайн: физик МГУ, 23 года опыта, 350+ учеников. Подготовка к ЕГЭ, ОГЭ, ДВИ, олимпиадам, IB, AP, A-Level. Бесплатная диагностика.",
   "og_title": "Репетитор по физике онлайн — Владимир Подлевских (физик МГУ)",
