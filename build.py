@@ -260,8 +260,8 @@ EN_ONLY_PAGES = {"/en/physics-tutor-online/"}
 # Пара tap44: заход по /…#book — после догрузки шрифтов/виджетов страница «уезжает», доводим один раз
 # (если посетитель сам ещё не листал).
 BOOK_ARRIVE = """<script>(function(){if(location.hash!=="#book")return;var u=false;
-["touchstart","wheel","keydown"].forEach(function(n){addEventListener(n,function(){u=true},{passive:true,once:true})});
-function go(){var b=document.getElementById("book");if(b&&!u)b.scrollIntoView({behavior:"instant",block:"start"})}
+["touchstart","wheel","keydown","pointerdown","mousedown"].forEach(function(n){addEventListener(n,function(){u=true},{passive:true,once:true})});
+function go(){var b=document.getElementById("book");if(b&&!u&&location.hash==="#book")b.scrollIntoView({behavior:"instant",block:"start"})}
 addEventListener("load",function(){go();setTimeout(go,600);if(document.fonts)document.fonts.ready.then(go)})})();</script>"""
 
 # ── page assembly ────────────────────────────────────────────────────────

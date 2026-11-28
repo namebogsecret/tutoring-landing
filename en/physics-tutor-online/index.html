@@ -165,7 +165,7 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
       "name": "Where do lessons take place?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Online and one-to-one, with students worldwide (GMT+2/+3)."
+        "text": "Online worldwide (GMT+2/+3), one-to-one."
       }
     },
     {
@@ -262,9 +262,9 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
     <div class="prose reveal">
       <h2 id="komu">What I teach</h2>
       <ul>
-        <li><strong>International programmes:</strong> IB, AP, SAT and A-level (AQA, Pearson Edexcel, OCR).</li>
+        <li><strong>International programmes:</strong> IB, AP, SAT and A-level; AQA, Pearson Edexcel and OCR.</li>
         <li><strong>Cambridge IGCSE:</strong> Physics 0625 and Mathematics 0580.</li>
-        <li><strong>Russian exams:</strong> ЕГЭ, ОГЭ and ДВИ (Moscow State University entrance exam).</li>
+        <li><strong>Russian exams:</strong> ЕГЭ, ОГЭ and ДВИ.</li>
         <li><strong>Olympiads:</strong> preparation for physics competitions.</li>
       </ul>
       <p>Programme pages:</p>
@@ -275,7 +275,7 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
       </ul>
 
       <h2 id="kak">How lessons work</h2>
-      <p>Lessons are online and one-to-one, taught in English or Russian. I work with students worldwide from the GMT+2/+3 time zone.</p>
+      <p>Lessons are online and one-to-one, taught in English or Russian. Online worldwide (GMT+2/+3).</p>
 
       <h2 id="metod">Qualifications</h2>
       <ul>
@@ -305,7 +305,7 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
       </details>
       <details class="faq-item">
         <summary class="faq-q">Where do lessons take place? <span class="plus">+</span></summary>
-        <div class="faq-a">Online and one-to-one, with students worldwide (GMT+2/+3).</div>
+        <div class="faq-a">Online worldwide (GMT+2/+3), one-to-one.</div>
       </details>
       <details class="faq-item">
         <summary class="faq-q">What is your background? <span class="plus">+</span></summary>
@@ -342,8 +342,8 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
 
 </main>
 <script>(function(){if(location.hash!=="#book")return;var u=false;
-["touchstart","wheel","keydown"].forEach(function(n){addEventListener(n,function(){u=true},{passive:true,once:true})});
-function go(){var b=document.getElementById("book");if(b&&!u)b.scrollIntoView({behavior:"instant",block:"start"})}
+["touchstart","wheel","keydown","pointerdown","mousedown"].forEach(function(n){addEventListener(n,function(){u=true},{passive:true,once:true})});
+function go(){var b=document.getElementById("book");if(b&&!u&&location.hash==="#book")b.scrollIntoView({behavior:"instant",block:"start"})}
 addEventListener("load",function(){go();setTimeout(go,600);if(document.fonts)document.fonts.ready.then(go)})})();</script>
 
 <footer class="footer band">

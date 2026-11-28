@@ -154,7 +154,7 @@ PAGES = [
     ('What language are the lessons in?',
      'Lessons are taught in English or in Russian.'),
     ('Where do lessons take place?',
-     'Online and one-to-one, with students worldwide (GMT+2/+3).'),
+     'Online worldwide (GMT+2/+3), one-to-one.'),
     ('What is your background?',
      "I graduated from the Faculty of Physics of Lomonosov Moscow State University in 2006 (WES equivalent: US Bachelor's and Master's degrees). I have 23 years of private tutoring and have taught 350+ students."),
     ('Do you have an external check of your subject knowledge?',
