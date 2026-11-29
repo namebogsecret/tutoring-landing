@@ -32,12 +32,31 @@
     copy: "Copy text",
     addr: "Email: {a}. If your mail app did not open, copy the text and send it to this address from your own email: the reply will come there."
   };
-  var booked = false;
+  var booked = false, source = "direct";
+  /* Страница-источник для метки события: slug из пути страницы, с которой пришли (сохранённая запись, utm_campaign,
+     свой referrer), иначе — путь страницы с формой. Только [a-z0-9-]; значения, похожие на имена метрик, отбрасываются. */
+  function clean(s) {
+    s = String(s || "").toLowerCase().replace(/^(?:(?:top|paste|diag|tutor-answers|answers)-)+/, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+/, "").slice(0, 80).replace(/-+$/, "");
+    return /(^|-)(cta|calendly|shown|out-tutor)(-|$)/.test(s) ? "" : s;
+  }
+  function pathSlug(path) {
+    var a = String(path || "").replace(/index\.html$/, "").split("/").filter(Boolean);
+    return clean(a[a.length - 1] || "home");
+  }
+  function sourceSlug(stored) {
+    var c = /[?&]utm_campaign=([^&#]*)/.exec(location.search || ""), ref = "";
+    try {
+      var u = new URL(document.referrer);
+      if (u.host === location.host && u.pathname !== location.pathname) ref = pathSlug(u.pathname);
+    } catch (e) {}
+    return clean(stored) || clean(c && c[1]) || ref || pathSlug(location.pathname) || "direct";
+  }
   /* одно событие записи на загрузку страницы; текст задачи в путь не идёт */
   function book(channel) {
     if (booked || !window.pdlCta) return;
     booked = true;
-    window.pdlCta("book-task-intake-" + channel);
+    window.pdlCta("book-task-intake-" + channel + "-" + source);
   }
   function markEnglishLinks() {
     if (document.documentElement.lang !== "en") return;
@@ -115,6 +134,7 @@
     var slug = "";
     var got = take();
     if (got) { ta.value = got.text; slug = got.slug; }
+    source = sourceSlug(slug);
     var addr = form.getAttribute("data-mail") || "";
     var en = /[?&]lang=en(&|$)/.test(location.search || "");
     var T = en ? EN : RU;

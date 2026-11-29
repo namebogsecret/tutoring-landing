@@ -129,7 +129,7 @@ class TestTaskIntake(unittest.TestCase):
             pg.wait_for_timeout(300)
             book = [h for h in self.hits if "cta-book" in h]
             self.assertEqual(len(book), 1, self.hits)
-            self.assertTrue(book[0].endswith("/cta-book-task-intake-" + name), book)
+            self.assertTrue(book[0].endswith("/cta-book-task-intake-" + name + "-exam-prep-online"), book)
             self.assertFalse([h for h in self.hits if "SECRET" in urllib.parse.unquote(h)])
             href = urllib.parse.unquote(pg.get_attribute("#task-mail", "href"))
             self.assertIn(TEXT, href)

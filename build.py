@@ -18,8 +18,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TODAY = "2026-11-07"
 HOME_LASTMOD = "2026-11-28"   # index.html ведётся руками; дата его последней правки
 
+EN_METHOD = "/en/physics-tutor-online/#kak"   # «How lessons work» на EN-странице репетитора
+
 # ── shared nav ───────────────────────────────────────────────────────────
-def nav(no_cta=False, lang="en", has_book=False, en_only=False):
+def nav(no_cta=False, lang="en", has_book=False, en_only=False, answers=False):
+    html = _nav(no_cta, lang, has_book, en_only)
+    if lang == "en" and not answers:   # /answers/ (страницы замеров) не меняются
+        html = html.replace('href="/#method">Method<', f'href="{EN_METHOD}">Method<')
+    return html
+
+def _nav(no_cta, lang, has_book, en_only):
     if en_only:
         # EN-двойник: без пакетов/цен; кнопка ведёт прямо в Calendly
         return """<header class="nav">
@@ -98,6 +106,13 @@ def net_band():
             'Проекты сети</div><nav style="display:flex;flex-wrap:wrap;gap:10px 22px;'
             'justify-content:center;max-width:860px;margin:0 auto">' + links + '</nav></div>')
 
+# футер английских страниц: только английские URL
+EN_PROGRAMMES = """        <a href="/ib-physics-tutor/" style="color:var(--muted);">IB Physics Tutor</a>
+        <a href="/ap-physics-tutor/" style="color:var(--muted);">AP Physics Tutor</a>
+        <a href="/igcse-physics-0625/" style="color:var(--muted);">IGCSE Physics 0625 Tutor</a>
+        <a href="/en/physics-tutor-online/" style="color:var(--muted);">Online Physics Tutor</a>
+        <a href="/answers/russian-ege-physics-tutor-english-speaking/" style="color:var(--muted);">Russian EGE Physics Tutor</a>"""
+
 # ── shared footer (rich internal + network links on every page) ──────────
 def footer(lang, no_cta=False, lastmod=None, math=True, en_only=False):
     # math=False для /answers/ (страницы замеров): их HTML не должен меняться.
@@ -133,11 +148,8 @@ def footer(lang, no_cta=False, lastmod=None, math=True, en_only=False):
         <a href="/olympiad-physics/" style="color:var(--muted);">Подготовка к олимпиадам</a>
         <a href="/russian-tutor-abroad/" style="color:var(--muted);">Русскоязычным за рубежом</a>
         <a href="/exam-prep-online/" style="color:var(--muted);">Подготовка к экзаменам онлайн</a>"""
-    if en_only:
-        programmes = """        <a href="/ib-physics-tutor/" style="color:var(--muted);">IB Physics Tutor</a>
-        <a href="/ap-physics-tutor/" style="color:var(--muted);">AP Physics Tutor</a>
-        <a href="/igcse-physics-0625/" style="color:var(--muted);">IGCSE Physics 0625 Tutor</a>
-        <a href="/physics-tutor-online/" lang="ru" hreflang="ru" style="color:var(--muted);">Репетитор по физике онлайн (in Russian)</a>"""
+    if lang == "en" and (math or en_only):   # math=False — /answers/, их HTML не меняется
+        programmes = EN_PROGRAMMES
     contact_html = "" if no_cta else f"""
       <div class="toc-lbl" style="margin:22px 0 12px;">{cont}</div>
       <div style="display:grid;gap:9px;font-size:14px;">
@@ -309,7 +321,8 @@ def build_page(p):
     canonical = BASE + p["url"]
     html_lang = p["lang"]
     no_cta = bool(p.get("no_cta"))
-    nav_html = nav(no_cta, html_lang, 'id="book"' in body, en_only)
+    nav_html = nav(no_cta, html_lang, 'id="book"' in body, en_only,
+                   answers=p["url"].startswith("/answers/"))
     body_class = ' class="tap44"' if p["url"] in TAP44_PAGES else ""
     if fast_head:
         # CTA на первом экране телефона (360×800): раньше ссылка к репетитору была в 2800–12000 px ниже.

@@ -180,6 +180,11 @@ class TestLinks(Base):
             "/oge-math/": ["/answers/podgotovka-ege-matematika-profil-2027-plan/", "/ege-math/", "/ege-physics/",
                            "/exam-prep-online/#task-intake"],
         }
+        # с 29.11 футер английских страниц ведёт только на английские URL
+        ru_only = {"/russian-tutor-abroad/", "/olympiad-physics/", "/ege-physics/"}
+        for u in ("/igcse-physics-0625/", "/ap-physics-tutor/", "/ib-physics-tutor/"):
+            needed[u] = ["/en/physics-tutor-online/" if h == "/physics-tutor-online/" else h
+                         for h in needed[u] if h not in ru_only]
         for u, hrefs in needed.items():
             for h in hrefs:
                 self.assertIn('href="%s' % h, self.src[u], "%s lacks link %s" % (u, h))
