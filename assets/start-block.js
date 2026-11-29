@@ -33,6 +33,7 @@
       title: "Where to start your exam preparation",
       lead: "Three steps that work for IB, IGCSE, A-level, AP and national exams — lessons online.",
       cta: "Tutor page",
+      tutorUrl: "https://tutor.podlevskikh.com/en/physics-tutor-online/",
       steps: [
         { h: "Set a target and a date", p: "The grade you need and the exam day tell you how many weeks and hours per week the plan takes." },
         { h: "Find the gaps", p: "Take a practice paper for your course and mark the topics where the same mistakes repeat — start there." },
@@ -92,10 +93,10 @@
       title: "What a lesson looks like",
       lead: "One-to-one online: you bring a problem or a past paper, and we work through it together.",
       cta: "Tutor page",
-      tutorUrl: "https://tutor.podlevskikh.com/physics-tutor-online/",
+      tutorUrl: "https://tutor.podlevskikh.com/en/physics-tutor-online/",
       programsLabel: "Programmes:",
       programs: [
-        { id: "ege", t: "EGE", url: "https://tutor.podlevskikh.com/ege-physics/" },
+        { id: "ege", t: "EGE", url: "https://tutor.podlevskikh.com/answers/russian-ege-physics-tutor-english-speaking/" },
         { id: "ib", t: "IB", url: "https://tutor.podlevskikh.com/ib-physics-tutor/" },
         { id: "ap", t: "AP", url: "https://tutor.podlevskikh.com/ap-physics-tutor/" }
       ],
@@ -207,7 +208,7 @@
     var next = opts.variant === "next";
     var pack = lesson ? LESSON : next ? NEXT : TEXTS;
     var tx = pack[opts.lang] || pack.ru;
-    var useOwn = (next || lesson) && !opts.tutorUrlSet;
+    var useOwn = (next || lesson || (opts.lang === "en" && !!tx.tutorUrl)) && !opts.tutorUrlSet;
     var base = useOwn ? tx.tutorUrl : opts.tutorUrl;
     var medium = lesson ? "lesson" : next ? "next-step" : "start-block";
     var href = buildHref(base, host, slug, medium);
