@@ -23,11 +23,27 @@ function send({ search = "", referrer = "", stored = null }) {
 test("метка страницы-источника в имени события", () => {
   const ev = (o) => send(o)[0];
   assert.strictEqual(ev({}), "book-task-intake-mail-exam-prep-online");
-  assert.strictEqual(ev({ stored: "ib-hl", search: "?utm_campaign=other" }), "book-task-intake-mail-ib-hl");
-  assert.strictEqual(ev({ search: "?utm_campaign=top-ib-hl" }), "book-task-intake-mail-ib-hl");
+  assert.strictEqual(ev({ stored: "ege-physics", search: "?utm_campaign=other" }), "book-task-intake-mail-ege-physics");
+  assert.strictEqual(ev({ search: "?utm_campaign=top-ege-physics" }), "book-task-intake-mail-ege-physics");
   assert.strictEqual(ev({ referrer: "https://t.test/ege-math/" }), "book-task-intake-mail-ege-math");
   assert.strictEqual(ev({ referrer: "https://evil.test/x/" }), "book-task-intake-mail-exam-prep-online");
   assert.strictEqual(ev({ search: "?utm_campaign=cta-to-tutor-x" }), "book-task-intake-mail-exam-prep-online");
+});
+
+test("в имя события попадает только slug реальной страницы: почта, телефон, кириллица — нет", () => {
+  const fallback = "book-task-intake-mail-exam-prep-online";
+  const bad = ["ivan@example.com", "ivan%40example.com", "+79161234567", "%2B7916-123-45-67", "79161234567",
+    "%D0%98%D0%B2%D0%B0%D0%BD", "Иван", "ivan-petrov", "paste-ivan-example-com", "ege-math-79161234567", "%E0%A4%A"];
+  for (const v of bad) {
+    for (const o of [{ search: "?utm_campaign=" + v }, { stored: v }, { referrer: "https://t.test/" + v + "/" }]) {
+      assert.deepStrictEqual(send(o), [fallback], JSON.stringify(o));
+    }
+  }
+  assert.strictEqual(send({ stored: "ivan@example.com", search: "?utm_campaign=diag-ege-math" })[0], "book-task-intake-mail-ege-math");
+  for (const [v, want] of [["paste-ap-statistics-tutor-online", "ap-statistics-tutor-online"],
+    ["tutor-answers-ege-physics-tutor-msu", "ege-physics-tutor-msu"], ["top-hub-en", "hub-en"]]) {
+    assert.strictEqual(send({ search: "?utm_campaign=" + v })[0], "book-task-intake-mail-" + want);
+  }
 });
 
 test("start-block: en ведёт на английские URL, ru не меняется", () => {

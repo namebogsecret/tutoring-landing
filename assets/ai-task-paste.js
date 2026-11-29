@@ -33,12 +33,80 @@
     addr: "Email: {a}. If your mail app did not open, copy the text and send it to this address from your own email: the reply will come there."
   };
   var booked = false, source = "direct";
-  /* Страница-источник для метки события: slug из пути страницы, с которой пришли (сохранённая запись, utm_campaign,
-     свой referrer), иначе — путь страницы с формой. Только [a-z0-9-]; значения, похожие на имена метрик, отбрасываются. */
+  /* Страница-источник для метки события: slug из сохранённой записи, utm_campaign, своего referrer, иначе — путь
+     страницы с формой. Принимается только slug реальной страницы сайта (закрытый список): имя события уходит в
+     статистику и в git, поэтому произвольный текст из адреса (почта, телефон) в него попасть не должен. */
+  /* SLUGS:begin — генерирует build.py из списка страниц, руками не править */
+  var SLUGS = [
+    "a-level-further-maths-edexcel-9fm0-tutor-online",
+    "a-level-maths-edexcel-9ma0-tutor-online",
+    "answers",
+    "ap-calculus-ab-tutor-online",
+    "ap-physics-1-2-c-chem-otlichayutsya",
+    "ap-physics-1-tutor-online",
+    "ap-physics-1-vs-2-vs-c-which-to-take",
+    "ap-physics-calculus-onlajn-programma-grafik-mayskie-ekzameny",
+    "ap-physics-tutor",
+    "ap-physics-tutor-russian-speaking",
+    "ap-precalculus-tutor-online",
+    "ap-statistics-tutor-online",
+    "best-ap-calculus-bc-tutor-online",
+    "best-ib-math-aa-hl-tutor-online",
+    "blog",
+    "ege-math",
+    "ege-physics",
+    "ege-physics-preparation-abroad-online",
+    "ege-physics-tutor-msu",
+    "ege-physics-tutor-online",
+    "en",
+    "exam-prep-online",
+    "gcse-physics-aqa-8463-tutor-online",
+    "home",
+    "how-to-choose-ap-physics-1-tutor",
+    "how-to-choose-ib-physics-hl-tutor",
+    "hub",
+    "hub-en",
+    "ib-physics-hl-ili-sl-chto-vybrat",
+    "ib-physics-hl-tutor-online",
+    "ib-physics-hl-vs-sl-which-to-take",
+    "ib-physics-paper-2",
+    "ib-physics-tutor",
+    "ib-physics-tutor-russian-speaking",
+    "igcse-maths-0580-tutor-russian-speaking",
+    "igcse-physics-0625",
+    "igcse-physics-0625-tutor-russian",
+    "igcse-physics-0625-tutor-russian-speaking",
+    "kinematics-grafiki",
+    "newton-zakony-zadachi",
+    "oge-fizika-podgotovka-onlajn",
+    "oge-math",
+    "olimpiadnaya-fizika-podgotovka-tehnicheskie-vuzy-onlajn",
+    "olympiad-physics",
+    "physics-tutor-online",
+    "podgotovka-a-level-ib-fizika-onlajn",
+    "podgotovka-ege-fizika-2027-plan-po-mesyacam",
+    "podgotovka-ege-fizika-za-rubezhom",
+    "podgotovka-ege-matematika-profil-2027-plan",
+    "podgotovka-fizika-zarubezhnye-vuzy-ucas-oxford-cambridge-onlajn",
+    "podgotovka-igcse-fizika-matematika-onlajn",
+    "podgotovka-sat-math-act-science-onlajn",
+    "repetitor-ap-calculus-na-russkom",
+    "repetitor-ap-physics-na-russkom",
+    "repetitor-fizika-ege-msu",
+    "repetitor-fizika-ege-online",
+    "repetitor-ib-math-aa-online-russkoyazychnyj",
+    "repetitor-ib-physics-russkoyazychnyj",
+    "repetitor-igcse-fizika-0625-na-russkom",
+    "repetitor-igcse-matematika-0580-na-russkom",
+    "russian-ege-physics-tutor-english-speaking",
+    "russian-tutor-abroad",
+    "step-maths-cambridge-tutor-online",
+    "vladimir-podlevskikh-physics-tutor"
+  ];
+  /* SLUGS:end */
   function clean(s) {
-    s = String(s || "").toLowerCase().replace(/^(?:(?:top|paste|diag|tutor-answers|answers)-)+/, "")
-      .replace(/[^a-z0-9]+/g, "-").replace(/^-+/, "").slice(0, 80).replace(/-+$/, "");
-    return /(^|-)(cta|calendly|shown|out-tutor)(-|$)/.test(s) ? "" : s;
+    s = String(s || "").toLowerCase().replace(/^(?:(?:top|paste|diag|pillar|tutor-answers|answers)-)+/, "");
+    return SLUGS.indexOf(s) >= 0 ? s : "";
   }
   function pathSlug(path) {
     var a = String(path || "").replace(/index\.html$/, "").split("/").filter(Boolean);

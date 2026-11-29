@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """EN-страницы (кроме /answers/): футер и «Method» ведут на существующие английские URL; метка источника у заявки."""
-import glob, os, re, shutil, subprocess, sys, unittest
+import glob, json, os, re, shutil, subprocess, sys, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -61,6 +61,22 @@ class TestEnLinks(unittest.TestCase):
         r = subprocess.run(["node", "--test", os.path.join(ROOT, "tests", "js", "intake_source.test.js")],
                            capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+
+class TestSourceSlugList(unittest.TestCase):
+    def test_list_matches_pages_and_live_campaigns(self):
+        js = read("assets/ai-task-paste.js")
+        block = re.search(r"var SLUGS = \[(.*?)\];", js, re.S).group(1)
+        slugs = set(re.findall(r'"([^"]+)"', block))
+        code = "import json, build; print(json.dumps(build.source_slugs()))"
+        out = subprocess.check_output([sys.executable, "-B", "-c", code], cwd=ROOT, timeout=60)
+        self.assertEqual(slugs, set(json.loads(out)), "перегенерируйте список: python3 build.py")
+        seen = 0
+        for f in glob.glob("**/*.html", root_dir=ROOT, recursive=True):
+            for v in re.findall(r'exam-prep-online/\?[^"\'\s<]*?utm_campaign=([^&#"\']*)', read(f)):
+                seen += 1
+                self.assertIn(re.sub(r"^(?:(?:top|paste|diag|pillar|tutor-answers|answers)-)+", "", v), slugs, (f, v))
+        self.assertGreater(seen, 0)
 
 
 if __name__ == "__main__":

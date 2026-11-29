@@ -497,6 +497,24 @@ f"- [Подготовка к экзаменам онлайн — страниц�
     ]
     open(os.path.join(HERE, "llms.txt"), "w", encoding="utf-8").write("\n".join(lines))
 
+# ── белый список меток страницы-источника (assets/ai-task-paste.js) ──
+def source_slugs():
+    """Последний сегмент URL каждой страницы + главная и метки хабов (top-hub / top-hub-en)."""
+    tails = {([x for x in p["url"].split("/") if x] or ["home"])[-1] for p in PAGES}
+    return sorted(tails | {"home", "hub", "hub-en"})
+
+
+def build_source_slugs():
+    path = os.path.join(HERE, "assets", "ai-task-paste.js")
+    js = open(path, encoding="utf-8").read()
+    rows = "".join(f'\n    "{s}",' for s in source_slugs()).rstrip(",")
+    js, n = re.subn(r"(/\* SLUGS:begin[^\n]*\n).*?(\n[ \t]*/\* SLUGS:end \*/)",
+                    lambda m: f"{m[1]}  var SLUGS = [{rows}\n  ];{m[2]}", js, flags=re.S)
+    if n != 1:
+        raise SystemExit("ai-task-paste.js: не найдены маркеры SLUGS:begin/end")
+    open(path, "w", encoding="utf-8").write(js)
+
+
 if __name__ == "__main__":
     import sys
     # network-footer.js и блок «Проекты сети» живут в шаблоне (build_page / net_band),
@@ -510,6 +528,7 @@ if __name__ == "__main__":
         for u in wanted:
             build_page(known[u])
             print("✓", u)
+        build_source_slugs()
         sys.exit(0)
     built = []
     for p in PAGES:
@@ -517,5 +536,6 @@ if __name__ == "__main__":
         print("✓", p["url"])
     build_sitemap(built)
     build_llms()
+    build_source_slugs()
     print("✓ llms.txt")
     print("✓ sitemap.xml (%d urls + home)" % len(built))
