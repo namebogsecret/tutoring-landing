@@ -53,6 +53,7 @@
     "best-ap-calculus-bc-tutor-online",
     "best-ib-math-aa-hl-tutor-online",
     "blog",
+    "ege-informatics",
     "ege-math",
     "ege-physics",
     "ege-physics-preparation-abroad-online",
