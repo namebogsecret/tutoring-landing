@@ -117,7 +117,8 @@ EN_PROGRAMMES = """        <a href="/ib-physics-tutor/" style="color:var(--muted
 def footer(lang, no_cta=False, lastmod=None, math=True, en_only=False):
     # math=False для /answers/ (страницы замеров): их HTML не должен меняться.
     math_links = ('\n        <a href="/ege-math/" style="color:var(--muted);">Подготовка к ЕГЭ по математике</a>'
-                  '\n        <a href="/oge-math/" style="color:var(--muted);">Подготовка к ОГЭ по математике</a>') if math else ""
+                  '\n        <a href="/oge-math/" style="color:var(--muted);">Подготовка к ОГЭ по математике</a>'
+                  '\n        <a href="/ege-informatics/" style="color:var(--muted);">Подготовка к ЕГЭ по информатике</a>') if math else ""
     progr = "Programmes" if lang == "en" else "Программы"
     res = "Resources" if lang == "en" else "Ресурсы"
     cont = "Get in touch" if lang == "en" else "Связаться"
@@ -262,7 +263,7 @@ def tutor_block(lang):
 # /answers/ сюда не добавлять: это страницы замеров.
 MAIN_PAGES = {"/ap-physics-tutor/", "/ib-physics-tutor/", "/igcse-physics-0625/", "/ege-physics/",
               "/olympiad-physics/", "/physics-tutor-online/", "/russian-tutor-abroad/",
-              "/ege-math/", "/oge-math/", "/en/physics-tutor-online/"}
+              "/ege-math/", "/oge-math/", "/ege-informatics/", "/en/physics-tutor-online/"}
 
 # Пара RU/EN «репетитор по физике онлайн»: цели нажатия ≥44px (CSS .tap44 в content.css).
 TAP44_PAGES = {"/physics-tutor-online/", "/en/physics-tutor-online/"}
