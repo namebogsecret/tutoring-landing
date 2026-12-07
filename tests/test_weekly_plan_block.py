@@ -6,9 +6,10 @@ import html as H_
 
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CASES = {
-    "ege-physics": ("physics.podlevskikh.com", "ege"),
-    "ege-math": ("exam.podlevskikh.com", "ege-math"),
-    "ege-informatics": ("python.podlevskikh.com", "ege-informatics"),
+    "ege-physics": ("physics.podlevskikh.com", "ege", "/plan-podgotovki"),
+    "ege-math": ("exam.podlevskikh.com", "ege-math", "/plan"),
+    # /ru/: без префикса python отдаёт английскую версию русскому читателю
+    "ege-informatics": ("python.podlevskikh.com", "ege-informatics", "/ru/ege-informatika/"),
 }
 
 
@@ -19,7 +20,7 @@ def rd(p):
 
 class TestWeeklyPlanBlock(unittest.TestCase):
     def test_block_in_src_and_build(self):
-        for slug, (host, exam) in CASES.items():
+        for slug, (host, exam, path_) in CASES.items():
             for path in (f"src/{slug}.html", f"{slug}/index.html"):
                 d = rd(path)
                 self.assertEqual(d.count('id="svoy-plan"'), 1, path)
@@ -28,6 +29,7 @@ class TestWeeklyPlanBlock(unittest.TestCase):
                 u = urlparse(H_.unescape(m.group(1)))
                 q = parse_qs(u.query)
                 self.assertEqual(u.netloc, host)
+                self.assertEqual(u.path, path_)
                 self.assertEqual(q["exam"], [exam])
                 self.assertEqual(q["utm_source"], ["tutor"])
                 self.assertEqual(q["utm_medium"], ["exam-page"])
