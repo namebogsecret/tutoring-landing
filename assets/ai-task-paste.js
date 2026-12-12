@@ -81,6 +81,7 @@
     "newton-zakony-zadachi",
     "oge-fizika-podgotovka-onlajn",
     "oge-math",
+    "oge-physics",
     "olimpiadnaya-fizika-podgotovka-tehnicheskie-vuzy-onlajn",
     "olympiad-physics",
     "physics-tutor-online",
