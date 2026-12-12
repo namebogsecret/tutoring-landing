@@ -78,10 +78,32 @@
         <p><a class="btn btn-primary btn-lg" data-plan-src="ege-physics" href="https://physics.podlevskikh.com/plan-podgotovki?exam=ege&amp;utm_source=tutor&amp;utm_medium=exam-page&amp;utm_campaign=weekly-plan-ege-physics" rel="noopener">Собрать недельный план →</a></p>
       </div>
 
+      <h2 id="programma">Программа по неделям</h2>
+      <p>Это типовой план на 8 недель по заданиям демоверсии ЕГЭ 2027 (спецификация ФИПИ): номера заданий, темы и баллы взяты оттуда. Если до экзамена меньше времени, недели сжимаются, а порядок остаётся: сначала разделы с большим числом баллов. Точный план под вашу дату составляется после диагностики.</p>
+      <ol class="program-weeks">
+        <li><strong>Неделя 1. Диагностика и кинематика.</strong> Срез заданий обеих частей, карта потерянных баллов. Задания №1–2: кинематика, законы Ньютона.</li>
+        <li><strong>Неделя 2. Остальная механика.</strong> №3–6: законы сохранения, статика, колебания и волны, анализ опыта и изменение величин (8 баллов за механику в первой части).</li>
+        <li><strong>Неделя 3. МКТ и термодинамика.</strong> №7–10: молекулярная физика, термодинамика, изопроцессы (6 баллов).</li>
+        <li><strong>Неделя 4. Электродинамика.</strong> №11–12 и №14: постоянный ток, магнитное поле и индукция, выбор верных утверждений.</li>
+        <li><strong>Неделя 5. Колебательный контур, оптика, квантовая и ядерная физика.</strong> №13, 15, 16, 17 и смешанное №18.</li>
+        <li><strong>Неделя 6. Эксперимент и первая часть на время.</strong> №19–20: погрешности приборов, планирование опыта; решение первой части целиком на скорость.</li>
+        <li><strong>Неделя 7. Вторая часть.</strong> №21–22 (электрическая цепь, гидростатика), №23–24 (молекулярная физика, влажность), №25–26 (электродинамика, механика с обоснованием): решение по критериям эксперта.</li>
+        <li><strong>Неделя 8. Полные варианты.</strong> Два-три варианта по 235 минут, разбор каждой потерянной позиции и последняя корректировка плана.</li>
+      </ol>
+
       <div class="task-block" id="task-block">
         <h2>Разберём вашу задачу</h2>
-        <p>Пришлите задачу или тему, на которой застряли: на странице репетитора есть форма, чтобы отправить условие письмом.</p>
-        <p><a class="btn btn-primary btn-lg" data-tutor-src="pillar-ege-physics" href="/exam-prep-online/#task-intake">Прислать задачу →</a></p>
+        <p>Вставьте условие задачи или тему, на которой застряли, и отправьте письмом: я отвечу разбором и скажу, с чего начать. Текст остаётся в вашем браузере, пока вы сами не отправите письмо.</p>
+        <form class="task-intake" id="task-intake" data-mail="vladimir@podlevskikh.com" hidden onsubmit="return false">
+          <h3>Ваша задача</h3>
+          <p class="muted" id="task-intro">Вставьте условие задачи: оно хранится только в вашем браузере, недолго, и никуда не отправляется, пока вы сами не отправите письмо.</p>
+          <p><textarea name="task" rows="6" maxlength="2000" aria-label="Ваша задача"></textarea></p>
+          <p class="task-actions"><a class="btn btn-primary" id="task-mail">Отправить по почте</a> <button type="button" class="btn" id="task-copy">Скопировать текст</button> <span class="muted" id="task-copied" role="status" aria-live="polite"></span></p>
+          <p class="muted" id="task-long" role="status" hidden></p>
+          <p class="muted" id="task-addr">Адрес для заявки: <strong>vladimir@podlevskikh.com</strong>. Если почтовая программа не открылась, скопируйте текст и отправьте его на этот адрес со своей почты: ответ придёт на неё.</p>
+        </form>
+        <noscript><p>Без JavaScript форма не работает: напишите на <strong>vladimir@podlevskikh.com</strong>.</p></noscript>
+        <script src="/assets/ai-task-paste.js" defer></script>
       </div>
 
       <h2 id="dvi">ЕГЭ и ДВИ вместе</h2>
@@ -110,7 +132,9 @@
           <li><a href="#chast2">Вторая часть</a></li>
           <li><a href="#kogda">Когда начинать</a></li>
           <li><a href="#plan">Как идёт работа</a></li>
+          <li><a href="#programma">Программа по неделям</a></li>
           <li><a href="#svoy-plan">Свой недельный план</a></li>
+          <li><a href="#task-block">Прислать задачу</a></li>
           <li><a href="#dvi">ЕГЭ и ДВИ</a></li>
           <li><a href="#keis">ЕГЭ и ДВИ: пример поступления</a></li>
           <li><a href="#mezhdunarodnaya">Международная программа</a></li>

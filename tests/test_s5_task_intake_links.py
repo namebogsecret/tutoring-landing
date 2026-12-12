@@ -14,6 +14,8 @@ class TaskIntakeLinks(unittest.TestCase):
         for p in PAGES:
             s = rd(p, "index.html")
             self.assertEqual(s.count('id="task-block"'), 1, p)
+            if p == "ege-physics":
+                continue  # здесь форма встроена прямо в страницу (см. test_s5_ege_physics_content)
             self.assertIn('data-tutor-src="pillar-%s" href="/exam-prep-online/#task-intake"' % p, s, p)
 
     def test_form_exists_on_target(self):
