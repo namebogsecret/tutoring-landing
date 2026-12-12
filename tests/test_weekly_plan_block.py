@@ -9,6 +9,8 @@ CASES = {
     "ege-physics": ("physics.podlevskikh.com", "ege", "/plan-podgotovki"),
     "ege-math": ("exam.podlevskikh.com", "ege-math", "/plan"),
     # /ru/: без префикса python отдаёт английскую версию русскому читателю
+    "oge-math": ("exam.podlevskikh.com", "oge-math", "/plan"),
+    "oge-physics": ("physics.podlevskikh.com", "oge", "/plan-podgotovki"),
     "ege-informatics": ("python.podlevskikh.com", "ege-informatics", "/ru/ege-informatika/"),
 }
 
