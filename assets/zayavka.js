@@ -1,0 +1,83 @@
+/* Заявка репетитору (#zayavka): POST на хранилище заявок, ES5, без зависимостей. */
+(function () {
+  "use strict";
+  var LEAD_URL = "https://exam.podlevskikh.com/lead";
+  var MAIL = "vladimir@podlevskikh.com";
+  var EXAMS = {
+    "ege-physics": { exam: "ege", subject: "physics", label: "ЕГЭ физика" },
+    "ege-math": { exam: "ege", subject: "math", label: "ЕГЭ математика (профиль)" },
+    "ege-informatics": { exam: "ege", subject: "informatics", label: "ЕГЭ информатика" },
+    "oge-physics": { exam: "oge", subject: "physics", label: "ОГЭ физика" },
+    "oge-math": { exam: "oge", subject: "math", label: "ОГЭ математика" }
+  };
+  function cta(name) { try { if (typeof window.pdlCta === "function") window.pdlCta(name); } catch (e) {} }
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function utm() {
+    var out = {}, q = (location.search || "").replace(/^\?/, "").split("&");
+    for (var i = 0; i < q.length; i++) {
+      var kv = q[i].split("="), k = kv[0];
+      if (k === "utm_source" || k === "utm_medium" || k === "utm_campaign") {
+        try { var v = decodeURIComponent((kv[1] || "").replace(/\+/g, " ")).slice(0, 64); if (v) out[k] = v; } catch (e) {}
+      }
+    }
+    return out;
+  }
+  function paramExam() {
+    var m = /[?&]exam=([^&#]*)/.exec(location.search || "");
+    var v = m ? decodeURIComponent(m[1]) : "";
+    return has(EXAMS, v) ? v : "";
+  }
+  function init() {
+    var sec = document.getElementById("zayavka"), form = document.getElementById("zayavka-form");
+    if (!sec || !form) return;
+    var page = sec.getAttribute("data-exam"), selExam = document.getElementById("zv-exam");
+    var role = document.getElementById("zv-role"), email = document.getElementById("zv-email");
+    var consent = document.getElementById("zv-consent"), btn = document.getElementById("zv-send");
+    var msg = document.getElementById("zv-msg"), done = document.getElementById("zv-done");
+    selExam.value = paramExam() || (has(EXAMS, page) ? page : "ege-physics");
+    var open = document.getElementById("zayavka-open");
+    if (open) open.addEventListener("click", function () { cta("zayavka-open-" + page); });
+    var busy = false;
+    function say(t, mailto, subj) {
+      msg.textContent = t;
+      if (mailto) {
+        var a = document.createElement("a");
+        a.href = "mailto:" + MAIL + "?subject=" + encodeURIComponent("Заявка: " + subj);
+        a.textContent = MAIL;
+        msg.appendChild(document.createTextNode(" Можно написать напрямую: "));
+        msg.appendChild(a);
+      }
+      msg.hidden = false;
+    }
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (busy) return;
+      var slug = selExam.value, ex = has(EXAMS, slug) ? EXAMS[slug] : EXAMS["ege-physics"];
+      var addr = (email.value || "").replace(/^\s+|\s+$/g, "");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr)) { say("Проверьте email: он должен быть вида name@example.com."); email.focus(); return; }
+      if (!consent.checked) { say("Нужно согласие на хранение email, иначе я не смогу ответить на заявку."); return; }
+      var body = { email: addr, consent: true, source_site: "tutor", exam: ex.exam, subject: ex.subject,
+        role: role.value === "родитель" ? "родитель" : "ученик" };
+      var u = utm(); for (var k in u) if (has(u, k)) body[k] = u[k];
+      busy = true; btn.disabled = true; msg.hidden = true;
+      function fail() {
+        busy = false; btn.disabled = false;
+        cta("zayavka-error-" + slug);
+        say("Не удалось отправить заявку.", true, ex.label);
+      }
+      try {
+        fetch(LEAD_URL, { method: "POST", mode: "cors", credentials: "omit",
+          headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+          .then(function (r) {
+            if (!r || !r.ok) { fail(); return; }
+            cta("zayavka-send-" + slug);
+            form.hidden = true;
+            done.textContent = "Заявка принята. Я напишу на этот email, чтобы договориться о первом занятии.";
+            done.hidden = false;
+          }, fail);
+      } catch (e) { fail(); }
+    });
+    form.hidden = false;
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
