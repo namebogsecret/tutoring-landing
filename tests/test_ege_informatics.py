@@ -49,8 +49,9 @@ class TestEgeInformatics(unittest.TestCase):
         self.assertIn(URL, rd("llms.txt"))
 
     def test_internal_links_and_home(self):
-        for h in ("/ege-physics/", "/ege-math/", "/exam-prep-online/#task-intake"):
+        for h in ("/ege-physics/", "/ege-math/", "/exam-prep-online/"):
             self.assertIn('href="%s"' % h, self.doc)
+        self.assertEqual(self.doc.count('id="task-intake"'), 1)  # форма встроена с 13.12 (S5)
         self.assertIn('href="/ege-informatics/"', rd("index.html"))
         self.assertIn('href="/ege-informatics/"', rd("ege-physics/index.html"))
 

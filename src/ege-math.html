@@ -94,11 +94,41 @@
       <h2 id="drugie">Девятый класс и физика</h2>
       <p>Ученикам 9 класса нужен другой экзамен — смотрите страницу <a href="/oge-math/">подготовки к ОГЭ по математике</a>. Тем, кто сдаёт ещё и физику, подойдёт страница <a href="/ege-physics/">подготовки к ЕГЭ по физике</a>: оба предмета веду онлайн, один на один.</p>
 
+      <h2 id="programma">Программа по неделям</h2>
+      <p>Это типовой план на 8 недель для профильного уровня: номера заданий и темы взяты из демоверсии и спецификации ЕГЭ 2027 (ФИПИ). Для базового уровня (21 задание с кратким ответом) порядок тот же по разделам: вычисления, уравнения, геометрия, затем остальное; недели сжимаются. Если до экзамена меньше времени, сначала идут разделы с большим числом баллов. Точный план под вашу дату составляется после диагностики.</p>
+      <ol class="program-weeks">
+        <li><strong>Неделя 1. Диагностика и первые задания части 1.</strong> Срез заданий обоих уровней, карта потерянных баллов. №1–3: планиметрия, векторы, стереометрия.</li>
+        <li><strong>Неделя 2. Вероятность и вычисления.</strong> №4–5: простая и сложная вероятность, №7: вычисления и преобразования.</li>
+        <li><strong>Неделя 3. Уравнения и прикладные задачи.</strong> №6, 9, 10: уравнения, прикладная задача по формуле, текстовая задача.</li>
+        <li><strong>Неделя 4. Анализ и часть 1 на время.</strong> №8, 11, 12: производная и первообразная, график функции, наибольшее и наименьшее значение; затем часть 1 целиком на скорость.</li>
+        <li><strong>Неделя 5. Первые развёрнутые решения.</strong> №13 и 15: тригонометрическое уравнение с отбором корней, неравенство; запись по критериям.</li>
+        <li><strong>Неделя 6. Геометрия с обоснованием.</strong> №14 и 17: стереометрическая и планиметрическая задачи, где решение нужно обосновать.</li>
+        <li><strong>Неделя 7. Задачи высокого уровня.</strong> №16, 18, 19: экономическая задача, задача с параметром, числа и их свойства (18 и 19 — по 4 балла).</li>
+        <li><strong>Неделя 8. Полные варианты.</strong> Два-три варианта по 235 минут, разбор каждой потерянной позиции и последняя корректировка плана.</li>
+      </ol>
+
       <div class="task-block" id="task-block">
         <h2>Разберём вашу задачу</h2>
-        <p>Пришлите задачу или тему, на которой застряли: на странице репетитора есть форма, чтобы отправить условие письмом.</p>
-        <p><a class="btn btn-primary btn-lg" data-tutor-src="pillar-ege-math" href="/exam-prep-online/#task-intake">Прислать задачу →</a></p>
+        <p>Вставьте условие задачи или тему, на которой застряли, и отправьте письмом: я отвечу разбором и скажу, с чего начать. Текст остаётся в вашем браузере, пока вы сами не отправите письмо.</p>
+        <form class="task-intake" id="task-intake" data-mail="vladimir@podlevskikh.com" hidden onsubmit="return false">
+          <h3>Ваша задача</h3>
+          <p class="muted" id="task-intro">Вставьте условие задачи: оно хранится только в вашем браузере, недолго, и никуда не отправляется, пока вы сами не отправите письмо.</p>
+          <p><textarea name="task" rows="6" maxlength="2000" aria-label="Ваша задача"></textarea></p>
+          <p class="task-actions"><a class="btn btn-primary" id="task-mail">Отправить по почте</a> <button type="button" class="btn" id="task-copy">Скопировать текст</button> <span class="muted" id="task-copied" role="status" aria-live="polite"></span></p>
+          <p class="muted" id="task-long" role="status" hidden></p>
+          <p class="muted" id="task-addr">Адрес для заявки: <strong>vladimir@podlevskikh.com</strong>. Если почтовая программа не открылась, скопируйте текст и отправьте его на этот адрес со своей почты: ответ придёт на неё.</p>
+        </form>
+        <noscript><p>Без JavaScript форма не работает: напишите на <strong>vladimir@podlevskikh.com</strong>.</p></noscript>
+        <script src="/assets/ai-task-paste.js" defer></script>
       </div>
+
+      <h2 id="trenazhery">Тренажёры и материалы</h2>
+      <p>Между занятиями удобно решать самостоятельно. Для математики у меня есть сайт с материалами к экзаменам, для физики — сайт с интерактивной физикой, для программирования — тренажёр Python. Страница репетитора — <a href="/exam-prep-online/">кто преподаёт и как проходят занятия</a>.</p>
+      <ul>
+        <li><a href="https://exam.podlevskikh.com/?utm_source=tutor&amp;utm_medium=exam-page&amp;utm_campaign=trainers-ege-math" rel="noopener">exam.podlevskikh.com</a> — темы и задания к экзаменам, недельный план подготовки.</li>
+        <li><a href="https://physics.podlevskikh.com/?utm_source=tutor&amp;utm_medium=exam-page&amp;utm_campaign=trainers-ege-math" rel="noopener">physics.podlevskikh.com</a> — интерактивная физика, если вы сдаёте ещё и физику.</li>
+        <li><a href="https://python.podlevskikh.com/ru/?utm_source=tutor&amp;utm_medium=exam-page&amp;utm_campaign=trainers-ege-math" rel="noopener">python.podlevskikh.com</a> — тренажёр Python на русском: пригодится для проверки вычислений программой.</li>
+      </ul>
 
       <h2 id="istochniki">Источники</h2>
       <p>Числа о структуре экзамена взяты из спецификаций контрольных измерительных материалов ЕГЭ 2027 года по математике (ФИПИ): <a href="https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip" target="_blank" rel="noopener">архив с демоверсиями, спецификациями и кодификатором</a> (файлы «МА-11 ЕГЭ 2027 СПЕЦ_базовый.pdf» и «МА-11 ЕГЭ 2027 СПЕЦ_профильный.pdf»), а также из раздела <a href="https://fipi.ru/ege/demoversii-specifikacii-kodifikatory" target="_blank" rel="noopener">демоверсий, спецификаций и кодификаторов на сайте ФИПИ</a>. Минимальные баллы, шкала перевода и даты экзамена здесь не приводятся: проверяйте их по официальным документам Рособрнадзора и ФИПИ.</p>
@@ -114,8 +144,11 @@
           <li><a href="#oshibki">Где теряются баллы</a></li>
           <li><a href="#sovet">Как читать цифры</a></li>
           <li><a href="#plan">Как строить подготовку</a></li>
+          <li><a href="#programma">Программа по неделям</a></li>
           <li><a href="#svoy-plan">Свой недельный план</a></li>
+          <li><a href="#task-block">Прислать задачу</a></li>
           <li><a href="#drugie">ОГЭ и физика</a></li>
+          <li><a href="#trenazhery">Тренажёры</a></li>
           <li><a href="#istochniki">Источники</a></li>
           <li><a href="#faq">Вопросы</a></li>
         </ol>
@@ -152,7 +185,7 @@
       <a class="net-card" href="/olympiad-physics/">
         <div class="host">/olympiad-physics</div>
         <h3>Подготовка к олимпиадам</h3>
-        <p>Олимпиадная физика и математика: отдельный трек поверх школьной базы.</p>
+        <p>Олимпиадная физика и математика: отдельный трек поверх программы ЕГЭ.</p>
       </a>
       <a class="net-card" href="/exam-prep-online/">
         <div class="host">/exam-prep-online</div>
