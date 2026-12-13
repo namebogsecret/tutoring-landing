@@ -49,7 +49,7 @@ class TestOgePhysics(unittest.TestCase):
         self.assertIn(URL, rd("llms.txt"))
 
     def test_internal_links_and_home(self):
-        for h in ("/ege-physics/", "/oge-math/", "/exam-prep-online/#task-intake", "#svoy-plan"):
+        for h in ("/ege-physics/", "/oge-math/", "/exam-prep-online/", "#svoy-plan"):
             self.assertIn('href="%s"' % h, self.doc)
         self.assertIn('href="/oge-physics/"', rd("index.html"))
         self.assertIn('href="/oge-physics/"', rd("ege-physics/index.html"))

@@ -213,7 +213,7 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
       "name": "Можно ли прислать задачу, которая не получается?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Да. Откройте блок «Разберём вашу задачу» на этой странице: он ведёт к форме на странице репетитора, где можно отправить условие письмом."
+        "text": "Да. Форма «Разберём вашу задачу» встроена прямо в эту страницу: вставьте условие и отправьте письмом, текст остаётся в вашем браузере, пока вы сами не отправите."
       }
     }
   ]
@@ -386,10 +386,32 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
         <p><a class="btn btn-primary btn-lg" data-plan-src="oge-physics" href="https://exam.podlevskikh.com/plan?exam=oge-physics&amp;utm_source=tutor&amp;utm_medium=exam-page&amp;utm_campaign=weekly-plan-oge-physics" rel="noopener">Собрать недельный план →</a></p>
       </div>
 
+            <h2 id="programma">Программа по неделям</h2>
+      <p>Это типовой план на 8 недель: номера заданий и их тип взяты из спецификации КИМ ОГЭ 2027 (ФИПИ): задания 1–16 с кратким ответом, 17–22 с развёрнутым. Что именно в каждом номере, ученик видит по демоверсии; здесь порядок работы. Если до экзамена меньше времени, сначала идут номера с большим числом баллов. Точный план под вашу дату составляется после диагностики.</p>
+      <ol class="program-weeks">
+        <li><strong>Неделя 1. Диагностика и карта потерь.</strong> Срез заданий обеих частей, разметка ошибок по причине. №1–4, 7: задания с кратким ответом, единицы и чтение условия.</li>
+        <li><strong>Неделя 2. Краткие ответы на скорость.</strong> №5, 6, 8–10: подборки на время, разбор каждой ошибки: факт, метод, вычисление или невнимательность.</li>
+        <li><strong>Неделя 3. Краткие ответы, продолжение.</strong> №11–13: краткие ответы, графики, таблицы и показания приборов.</li>
+        <li><strong>Неделя 4. Задания повышенного уровня части 1.</strong> №14–16: завершаем часть 1, затем вся часть 1 целиком на время.</li>
+        <li><strong>Неделя 5. Развёрнутые ответы: первые.</strong> №17 и 18: запись по критериям (закон, обозначения, ответ с единицами); №18 оценивается до 2 баллов, №17 до 3.</li>
+        <li><strong>Неделя 6. Развёрнутые ответы: расчёт.</strong> №19 и 20: расчётные задачи с полной записью решения; №19 до 2 баллов, №20 до 3.</li>
+        <li><strong>Неделя 7. Экспериментальные и сложные задания.</strong> №21 и 22: развёрнутые ответы по 3 балла. Отдельно отрабатываем экспериментальные задания: снять показания, учесть погрешность, записать результат.</li>
+        <li><strong>Неделя 8. Полные варианты.</strong> Два-три варианта по 180 минут с калькулятором и линейкой, разбор каждой потерянной позиции и последняя корректировка плана.</li>
+      </ol>
+
       <div class="task-block" id="task-block">
         <h2>Разберём вашу задачу</h2>
-        <p>Пришлите задачу или тему, на которой застряли: на странице репетитора есть форма, чтобы отправить условие письмом.</p>
-        <p><a class="btn btn-primary btn-lg" data-tutor-src="pillar-oge-physics" href="/exam-prep-online/#task-intake">Прислать задачу →</a></p>
+        <p>Вставьте условие задачи или тему, на которой застряли, и отправьте письмом: я отвечу разбором и скажу, с чего начать. Текст остаётся в вашем браузере, пока вы сами не отправите письмо.</p>
+        <form class="task-intake" id="task-intake" data-mail="vladimir@podlevskikh.com" hidden onsubmit="return false">
+          <h3>Ваша задача</h3>
+          <p class="muted" id="task-intro">Вставьте условие задачи: оно хранится только в вашем браузере, недолго, и никуда не отправляется, пока вы сами не отправите письмо.</p>
+          <p><textarea name="task" rows="6" maxlength="2000" aria-label="Ваша задача"></textarea></p>
+          <p class="task-actions"><a class="btn btn-primary" id="task-mail">Отправить по почте</a> <button type="button" class="btn" id="task-copy">Скопировать текст</button> <span class="muted" id="task-copied" role="status" aria-live="polite"></span></p>
+          <p class="muted" id="task-long" role="status" hidden></p>
+          <p class="muted" id="task-addr">Адрес для заявки: <strong>vladimir@podlevskikh.com</strong>. Если почтовая программа не открылась, скопируйте текст и отправьте его на этот адрес со своей почты: ответ придёт на неё.</p>
+        </form>
+        <noscript><p>Без JavaScript форма не работает: напишите на <strong>vladimir@podlevskikh.com</strong>.</p></noscript>
+        <script src="/assets/ai-task-paste.js" defer></script>
       </div>
 
       <h2 id="dalshe">После ОГЭ</h2>
@@ -409,7 +431,9 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
           <li><a href="#chast2">Развёрнутые ответы</a></li>
           <li><a href="#kogda">Когда начинать</a></li>
           <li><a href="#plan">Как идёт работа</a></li>
+          <li><a href="#programma">Программа по неделям</a></li>
           <li><a href="#svoy-plan">Свой недельный план</a></li>
+          <li><a href="#task-block">Прислать задачу</a></li>
           <li><a href="#dalshe">После ОГЭ</a></li>
           <li><a href="#istochniki">Источники</a></li>
           <li><a href="#faq">Вопросы</a></li>
@@ -457,7 +481,7 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
       <a class="net-card" href="/russian-tutor-abroad/">
         <div class="host">/russian-tutor-abroad</div>
         <h3>Русскоязычным за рубежом</h3>
-        <p>Переход между школьными системами, язык занятий, часовые пояса.</p>
+        <p>Российский и международный треки, язык занятий, часовые пояса.</p>
       </a>
     </div>
   </div>
@@ -494,7 +518,7 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
       </details>
       <details class="faq-item">
         <summary class="faq-q">Можно ли прислать задачу, которая не получается? <span class="plus">+</span></summary>
-        <div class="faq-a">Да. Откройте блок «Разберём вашу задачу» на этой странице: он ведёт к форме на странице репетитора, где можно отправить условие письмом.</div>
+        <div class="faq-a">Да. Форма «Разберём вашу задачу» встроена прямо в эту страницу: вставьте условие и отправьте письмом, текст остаётся в вашем браузере, пока вы сами не отправите.</div>
       </details>
     </div>
   </div>

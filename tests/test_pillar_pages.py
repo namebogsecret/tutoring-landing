@@ -178,7 +178,7 @@ class TestLinks(Base):
             "/ege-math/": ["/answers/podgotovka-ege-matematika-profil-2027-plan/", "/oge-math/", "/ege-physics/",
                            "/exam-prep-online/"],  # форма заявки встроена в страницу с 13.12 (S5)
             "/oge-math/": ["/answers/podgotovka-ege-matematika-profil-2027-plan/", "/ege-math/", "/ege-physics/",
-                           "/exam-prep-online/#task-intake"],
+                           "/exam-prep-online/"],  # форма заявки встроена с 14.12 (S9)
         }
         # с 29.11 футер английских страниц ведёт только на английские URL
         ru_only = {"/russian-tutor-abroad/", "/olympiad-physics/", "/ege-physics/"}
@@ -266,7 +266,7 @@ class TestMathPages(Base):
     def test_task_block_links_to_single_form(self):
         for u in MATH:
             s = self.src[u]
-            if u == "/ege-math/":  # с 13.12 (S5) форма встроена, как на /ege-physics/
+            if u in ("/ege-math/", "/oge-math/"):  # форма встроена (S5 13.12, S9 14.12), как на /ege-physics/
                 self.assertEqual(s.count('id="task-intake"'), 1, u)
                 continue
             self.assertNotIn('id="task-intake"', s, u)
