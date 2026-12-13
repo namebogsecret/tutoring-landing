@@ -46,6 +46,16 @@ class Zayavka(unittest.TestCase):
         self.assertIn("slice(0, 64)", js)
         self.assertNotRegex(js, r"\b(let|const)\b|=>")
 
+    def test_js_robust_to_bad_urls_and_static_address(self):
+        js = rd("assets", "zayavka.js")
+        self.assertRegex(js, r"try \{ v = decodeURIComponent")
+        self.assertIn("\\ud800-\\udfff", js)
+        for p in PAGES:
+            s = rd(p, "index.html")
+            sec = s[s.index('id="zayavka"'):]
+            sec = sec[:sec.index("</section>")]
+            self.assertIn("или напишите на <strong>vladimir@podlevskikh.com</strong>", sec, p)
+
     def test_no_forbidden_words(self):
         bad = re.compile(r"Кипр|Лимассол|Cyprus|Limassol|школ|20\+ years|без обязательств|Записаться", re.I)
         for p in PAGES:

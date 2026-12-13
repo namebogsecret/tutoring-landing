@@ -103,6 +103,25 @@ def main():
         check(pg.input_value("#zv-exam") == "ege-physics", "?exam=evil ignored")
         ctx.close()
 
+        # битый %-экзамен в URL не роняет скрипт: форма видна, экзамен страницы
+        leads, hits = [], []
+        ctx, pg = newpage(200, leads, hits)
+        pg.goto(base + "/ege-physics/?exam=%E0%A4%A#zayavka", wait_until="load")
+        check(pg.is_visible("#zayavka-form") and pg.input_value("#zv-exam") == "ege-physics", "bad %-escape in ?exam")
+        ctx.close()
+
+        # невалидные utm (управляющие символы, обрезанный суррогат, битый %) не уходят; заявка уходит
+        leads, hits = [], []
+        ctx, pg = newpage(200, leads, hits)
+        emoji = urllib.parse.quote("a" * 63 + "\U0001F600")
+        pg.goto(base + "/ege-math/?utm_source=a%0Ab&utm_campaign=%00&utm_medium=" + emoji + "&utm_content=%E0%A4%A", wait_until="load")
+        pg.fill("#zv-email", "smoke@example.com")
+        pg.check("#zv-consent")
+        pg.click("#zv-send")
+        pg.wait_for_selector("#zv-done:not([hidden])", timeout=5000)
+        check(leads and not [k for k in leads[0] if k.startswith("utm_")], "bad utm dropped %s" % (leads,))
+        ctx.close()
+
         # 500 -> ошибка + mailto + событие, кнопка снова активна
         leads, hits = [], []
         ctx, pg = newpage(500, leads, hits)

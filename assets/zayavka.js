@@ -15,16 +15,18 @@
   function utm() {
     var out = {}, q = (location.search || "").replace(/^\?/, "").split("&");
     for (var i = 0; i < q.length; i++) {
-      var kv = q[i].split("="), k = kv[0];
+      var kv = q[i].split("="), k = kv[0], v;
       if (k === "utm_source" || k === "utm_medium" || k === "utm_campaign") {
-        try { var v = decodeURIComponent((kv[1] || "").replace(/\+/g, " ")).slice(0, 64); if (v) out[k] = v; } catch (e) {}
+        try { v = decodeURIComponent((kv[1] || "").replace(/\+/g, " ")).slice(0, 64); } catch (e) { continue; }
+        /* управляющие символы и одиночные суррогаты сервер отвергает (422): такое поле не отправляем */
+        if (v && !/[\u0000-\u001f\u007f-\u009f\ud800-\udfff]/.test(v)) out[k] = v;
       }
     }
     return out;
   }
   function paramExam() {
-    var m = /[?&]exam=([^&#]*)/.exec(location.search || "");
-    var v = m ? decodeURIComponent(m[1]) : "";
+    var m = /[?&]exam=([^&#]*)/.exec(location.search || ""), v = "";
+    if (m) { try { v = decodeURIComponent(m[1]); } catch (e) { v = ""; } }
     return has(EXAMS, v) ? v : "";
   }
   function init() {
