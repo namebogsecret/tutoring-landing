@@ -274,6 +274,7 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
     <p class="eyebrow reveal">ОГЭ по физике · КИМ 2027</p>
     <h1 class="reveal">Подготовка к ОГЭ по физике онлайн — <em>по структуре КИМ 2027</em>.</h1>
     <p class="lead reveal">Vladimir Podlevskikh (Владимир Подлевских) — физик, выпускник физического факультета МГУ, Praxis Physics 200/200 — готовит к ОГЭ по физике по спецификации КИМ ОГЭ 2027. Занятия проходят онлайн, один на один, на русском или английском языке.</p>
+    <p class="reveal"><a class="btn btn-primary btn-lg tap44" id="zayavka-open" href="#zayavka">Оставить заявку →</a></p>
     <div class="subhero-meta reveal">
       <div><b>22 задания</b><span>две части, 39 первичных баллов</span></div>
       <div><b>3 часа</b><span>180 минут на работу</span></div>
@@ -282,6 +283,38 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
     </div>
   </div>
 </section>
+
+<!-- ===================== ЗАЯВКА РЕПЕТИТОРУ ===================== -->
+<section class="section zayavka-sec" id="zayavka" data-exam="oge-physics">
+  <div class="wrap">
+    <h2>Заявка репетитору</h2>
+    <p>Выберите экзамен, скажите, кто вы, и оставьте email. Я напишу вам и договорюсь о первом занятии (или напишите на <strong>vladimir@podlevskikh.com</strong>).</p>
+    <form class="zayavka-form" id="zayavka-form" novalidate hidden>
+      <p><label for="zv-exam">Экзамен</label>
+        <select id="zv-exam" name="exam">
+            <option value="ege-physics">ЕГЭ физика</option>
+            <option value="ege-math">ЕГЭ математика (профиль)</option>
+            <option value="ege-informatics">ЕГЭ информатика</option>
+            <option value="oge-physics">ОГЭ физика</option>
+            <option value="oge-math">ОГЭ математика</option>
+        </select></p>
+      <p><label for="zv-role">Кто вы</label>
+        <select id="zv-role" name="role">
+            <option value="ученик">ученик</option>
+            <option value="родитель">родитель</option>
+        </select></p>
+      <p><label for="zv-email">Email</label>
+        <input id="zv-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" placeholder="name@example.com" /></p>
+      <p class="zv-consent"><label><input id="zv-consent" name="consent" type="checkbox" /> Согласен(на), чтобы мой email хранился для ответа по заявке; рассылок нет</label></p>
+      <p><button type="submit" class="btn btn-primary btn-lg tap44" id="zv-send">Отправить заявку</button></p>
+      <p class="muted" id="zv-msg" role="status" aria-live="polite" hidden></p>
+    </form>
+    <p class="muted" id="zv-done" role="status" hidden></p>
+    <noscript><p>Без JavaScript форма не работает: напишите на <strong>vladimir@podlevskikh.com</strong>.</p></noscript>
+    <script src="/assets/zayavka.js" defer></script>
+  </div>
+</section>
+
 
 <div class="cred-strip">
   <div class="wrap">
