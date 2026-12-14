@@ -180,7 +180,7 @@
   }
 
   /* Предзаполнение формы по параметрам ссылки (physics/calc/exam-сайты): exam=ege|oge, subject=physics|math|informatics,
-     task=1..40, utm_source; запасной вариант — utm_content=zadanie-N / oge-zadanie-N. Значения разбираются закрытыми
+     task=1..40, source (приоритет) или utm_source; запасной вариант — utm_content=zadanie-N / oge-zadanie-N. Значения разбираются закрытыми
      списками и числом, в разметку попадают только через textContent/value. Мусор игнорируется. */
   var EXAMS = { ege: "ЕГЭ", oge: "ОГЭ" };
   var SUBJECTS = { physics: ["физика", "по физике"], math: ["математика", "по математике"], informatics: ["информатика", "по информатике"] };
@@ -203,7 +203,7 @@
     return Array.from(v).slice(0, 40).join("");
   }
   function prefill() {
-    var out = { exam: "", subject: "", task: 0, source: normSource(qparam("utm_source")) };
+    var out = { exam: "", subject: "", task: 0, source: normSource(qparam("source")) || normSource(qparam("utm_source")) };
     var e = qparam("exam").toLowerCase(), sj = qparam("subject").toLowerCase(), t = qparam("task");
     var uc = /^(oge-)?zadanie-(\d{1,2})$/.exec(qparam("utm_content").toLowerCase());
     if (!/^\d{1,2}$/.test(t)) t = uc ? uc[2] : "";

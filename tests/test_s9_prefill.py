@@ -167,6 +167,34 @@ class TestPrefill(unittest.TestCase):
         self.assertEqual(pg.locator("#task-intake img").count(), 0)
         self.assertIn("Источник: <img src=x onerror=window.__x=1>", self.body(pg))
 
+    def test_source_param_oge_physics(self):
+        self.check("/oge-physics/?exam=oge&subject=physics&task=7&source=physics",
+                   "Репетитор по заданию 7 ОГЭ по физике", "ОГЭ физика", 7, "physics")
+
+    def test_source_param_oge_math_calc(self):
+        self.check("/oge-math/?exam=oge&subject=math&task=15&source=calc",
+                   "Репетитор по заданию 15 ОГЭ по математике", "ОГЭ математика", 15, "calc")
+
+    def test_source_param_ege_informatics_exam(self):
+        self.check("/ege-informatics/?exam=ege&subject=informatics&task=7&source=exam",
+                   "Репетитор по заданию 7 ЕГЭ по информатике", "ЕГЭ информатика", 7, "exam")
+
+    def test_source_beats_utm_source(self):
+        pg = self.check("/oge-physics/?exam=oge&subject=physics&task=7&source=calc&utm_source=physics",
+                        "Репетитор по заданию 7 ОГЭ по физике", "ОГЭ физика", 7, "calc")
+        self.assertNotIn("Источник: physics", self.body(pg))
+
+    def test_garbage_source_does_not_break_or_inject(self):
+        pg = self.open("/oge-physics/?exam=oge&subject=physics&task=7&source=%3Cscript%3Ewindow.__y%3D1%3C%2Fscript%3E")
+        self.assertEqual(pg.evaluate("window.__y"), None)
+        self.assertEqual(pg.locator("#task-intake script").count(), 0)
+        self.assertEqual(pg.input_value("#task-number"), "7")
+        self.assertIn("Источник: <script>window.__y=1</script>", self.body(pg))
+        pg = self.open("/oge-physics/?exam=oge&subject=physics&task=7&source=" + "z" * 500)
+        self.assertEqual(pg.input_value("#task-number"), "7")
+        self.assertIn("Источник: " + "z" * 40 + "\n", self.body(pg) + "\n")
+        self.assertNotIn("z" * 41, self.body(pg))
+
 
 if __name__ == "__main__":
     unittest.main()
