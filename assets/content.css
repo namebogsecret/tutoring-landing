@@ -264,3 +264,8 @@ html[data-font="grotesk"] .subhero h1 em { font-style: normal; }
 .zayavka-form .zv-consent input { width: 24px; height: 24px; flex: 0 0 24px; margin: 0; }
 .zayavka-form .btn { min-height: 48px; justify-content: center; white-space: normal; }
 #zayavka-open { min-height: 48px; }
+
+/* предзаполнение формы по ссылке (ai-task-paste.js: ?task=N): поля «Экзамен» и «Номер задания» */
+.task-intake .task-fields { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: .8em 0; }
+.task-intake .task-fields select, .task-intake .task-fields input { font: inherit; max-width: 100%; box-sizing: border-box; }
+.task-intake .task-fields input { width: 5em; }
