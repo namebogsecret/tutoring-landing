@@ -1,0 +1,2 @@
+{"version":1,
+ "gates":{"tests":[{"name":"site-pytest-playwright","dir":".","cmd":"$HOME/.venv/playwright/bin/python -m pytest -q tests","covers":["pytest"]}]}}

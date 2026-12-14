@@ -5,7 +5,6 @@ Chromium обязателен: нет playwright или браузера = те�
 import functools
 import http.server
 import os
-import re
 import socketserver
 import sys
 import threading
