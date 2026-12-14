@@ -192,12 +192,15 @@
     try { return decodeURIComponent(m[1].replace(/\+/g, " ")).trim(); } catch (e) { return ""; }
   }
   function normSource(v) {
-    v = String(v || "").toLowerCase().replace(/[\u0000-\u001f\u007f]/g, "").trim();
+    /* одиночные суррогаты, управляющие и bidi-символы вон; обрезка по кодпоинтам, не по UTF-16 */
+    v = String(v || "").toLowerCase()
+      .replace(/[\ud800-\udbff](?![\udc00-\udfff])|(^|[^\ud800-\udbff])[\udc00-\udfff]/g, "$1")
+      .replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").trim();
     if (!v) return "";
     if (/^physics(\.|$)/.test(v)) return "physics";
     if (/^exam(\.|$)/.test(v)) return "exam";
     if (/^(calc|calculators)(\.|$)|^calc/.test(v)) return "calc";
-    return v.slice(0, 40);
+    return Array.from(v).slice(0, 40).join("");
   }
   function prefill() {
     var out = { exam: "", subject: "", task: 0, source: normSource(qparam("utm_source")) };
@@ -208,9 +211,10 @@
     if (n < 1 || n > 40) n = 0;
     if (!Object.prototype.hasOwnProperty.call(EXAMS, e)) e = "";
     if (!Object.prototype.hasOwnProperty.call(SUBJECTS, sj)) sj = "";
-    if (!e && uc) e = uc[1] ? "oge" : "ege";
+    /* экзамен: параметр exam > экзамен страницы > экзамен из utm_content (только для страниц без своего) */
     var pg = PAGE_EXAM[pathSlug(location.pathname)];
     if (pg) { if (!e) e = pg.split("-")[0]; if (!sj) sj = pg.split("-")[1]; }
+    if (!e && uc) e = uc[1] ? "oge" : "ege";
     out.task = n; out.exam = e; out.subject = sj;
     return out;
   }
@@ -238,24 +242,23 @@
     num.id = "task-number"; num.type = "number"; num.min = "1"; num.max = "40"; num.setAttribute("aria-label", "Номер задания");
     var blank = document.createElement("option"); blank.value = ""; blank.textContent = "Экзамен не выбран"; sel.appendChild(blank);
     Object.keys(EXAMS).forEach(function (e) {
+      var oe = document.createElement("option"); oe.value = e; oe.textContent = EXAMS[e] + ", предмет не указан"; sel.appendChild(oe);
       Object.keys(SUBJECTS).forEach(function (sj) {
         var o = document.createElement("option"); o.value = e + "-" + sj; o.textContent = EXAMS[e] + " " + SUBJECTS[sj][0]; sel.appendChild(o);
       });
     });
-    if (pf.exam && pf.subject) sel.value = pf.exam + "-" + pf.subject;
+    if (pf.exam) sel.value = pf.subject ? pf.exam + "-" + pf.subject : pf.exam;
     num.value = String(pf.task);
     var l1 = document.createElement("label"), l2 = document.createElement("label");
     l1.textContent = "Экзамен: "; l1.appendChild(sel);
     l2.textContent = " Номер задания: "; l2.appendChild(num);
     box.className = "task-fields"; box.appendChild(l1); box.appendChild(l2);
     ta.parentNode.parentNode.insertBefore(box, ta.parentNode);
-    var h2 = form.parentNode && form.parentNode.id === "task-block" ? form.parentNode.querySelector("h2") : null;
     function title() {
       var n = parseInt(num.value, 10), ok = n >= 1 && n <= 40, ex = sel.value ? sel.value.split("-") : null;
       var t = ok ? "Репетитор по заданию " + n : "Ваша задача";
-      if (ok && ex) t += " " + EXAMS[ex[0]] + " " + SUBJECTS[ex[1]][1];
+      if (ok && ex) t += " " + EXAMS[ex[0]] + (ex[1] ? " " + SUBJECTS[ex[1]][1] : "");
       if (h3) h3.textContent = t;
-      if (h2) h2.textContent = ok ? t : "Разберём вашу задачу";
       onChange();
     }
     sel.addEventListener("change", title); num.addEventListener("input", title);
@@ -294,7 +297,8 @@
       }
       ta.setAttribute("aria-label", EN.title);
     }
-    var pf = prefill(), selExam = null, numIn = null;
+    var pf, selExam = null, numIn = null;
+    try { pf = prefill(); } catch (e) { pf = { task: 0, source: "", exam: "", subject: "" }; }
     if (pf.task && !en) {
       var f = buildTaskFields(form, ta, pf, function () { refresh(); });
       selExam = f.sel; numIn = f.num;
@@ -304,17 +308,19 @@
       var lines = [];
       if (pf.task && !en) {
         var ex = selExam ? selExam.value : "", nv = numIn ? parseInt(numIn.value, 10) : pf.task;
-        var lb = ex ? EXAMS[ex.split("-")[0]] + " " + SUBJECTS[ex.split("-")[1]][0] : "";
+        var ep = ex ? ex.split("-") : [], lb = ex ? EXAMS[ep[0]] + (ep[1] ? " " + SUBJECTS[ep[1]][0] : "") : "";
         if (lb || nv >= 1 && nv <= 40) lines.push("Задание: " + (lb ? lb + ", " : "") + (nv >= 1 && nv <= 40 ? "№" + nv : ""));
       }
-      if (pf.source) lines.push("Источник: " + pf.source);
+      if (pf.task && !en && pf.source) lines.push("Источник: " + pf.source);
       return lines.join("\n");
     }
-    function withMeta(t) { var mm = meta(); return mm ? t + "\n\n" + mm : t; }
+    function withMeta(t) { var mm = ""; try { mm = meta(); encodeURIComponent(mm); } catch (e) {} return mm ? t + "\n\n" + mm : t; }
     function refresh() {
       var subj = T.subj + (slug || "exam-prep");
-      var mm = meta(), m = mailBody(ta.value, en ? EN.cut : CUT, mm ? encodeURIComponent("\n\n" + mm).length : 0);
-      mail.setAttribute("href", "mailto:" + addr + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(withMeta(m.body)));
+      var mm = "", m;
+      try { mm = meta(); encodeURIComponent(mm); } catch (e) { mm = ""; }
+      m = mailBody(ta.value, en ? EN.cut : CUT, mm ? encodeURIComponent("\n\n" + mm).length : 0);
+      mail.setAttribute("href", "mailto:" + addr + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(m.body + (mm ? "\n\n" + mm : "")));
       if (hint) {
         hint.textContent = m.cut ? T.long : "";
         hint.hidden = !m.cut;

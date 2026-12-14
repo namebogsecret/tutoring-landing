@@ -13,7 +13,15 @@ import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-import task_intake_smoke as S  # noqa: E402  (нет playwright = ошибка импорта = красный тест)
+try:
+    import task_intake_smoke as S  # noqa: E402
+except ImportError:
+    # deploy.sh гонит каждый tests/test_*.py системным python3 без playwright: там честный SKIP;
+    # под pytest (venv с playwright) отсутствие playwright = красный тест, не пропуск
+    if __name__ == "__main__":
+        print("SKIP: playwright не установлен")
+        sys.exit(0)
+    raise
 
 PAGES = ("exam-prep-online", "ege-physics", "ege-math", "ege-informatics", "oge-physics", "oge-math")
 JS = open(os.path.join(ROOT, "assets", "ai-task-paste.js"), encoding="utf-8").read()
@@ -103,6 +111,38 @@ class TestPrefill(unittest.TestCase):
                    "ЕГЭ физика", 9, "physics")
         self.check("/oge-physics/?utm_content=oge-zadanie-3&utm_source=calculators.podlevskikh.com",
                    "Репетитор по заданию 3 ОГЭ по физике", "ОГЭ физика", 3, "calc")
+
+    def test_page_exam_beats_utm_content(self):
+        pg = self.open("/ege-physics/?utm_content=oge-zadanie-3&utm_source=physics")
+        self.assertEqual(pg.inner_text("#task-intake h3"), "Репетитор по заданию 3 ЕГЭ по физике")
+
+    def test_explicit_exam_param_beats_page(self):
+        pg = self.open("/oge-physics/?exam=ege&task=4&utm_source=physics")
+        self.assertEqual(pg.inner_text("#task-intake h3"), "Репетитор по заданию 4 ЕГЭ по физике")
+
+    def test_exam_without_subject_is_kept(self):
+        pg = self.open("/exam-prep-online/?exam=ege&task=5&utm_source=exam")
+        self.assertEqual(pg.inner_text("#task-intake h3"), "Репетитор по заданию 5 ЕГЭ")
+        self.assertEqual(pg.eval_on_selector("#task-exam", "e=>e.value"), "ege")
+        self.assertIn("Задание: ЕГЭ, №5", self.body(pg))
+        pg = self.open("/exam-prep-online/?utm_content=oge-zadanie-3")
+        self.assertEqual(pg.eval_on_selector("#task-exam", "e=>e.value"), "oge")
+
+    def test_source_only_with_valid_task(self):
+        pg = self.open("/exam-prep-online/?utm_source=answers")
+        self.assertNotIn("Источник", self.body(pg))
+        pg = self.open("/exam-prep-online/?lang=en&task=5&utm_source=physics")
+        self.assertNotIn("Источник", self.body(pg))
+        self.assertEqual(pg.locator("#task-number").count(), 0)
+
+    def test_surrogate_cut_does_not_kill_form(self):
+        for q in ("?task=5&utm_source=" + "a" * 39 + "%F0%9F%98%80", "?utm_source=" + "a" * 39 + "%F0%9F%98%80",
+                  "?task=5&utm_source=%E2%80%AEabc%E2%80%8F"):
+            pg = self.open("/ege-physics/" + q)
+            self.assertTrue(pg.get_attribute("#task-mail", "href").startswith("mailto:"), q)
+            if "task=5" in q:
+                self.assertNotIn("\u202e", self.body(pg).lower())
+                self.assertIn("Источник: ", self.body(pg))
 
     def test_unknown_source_trimmed(self):
         pg = self.open("/ege-math/?task=5&utm_source=" + "x" * 80)

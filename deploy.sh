@@ -20,7 +20,7 @@ git fetch -q origin gh-pages
 git worktree add -q --detach "$WT" origin/gh-pages
 # чистим всё, кроме .git, и кладём отдаваемое
 find "$WT" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-git ls-files -z | grep -zvE '^(tests/|src/)|\.py$|\.md$|^deploy\.sh$|^\.gitignore$' \
+git ls-files -z | grep -zvE '^(tests/|src/)|\.py$|\.md$|^deploy\.sh$|^\.gitignore$|^\.dev-gate\.json$' \
   | (cd "$SRC" && xargs -0 cp --parents -t "$WT")
 cd "$WT"
 git add -A
