@@ -77,7 +77,7 @@ def main():
             check(len(leads) == 1, slug + " lead sent once")
             if leads:
                 b, (ex, sub) = leads[0], META[slug]
-                check(b.get("source_site") == "tutor" and b.get("exam") == ex and b.get("subject") == sub
+                check(b.get("source_site") == "tutor/" + slug and b.get("exam") == ex and b.get("subject") == sub
                       and b.get("role") == "родитель" and b.get("consent") is True, "%s body %s" % (slug, b))
             check(not pg.is_visible("#zayavka-form"), slug + " form hidden after success")
             pg.wait_for_timeout(300)

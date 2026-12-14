@@ -12,6 +12,30 @@
   };
   function cta(name) { try { if (typeof window.pdlCta === "function") window.pdlCta(name); } catch (e) {} }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function qs(name) {
+    var m = new RegExp("[?&]" + name + "=([^&#]*)").exec(location.search || ""), v = "";
+    if (m) { try { v = decodeURIComponent(m[1].replace(/\+/g, " ")); } catch (e) { v = ""; } }
+    return v;
+  }
+  /* source_site = "tutor/" + PAGE [+ "/t" + N]; грамматика и разбор: tools/funnel_report.py (parse_source_site), всё <= 64 */
+  function taskNo() {
+    var v = qs("task"), m;
+    if (!/^[0-9]{1,2}$/.test(v)) {
+      m = /^(?:zadanie|task)-([0-9]{1,2})$/.exec(qs("utm_content"));
+      v = m ? m[1] : "";
+    }
+    var n = v ? parseInt(v, 10) : 0;
+    return n >= 1 && n <= 99 ? n : 0;
+  }
+  function sourceSite(sec) {
+    var page = sec.getAttribute("data-exam") || "";
+    if (!has(EXAMS, page)) {
+      page = ((location.pathname || "").split("/")[1] || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
+      if (!page) page = "home";
+    }
+    var n = taskNo(), suffix = n ? "/t" + n : "";
+    return "tutor/" + page.slice(0, 64 - 6 - suffix.length) + suffix;
+  }
   function utm() {
     var out = {}, q = (location.search || "").replace(/^\?/, "").split("&");
     for (var i = 0; i < q.length; i++) {
@@ -21,6 +45,12 @@
         /* управляющие символы и одиночные суррогаты сервер отвергает (422): такое поле не отправляем */
         if (v && !/[\u0000-\u001f\u007f-\u009f\ud800-\udfff]/.test(v)) out[k] = v;
       }
+    }
+    /* нет utm_source, но пришли с соседнего сайта *.podlevskikh.com: источник = его хост */
+    if (!out.utm_source && !out.utm_medium) {
+      var h = /^https?:\/\/([a-z0-9.-]+)(?::[0-9]+)?(?:[\/?#]|$)/i.exec(document.referrer || "");
+      h = h ? h[1].toLowerCase() : "";
+      if (/\.podlevskikh\.com$/.test(h) && h !== "tutor.podlevskikh.com") { out.utm_source = h.slice(0, 64); out.utm_medium = "referral"; }
     }
     return out;
   }
@@ -58,7 +88,7 @@
       var addr = (email.value || "").replace(/^\s+|\s+$/g, "");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr)) { say("Проверьте email: он должен быть вида name@example.com."); email.focus(); return; }
       if (!consent.checked) { say("Нужно согласие на хранение email, иначе я не смогу ответить на заявку."); return; }
-      var body = { email: addr, consent: true, source_site: "tutor", exam: ex.exam, subject: ex.subject,
+      var body = { email: addr, consent: true, source_site: sourceSite(sec), exam: ex.exam, subject: ex.subject,
         role: role.value === "родитель" ? "родитель" : "ученик" };
       var u = utm(); for (var k in u) if (has(u, k)) body[k] = u[k];
       busy = true; btn.disabled = true; msg.hidden = true;

@@ -39,7 +39,8 @@ class Zayavka(unittest.TestCase):
     def test_js_contract(self):
         js = rd("assets", "zayavka.js")
         self.assertIn('"https://exam.podlevskikh.com/lead"', js)
-        self.assertIn('source_site: "tutor"', js)
+        self.assertIn('source_site: sourceSite(sec)', js)
+        self.assertIn('"tutor/"', js)
         self.assertIn("consent: true", js)
         for ev in ("zayavka-open-", "zayavka-send-", "zayavka-error-"):
             self.assertIn(ev, js)
