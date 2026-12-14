@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """tools/funnel_report.py (чистые функции + CLI офлайн) и source_site в assets/zayavka.js (исполнение в node со стабами)."""
 import json
+import pytest
 import os
 import shutil
 import subprocess
@@ -176,3 +177,17 @@ class ZayavkaJs(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@pytest.mark.parametrize("path,origin", [
+    ("physics.podlevskikh.com/cta-to-tutor", "physics"),
+    ("calc.podlevskikh.com/cta-to-tutor", "calc"),
+    ("vuzy.podlevskikh.com/cta-to-tutor", "other"),
+])
+def test_bare_cta_label_counts(path, origin):
+    r = fr.parse_click_path(path)
+    assert r == {"origin": origin, "slug": ""}
+
+
+def test_cta_lookalike_not_counted():
+    assert fr.parse_click_path("physics.podlevskikh.com/cta-to-tutorial") is None

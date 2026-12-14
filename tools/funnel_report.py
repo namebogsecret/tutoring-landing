@@ -77,10 +77,14 @@ def classify_origin(utm_source, utm_medium=None, utm_campaign=None):
 def parse_click_path(path):
     """Путь GoatCounter-события -> {"origin","slug"} для cta-to-tutor-*; не cta (или мусор) -> None.
     Источник: префикс хоста (physics.podlevskikh.com/cta-...), иначе метка (calc/exam/physics), иначе other."""
-    if not isinstance(path, str) or "cta-to-tutor-" not in path:
+    if not isinstance(path, str) or "cta-to-tutor" not in path:
         return None
-    pos = path.rfind("cta-to-tutor-")
+    pos = path.rfind("cta-to-tutor")
     head, name = path[:pos].strip("/").lower(), path[pos:]
+    if name == "cta-to-tutor":   # голая метка (общая кнопка «к репетитору» на physics/calc/…)
+        name = "cta-to-tutor-"
+    elif not name.startswith("cta-to-tutor-"):
+        return None
     origin = None
     for mark, o in sorted(CLICK_MARKS, key=lambda m: -len(m[0])):
         if name.startswith(mark):
@@ -174,13 +178,16 @@ CLICKS_REMOTE = r'''
 import sqlite3, json, sys
 since7, since28, until = sys.argv[1:4]
 db = sqlite3.connect("file:/opt/goatcounter/goatcounter.sqlite3?mode=ro", uri=True)
-rows = db.execute("select p.path,p.event,sum(case when h.hour>=? then h.total else 0 end),sum(h.total) from hit_counts h join paths p using(path_id) where h.hour>=? and h.hour<? and p.path like '%cta-to-tutor-%' group by 1,2", (since7, since28, until)).fetchall()
+rows = db.execute("select p.path,p.event,sum(case when h.hour>=? then h.total else 0 end),sum(h.total) from hit_counts h join paths p using(path_id) where h.hour>=? and h.hour<? and p.path like '%cta-to-tutor%' group by 1,2", (since7, since28, until)).fetchall()
 print(json.dumps(rows))
 '''
 LEADS_REMOTE = r'''
 import sqlite3, json, os, re, subprocess
 env = subprocess.run(["systemctl", "show", "exam-base", "-p", "Environment", "-p", "WorkingDirectory"], capture_output=True, text=True).stdout
 m = re.search(r"CONTACTS_DB=(\S+)", env)
+for ef in re.findall(r"EnvironmentFiles?=-?(\S+)", subprocess.run(["systemctl", "show", "exam-base", "-p", "EnvironmentFiles"], capture_output=True, text=True).stdout):
+    if not m and os.path.exists(ef):
+        m = re.search(r"^CONTACTS_DB=(\S+)", open(ef).read(), re.M)
 w = re.search(r"WorkingDirectory=(\S+)", env)
 p = m.group(1) if m else "contacts.db"
 if not os.path.isabs(p):
