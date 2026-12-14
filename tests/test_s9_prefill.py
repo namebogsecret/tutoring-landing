@@ -1,0 +1,133 @@
+# -*- coding: utf-8 -*-
+"""S9: предзаполнение формы #task-intake по параметрам ссылки (exam, subject, task, utm_source, utm_content).
+Разметка страниц без параметров не меняется (поля и заголовок строит assets/ai-task-paste.js только при корректном task).
+Chromium обязателен: нет playwright или браузера = тест падает, а не пропускается (запуск: ~/.venv/playwright/bin/python -m pytest)."""
+import functools
+import http.server
+import os
+import re
+import socketserver
+import sys
+import threading
+import unittest
+import urllib.parse
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import task_intake_smoke as S  # noqa: E402  (нет playwright = ошибка импорта = красный тест)
+
+PAGES = ("exam-prep-online", "ege-physics", "ege-math", "ege-informatics", "oge-physics", "oge-math")
+JS = open(os.path.join(ROOT, "assets", "ai-task-paste.js"), encoding="utf-8").read()
+
+
+class TestMarkup(unittest.TestCase):
+    def test_pages_keep_static_form_and_title(self):
+        for slug in PAGES:
+            html = open(os.path.join(ROOT, slug, "index.html"), encoding="utf-8").read()
+            self.assertEqual(html.count('id="task-intake"'), 1, slug)
+            self.assertIn("<h3>Ваша задача</h3>", html, slug)
+            self.assertIn("/assets/ai-task-paste.js", html, slug)
+            self.assertNotIn("Репетитор по заданию", html, slug)
+
+    def test_script_builds_from_params_safely(self):
+        self.assertNotIn("innerHTML", JS)
+        self.assertNotIn("outerHTML", JS)
+        self.assertNotIn("insertAdjacentHTML", JS)
+        self.assertIn("Репетитор по заданию", JS)
+        self.assertIn("Источник: ", JS)
+
+
+class TestPrefill(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
+        handler.log_message = lambda *a, **k: None
+        socketserver.TCPServer.allow_reuse_address = True
+        cls.httpd = socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler)
+        cls.base = "http://127.0.0.1:%d" % cls.httpd.server_address[1]
+        threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
+        for p in S.STATIC:
+            S._cache["https://stats.podlevskikh.com" + p] = b""
+        cls.pw = S.sync_playwright().start()
+        cls.browser = cls.pw.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+
+    def open(self, path):
+        hits = []
+        ctx = S.context(self.browser, self.base, hits)
+        self.addCleanup(ctx.close)
+        pg = ctx.new_page()
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(self.base + path)
+        S.settle(pg)
+        self.assertEqual(errs, [], path)
+        self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), 360, path)
+        return pg
+
+    def body(self, pg):
+        href = pg.get_attribute("#task-mail", "href")
+        return urllib.parse.parse_qs(urllib.parse.urlsplit(href).query, keep_blank_values=True).get("body", [""])[0]
+
+    def check(self, path, title, exam, num, source):
+        pg = self.open(path)
+        self.assertEqual(pg.inner_text("#task-intake h3"), title)
+        self.assertEqual(pg.input_value("#task-number"), str(num))
+        self.assertEqual(pg.eval_on_selector("#task-exam", "e=>e.options[e.selectedIndex].textContent"), exam)
+        body = self.body(pg)
+        self.assertIn("Источник: " + source, body)
+        self.assertIn(exam + ", №%d" % num, body)
+        return pg
+
+    def test_a_ege_physics_from_physics(self):
+        self.check("/ege-physics/?exam=ege&subject=physics&task=24&utm_source=physics.podlevskikh.com",
+                   "Репетитор по заданию 24 ЕГЭ по физике", "ЕГЭ физика", 24, "physics")
+
+    def test_b_oge_math_from_calc(self):
+        self.check("/oge-math/?exam=oge&subject=math&task=15&utm_source=calc",
+                   "Репетитор по заданию 15 ОГЭ по математике", "ОГЭ математика", 15, "calc")
+
+    def test_c_exam_prep_informatics(self):
+        pg = self.check("/exam-prep-online/?exam=ege&subject=informatics&task=7&utm_source=exam",
+                        "Репетитор по заданию 7 ЕГЭ по информатике", "ЕГЭ информатика", 7, "exam")
+        pg.fill("#task-intake textarea", "условие")
+        self.assertTrue(self.body(pg).startswith("условие\n\n"))
+
+    def test_utm_content_zadanie(self):
+        self.check("/ege-physics/?utm_content=zadanie-9&utm_source=physics", "Репетитор по заданию 9 ЕГЭ по физике",
+                   "ЕГЭ физика", 9, "physics")
+        self.check("/oge-physics/?utm_content=oge-zadanie-3&utm_source=calculators.podlevskikh.com",
+                   "Репетитор по заданию 3 ОГЭ по физике", "ОГЭ физика", 3, "calc")
+
+    def test_unknown_source_trimmed(self):
+        pg = self.open("/ege-math/?task=5&utm_source=" + "x" * 80)
+        self.assertIn("Источник: " + "x" * 40 + "\n", self.body(pg) + "\n")
+        self.assertNotIn("x" * 41, self.body(pg))
+
+    def test_d_no_params_and_garbage(self):
+        for q in ("", "?task=abc", "?task=<script>alert(1)</script>", "?task=0", "?task=41", "?task=1.5",
+                  "?task=-3&exam=<img src=x onerror=alert(1)>&subject=%00", "?exam=zzz&subject=qqq"):
+            pg = self.open("/ege-physics/" + q)
+            self.assertEqual(pg.inner_text("#task-intake h3"), "Ваша задача", q)
+            self.assertEqual(pg.locator("#task-number").count(), 0, q)
+            self.assertEqual(pg.locator("#task-exam").count(), 0, q)
+            self.assertNotIn("Задание", self.body(pg), q)
+            self.assertNotIn("Источник", self.body(pg), q)
+        pg = self.open("/exam-prep-online/?task=abc")
+        self.assertEqual(pg.inner_text("#task-intake h3"), "Ваша задача")
+
+    def test_garbage_does_not_inject_markup(self):
+        pg = self.open("/ege-physics/?task=7&exam=ege&subject=physics&utm_source=%3Cimg%20src%3Dx%20onerror%3Dwindow.__x%3D1%3E")
+        self.assertEqual(pg.evaluate("window.__x"), None)
+        self.assertEqual(pg.locator("#task-intake img").count(), 0)
+        self.assertIn("Источник: <img src=x onerror=window.__x=1>", self.body(pg))
+
+
+if __name__ == "__main__":
+    unittest.main()
