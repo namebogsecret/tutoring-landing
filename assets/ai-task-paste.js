@@ -200,6 +200,7 @@
     if (/^physics(\.|$)/.test(v)) return "physics";
     if (/^exam(\.|$)/.test(v)) return "exam";
     if (/^(calc|calculators)(\.|$)|^calc/.test(v)) return "calc";
+    if (/^python(\.|$)/.test(v)) return "python";
     return Array.from(v).slice(0, 40).join("");
   }
   function prefill() {
@@ -266,6 +267,30 @@
     return { sel: sel, num: num };
   }
 
+  /* Врезка «вы с разбора задания N» для пришедших с physics/exam/calc: только textContent, ссылка строится из закрытого
+     списка страниц (никакой строки из адреса в href не попадает). Без task или с чужим source — врезки нет. */
+  var FROM = { physics: "physics.podlevskikh.com", exam: "exam.podlevskikh.com", calc: "calc.podlevskikh.com", python: "python.podlevskikh.com" };
+  var PROGRAM = { "ege-physics": 1, "ege-math": 1, "ege-informatics": 1, "oge-physics": 1, "oge-math": 1 };
+  function arrivalNote(pf) {
+    if (!pf.task || !Object.prototype.hasOwnProperty.call(FROM, pf.source)) return;
+    if (document.getElementById("task-arrival")) return;
+    var h1 = document.querySelector("main h1") || document.querySelector("h1");
+    if (!h1 || !h1.parentNode) return;
+    var key = pf.exam && pf.subject ? pf.exam + "-" + pf.subject : "";
+    var here = pathSlug(location.pathname), box = document.createElement("p");
+    box.id = "task-arrival"; box.className = "task-arrival";
+    var what = "задания " + pf.task + (pf.exam ? " " + EXAMS[pf.exam] : "") + (pf.subject ? " " + SUBJECTS[pf.subject][1] : "");
+    box.appendChild(document.createTextNode("Вы с разбора " + what + " на " + FROM[pf.source] + ". Помогу с таким заданием лично: форма ниже. "));
+    if (Object.prototype.hasOwnProperty.call(PROGRAM, key)) {
+      var a = document.createElement("a");
+      a.href = (here === key ? "" : "/" + key + "/") + "#programma";
+      a.className = "cta-arrival"; /* класс с «cta»: клик попадает в cta30:tutor (rr-funnel, cta_selectors); сессия считается один раз */
+      a.textContent = "Программа подготовки по неделям";
+      box.appendChild(a);
+    }
+    h1.parentNode.insertBefore(box, h1.nextSibling);
+  }
+
   function initIntake(form) {
     var ta = form.querySelector("textarea");
     var mail = form.querySelector("#task-mail");
@@ -299,6 +324,7 @@
     }
     var pf, selExam = null, numIn = null;
     try { pf = prefill(); } catch (e) { pf = { task: 0, source: "", exam: "", subject: "" }; }
+    if (!en) { try { arrivalNote(pf); } catch (e) {} }
     if (pf.task && !en) {
       var f = buildTaskFields(form, ta, pf, function () { refresh(); });
       selExam = f.sel; numIn = f.num;

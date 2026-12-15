@@ -269,3 +269,5 @@ html[data-font="grotesk"] .subhero h1 em { font-style: normal; }
 .task-intake .task-fields { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: .8em 0; }
 .task-intake .task-fields select, .task-intake .task-fields input { font: inherit; max-width: 100%; box-sizing: border-box; }
 .task-intake .task-fields input { width: 5em; }
+
+.task-arrival { margin: .8em 0; padding: .7em 1em; border-left: 4px solid currentColor; background: rgba(127,127,127,.1); }
