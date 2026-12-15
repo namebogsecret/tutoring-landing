@@ -340,7 +340,7 @@ class TestLandingsBrowser(unittest.TestCase):
     def test_a_math_defaults_from_page(self):
         pg = self.open("/ege-math/zadanie-15/")
         self.assertEqual(pg.input_value("#task-number"), "15")
-        self.assertEqual(pg.eval_on_selector("#task-exam", "e=>e.value"), "ege")
+        self.assertEqual(pg.eval_on_selector("#task-exam", "e=>e.value"), "ege-math")
         text = pg.eval_on_selector("#task-exam", "e=>e.options[e.selectedIndex].textContent")
         self.assertTrue(text.startswith("ЕГЭ математика"), text)
         self.assertIn("№15", self.body(pg))
