@@ -196,5 +196,46 @@ class TestPrefill(unittest.TestCase):
         self.assertNotIn("z" * 41, self.body(pg))
 
 
+class TestArrivalNote(TestPrefill):
+    """Врезка «вы с разбора задания N»: показ, ссылка на «Программу по неделям», XSS и пустые параметры."""
+
+    def note(self, pg):
+        return pg.query_selector("#task-arrival")
+
+    def test_note_on_landing_links_to_own_program(self):
+        pg = self.open("/ege-physics/?exam=ege&subject=physics&task=24&source=physics")
+        self.assertIn("Вы с разбора задания 24 ЕГЭ по физике на physics.podlevskikh.com", pg.inner_text("#task-arrival"))
+        self.assertEqual(pg.get_attribute("#task-arrival a", "href"), "#programma")
+        self.assertEqual(pg.inner_text("#task-arrival a"), "Программа подготовки по неделям")
+
+    def test_note_on_hub_links_to_right_landing(self):
+        pg = self.open("/exam-prep-online/?exam=oge&subject=math&task=15&source=calc")
+        self.assertEqual(pg.get_attribute("#task-arrival a", "href"), "/oge-math/#programma")
+        self.assertIn("calc.podlevskikh.com", pg.inner_text("#task-arrival"))
+
+    def test_note_without_program_for_unknown_pair(self):
+        pg = self.open("/exam-prep-online/?exam=oge&subject=informatics&task=3&source=exam")
+        self.assertIsNotNone(self.note(pg))
+        self.assertIsNone(pg.query_selector("#task-arrival a"))
+
+    def test_empty_and_partial_params_no_note(self):
+        for q in ("", "?exam=&task=&source=", "?task=7", "?source=physics", "?exam=ege&subject=physics&source=physics",
+                  "?task=7&source=evil.example", "?task=0&source=exam", "?task=99&source=exam"):
+            pg = self.open("/exam-prep-online/" + q)
+            self.assertIsNone(self.note(pg), q)
+
+    def test_xss_payloads_inert(self):
+        bad = "%3Cimg%20src%3Dx%20onerror%3Dwindow.__x%3D1%3E"
+        for q in ("?exam=" + bad + "&subject=" + bad + "&task=7&source=exam",
+                  "?exam=ege&subject=physics&task=" + bad + "&source=physics",
+                  "?exam=ege&subject=physics&task=7&source=" + bad,
+                  "?exam=%22%3E%3Cscript%3Ewindow.__x%3D1%3C%2Fscript%3E&task=7&source=exam&utm_source=%27%3E%3Csvg%20onload%3Dwindow.__x%3D1%3E"):
+            pg = self.open("/exam-prep-online/" + q)
+            self.assertIsNone(pg.evaluate("window.__x"), q)
+            self.assertEqual(pg.evaluate("document.querySelectorAll('#task-arrival img, #task-arrival svg, #task-arrival script').length"), 0, q)
+            for a in pg.query_selector_all("#task-arrival a"):
+                self.assertRegex(a.get_attribute("href"), r"^(/(ege|oge)-(physics|math|informatics)/)?#programma$")
+
+
 if __name__ == "__main__":
     unittest.main()
