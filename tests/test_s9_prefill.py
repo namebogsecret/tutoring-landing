@@ -213,6 +213,13 @@ class TestArrivalNote(TestPrefill):
         self.assertEqual(pg.get_attribute("#task-arrival a", "href"), "/oge-math/#programma")
         self.assertIn("calc.podlevskikh.com", pg.inner_text("#task-arrival"))
 
+    def test_note_from_python_and_cta_class(self):
+        pg = self.open("/ege-informatics/?exam=ege&subject=informatics&task=8&source=python.podlevskikh.com")
+        self.assertIn("Вы с разбора задания 8 ЕГЭ по информатике на python.podlevskikh.com", pg.inner_text("#task-arrival"))
+        # cta30:tutor считает сессии с кликом по селектору с «cta» (rr-funnel cta_selectors): ссылка обязана нести класс
+        self.assertEqual(pg.get_attribute("#task-arrival a", "class"), "cta-arrival")
+        self.assertEqual(pg.get_attribute("#task-arrival a", "href"), "#programma")
+
     def test_note_without_program_for_unknown_pair(self):
         pg = self.open("/exam-prep-online/?exam=oge&subject=informatics&task=3&source=exam")
         self.assertIsNotNone(self.note(pg))

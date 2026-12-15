@@ -200,6 +200,7 @@
     if (/^physics(\.|$)/.test(v)) return "physics";
     if (/^exam(\.|$)/.test(v)) return "exam";
     if (/^(calc|calculators)(\.|$)|^calc/.test(v)) return "calc";
+    if (/^python(\.|$)/.test(v)) return "python";
     return Array.from(v).slice(0, 40).join("");
   }
   function prefill() {
@@ -268,7 +269,7 @@
 
   /* Врезка «вы с разбора задания N» для пришедших с physics/exam/calc: только textContent, ссылка строится из закрытого
      списка страниц (никакой строки из адреса в href не попадает). Без task или с чужим source — врезки нет. */
-  var FROM = { physics: "physics.podlevskikh.com", exam: "exam.podlevskikh.com", calc: "calc.podlevskikh.com" };
+  var FROM = { physics: "physics.podlevskikh.com", exam: "exam.podlevskikh.com", calc: "calc.podlevskikh.com", python: "python.podlevskikh.com" };
   var PROGRAM = { "ege-physics": 1, "ege-math": 1, "ege-informatics": 1, "oge-physics": 1, "oge-math": 1 };
   function arrivalNote(pf) {
     if (!pf.task || !Object.prototype.hasOwnProperty.call(FROM, pf.source)) return;
@@ -283,6 +284,7 @@
     if (Object.prototype.hasOwnProperty.call(PROGRAM, key)) {
       var a = document.createElement("a");
       a.href = (here === key ? "" : "/" + key + "/") + "#programma";
+      a.className = "cta-arrival"; /* класс с «cta»: клик попадает в cta30:tutor (rr-funnel, cta_selectors); сессия считается один раз */
       a.textContent = "Программа подготовки по неделям";
       box.appendChild(a);
     }
