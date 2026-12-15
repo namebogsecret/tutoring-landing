@@ -54,11 +54,25 @@
     "best-ib-math-aa-hl-tutor-online",
     "blog",
     "ege-informatics",
+    "ege-informatics-zadanie-24",
+    "ege-informatics-zadanie-25",
+    "ege-informatics-zadanie-26",
+    "ege-informatics-zadanie-27",
     "ege-math",
+    "ege-math-zadanie-13",
+    "ege-math-zadanie-14",
+    "ege-math-zadanie-15",
+    "ege-math-zadanie-16",
+    "ege-math-zadanie-17",
+    "ege-math-zadanie-18",
+    "ege-math-zadanie-19",
     "ege-physics",
     "ege-physics-preparation-abroad-online",
     "ege-physics-tutor-msu",
     "ege-physics-tutor-online",
+    "ege-physics-zadanie-24",
+    "ege-physics-zadanie-25",
+    "ege-physics-zadanie-26",
     "en",
     "exam-prep-online",
     "gcse-physics-aqa-8463-tutor-online",
@@ -112,6 +126,8 @@
   }
   function pathSlug(path) {
     var a = String(path || "").replace(/index\.html$/, "").split("/").filter(Boolean);
+    /* посадочные «Репетитор по заданию N»: метка = хаб + задание (ege-physics-zadanie-24), номер повторяется у экзаменов */
+    if (a.length > 1 && /^zadanie-\d+$/.test(a[a.length - 1])) return clean(a[a.length - 2] + "-" + a[a.length - 1]);
     return clean(a[a.length - 1] || "home");
   }
   function sourceSlug(stored) {
@@ -202,17 +218,32 @@
     if (/^(calc|calculators)(\.|$)|^calc/.test(v)) return "calc";
     return Array.from(v).slice(0, 40).join("");
   }
+  /* Значения по умолчанию со страницы-посадочной «Репетитор по заданию N»: data-exam="ege-physics" data-subject="physics"
+     data-task="24" на #task-intake. Параметры адреса приоритетнее; у остальных страниц атрибутов нет — поведение прежнее. */
+  function pageDefaults() {
+    var f = document.getElementById("task-intake"), d = { exam: "", subject: "", task: "" };
+    if (!f) return d;
+    var pe = String(f.getAttribute("data-exam") || "").toLowerCase().split("-"), ps = String(f.getAttribute("data-subject") || "").toLowerCase();
+    var pt = String(f.getAttribute("data-task") || "");
+    if (Object.prototype.hasOwnProperty.call(EXAMS, pe[0])) d.exam = pe[0];
+    if (Object.prototype.hasOwnProperty.call(SUBJECTS, ps)) d.subject = ps;
+    else if (Object.prototype.hasOwnProperty.call(SUBJECTS, pe[1])) d.subject = pe[1];
+    if (/^\d{1,2}$/.test(pt)) d.task = pt;
+    return d;
+  }
   function prefill() {
     var out = { exam: "", subject: "", task: 0, source: normSource(qparam("source")) || normSource(qparam("utm_source")) };
     var e = qparam("exam").toLowerCase(), sj = qparam("subject").toLowerCase(), t = qparam("task");
     var uc = /^(oge-)?zadanie-(\d{1,2})$/.exec(qparam("utm_content").toLowerCase());
-    if (!/^\d{1,2}$/.test(t)) t = uc ? uc[2] : "";
+    var dflt = pageDefaults();
+    if (!/^\d{1,2}$/.test(t)) t = uc ? uc[2] : dflt.task;
     var n = t ? parseInt(t, 10) : 0;
-    if (n < 1 || n > 40) n = 0;
+    if (n < 1 || n > 40) n = dflt.task ? parseInt(dflt.task, 10) : 0;
     if (!Object.prototype.hasOwnProperty.call(EXAMS, e)) e = "";
     if (!Object.prototype.hasOwnProperty.call(SUBJECTS, sj)) sj = "";
     /* экзамен: параметр exam > экзамен страницы > экзамен из utm_content (только для страниц без своего) */
     var pg = PAGE_EXAM[pathSlug(location.pathname)];
+    if (!pg && dflt.exam && (!e || e === dflt.exam)) pg = dflt.exam + "-" + dflt.subject;
     if (pg) { if (!e) e = pg.split("-")[0]; if (!sj) sj = pg.split("-")[1]; }
     if (!e && uc) e = uc[1] ? "oge" : "ege";
     out.task = n; out.exam = e; out.subject = sj;

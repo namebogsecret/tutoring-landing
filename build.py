@@ -241,7 +241,8 @@ def render_crumbs(crumbs):
 
 _tag = re.compile(r"<[^>]+>")
 def _strip(s):
-    return re.sub(r"\s+", " ", _tag.sub("", s)).replace("&amp;", "&").replace("&nbsp;", " ").strip()
+    return (re.sub(r"\s+", " ", _tag.sub("", s)).replace("&lt;", "<").replace("&gt;", ">")
+            .replace("&amp;", "&").replace("&nbsp;", " ").strip())
 
 
 # ── блок «страница репетитора» перед подвалом (метрика: /cta-tutor-page) ──
@@ -283,6 +284,9 @@ def build_page(p):
     body = p["body_html"] if "body_html" in p else open(os.path.join(HERE, p["body"]), encoding="utf-8").read()
     faq_html = render_faq(p.get("faq"), p.get("faq_heading", "Questions families ask"))
     body = body.replace("{{FAQ}}", faq_html)
+    if "{{TASK_LANDINGS}}" in body:
+        from task_landings import hub_block
+        body = body.replace("{{TASK_LANDINGS}}", hub_block(p["url"]))
     if "{{RAZBOR_ZAPROS}}" in body:
         from razbor_zapros import render_section
         body = body.replace("{{RAZBOR_ZAPROS}}", render_section())
@@ -403,6 +407,10 @@ def build_page(p):
 from pages_registry import PAGES   # keeps this file small; data lives there
 from answer_pages import answer_pages
 PAGES = PAGES + answer_pages()      # страницы-ответы под запросы ИИ-замера (/answers/…)
+from task_landings import task_pages
+_TASK_PAGES = task_pages()          # «Репетитор по заданию N» (данные — снапшот data/task_landings.json)
+PAGES = PAGES + _TASK_PAGES
+MAIN_PAGES |= {p["url"] for p in _TASK_PAGES}
 
 # Перехватчик JS-ошибок (js-error-autofix). Инлайном и ПЕРВЫМ в <head>: лендинг —
 # вход воронки, и «страница не открылась» здесь стоит дороже всего. Сайт на GitHub
@@ -500,9 +508,15 @@ f"- [Подготовка к экзаменам онлайн — страниц�
     open(os.path.join(HERE, "llms.txt"), "w", encoding="utf-8").write("\n".join(lines))
 
 # ── белый список меток страницы-источника (assets/ai-task-paste.js) ──
+def _slug_of(url):
+    a = [x for x in url.split("/") if x] or ["home"]
+    # «zadanie-N» повторяется у разных экзаменов — метка включает хаб: ege-physics-zadanie-24
+    return a[-2] + "-" + a[-1] if len(a) > 1 and a[-1].startswith("zadanie-") else a[-1]
+
+
 def source_slugs():
     """Последний сегмент URL каждой страницы + главная и метки хабов (top-hub / top-hub-en)."""
-    tails = {([x for x in p["url"].split("/") if x] or ["home"])[-1] for p in PAGES}
+    tails = {_slug_of(p["url"]) for p in PAGES}
     return sorted(tails | {"home", "hub", "hub-en"})
 
 
