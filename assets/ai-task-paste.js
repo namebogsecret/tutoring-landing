@@ -127,6 +127,34 @@
     if (booked || !window.pdlCta) return;
     booked = true;
     window.pdlCta("book-task-intake-" + channel + "-" + source);
+    pathEvent("form");
+  }
+  /* Сквозной счётчик пути «врезка → Программа по неделям → форма» по сайту-источнику (physics/exam/calc/python):
+     события path-arrival-<src>, path-program-<src>, path-form-<src>. Каждый шаг считается один раз на «визит» — окно
+     30 минут в localStorage (общее для вкладок: клик «открыть в новой вкладке» и обновление страницы вторую запись не
+     дают); при отказе хранилища — один раз за загрузку страницы. Источник — только из закрытого списка FROM, в хранилище
+     лежат метка времени и этот источник; ПДн и текст задачи в событие и хранилище не идут. */
+  var pathSrc = "", pathMem = {}, PATH_TTL = 30 * 60 * 1000;
+  function pathGet(k) { try { var t = parseInt(localStorage.getItem(k), 10); return t > 0 && Date.now() - t < PATH_TTL ? t : 0; } catch (e) { return 0; } }
+  function pathEvent(step) {
+    if (!pathSrc || !window.pdlCta) return;
+    var k = "tpPath:" + step + ":" + pathSrc, seen = !!pathMem[k] || !!pathGet(k);
+    pathMem[k] = 1;
+    try { if (!seen) localStorage.setItem(k, String(Date.now())); } catch (e) {}
+    if (!seen) window.pdlCta("path-" + step + "-" + pathSrc);
+  }
+  function pathSource(pf) {
+    var own = Object.prototype.hasOwnProperty;
+    if (pf.task && own.call(FROM, pf.source)) {
+      try { localStorage.setItem("tpPathSrc", pf.source + "|" + Date.now()); } catch (e) {}
+      return pf.source;
+    }
+    var v = "";
+    try {
+      var m = String(localStorage.getItem("tpPathSrc") || "").split("|");
+      if (m.length === 2 && Date.now() - parseInt(m[1], 10) < PATH_TTL) v = m[0];
+    } catch (e) {}
+    return own.call(FROM, v) ? v : "";
   }
   function markEnglishLinks() {
     if (document.documentElement.lang !== "en") return;
@@ -287,8 +315,11 @@
       a.className = "cta-arrival"; /* класс с «cta»: клик попадает в cta30:tutor (rr-funnel, cta_selectors); сессия считается один раз */
       a.textContent = "Программа подготовки по неделям";
       box.appendChild(a);
+      a.addEventListener("click", function () { pathEvent("program"); });
+      a.addEventListener("auxclick", function (e) { if (e.button === 1) pathEvent("program"); });
     }
     h1.parentNode.insertBefore(box, h1.nextSibling);
+    pathEvent("arrival");
   }
 
   function initIntake(form) {
@@ -324,7 +355,7 @@
     }
     var pf, selExam = null, numIn = null;
     try { pf = prefill(); } catch (e) { pf = { task: 0, source: "", exam: "", subject: "" }; }
-    if (!en) { try { arrivalNote(pf); } catch (e) {} }
+    if (!en) { try { pathSrc = pathSource(pf); arrivalNote(pf); } catch (e) {} }
     if (pf.task && !en) {
       var f = buildTaskFields(form, ta, pf, function () { refresh(); });
       selExam = f.sel; numIn = f.num;
