@@ -283,6 +283,9 @@ def build_page(p):
     body = p["body_html"] if "body_html" in p else open(os.path.join(HERE, p["body"]), encoding="utf-8").read()
     faq_html = render_faq(p.get("faq"), p.get("faq_heading", "Questions families ask"))
     body = body.replace("{{FAQ}}", faq_html)
+    if "{{ZADANIYA}}" in body:   # блок «Разбор по заданиям» на /oge-physics/ и /oge-math/ (task_pages.py)
+        from task_pages import hub_block
+        body = body.replace("{{ZADANIYA}}", hub_block(p["url"]))
     if "{{RAZBOR_ZAPROS}}" in body:
         from razbor_zapros import render_section
         body = body.replace("{{RAZBOR_ZAPROS}}", render_section())
@@ -316,7 +319,7 @@ def build_page(p):
                 '.nav-inner{gap:10px}.brand-name{font-size:13px}}</style>\n') if fast_head else ""
     en_only = p["url"] in EN_ONLY_PAGES
     content = f'{body}\n\n{"" if p["url"] == "/exam-prep-online/" or en_only else tutor_block(p["lang"])}'
-    if p["url"] in MAIN_PAGES:
+    if p["url"] in MAIN_PAGES or p.get("main"):
         content = f"<main>\n{content}\n</main>"
     if p["url"] in TAP44_PAGES:
         content += "\n" + BOOK_ARRIVE
@@ -500,9 +503,18 @@ f"- [Подготовка к экзаменам онлайн — страниц�
     open(os.path.join(HERE, "llms.txt"), "w", encoding="utf-8").write("\n".join(lines))
 
 # ── белый список меток страницы-источника (assets/ai-task-paste.js) ──
+def page_slug(url):
+    """Метка страницы: последний сегмент URL; для /<экзамен>/zadanie-N/ — «<экзамен>-zadanie-N»
+    (у физики и математики одинаковые хвосты). Зеркало pathSlug() в assets/ai-task-paste.js."""
+    a = [x for x in url.split("/") if x] or ["home"]
+    if len(a) > 1 and re.fullmatch(r"zadanie-\d{1,2}", a[-1]):
+        return a[-2] + "-" + a[-1]
+    return a[-1]
+
+
 def source_slugs():
-    """Последний сегмент URL каждой страницы + главная и метки хабов (top-hub / top-hub-en)."""
-    tails = {([x for x in p["url"].split("/") if x] or ["home"])[-1] for p in PAGES}
+    """Метка каждой страницы (page_slug) + главная и метки хабов (top-hub / top-hub-en)."""
+    tails = {page_slug(p["url"]) for p in PAGES}
     return sorted(tails | {"home", "hub", "hub-en"})
 
 

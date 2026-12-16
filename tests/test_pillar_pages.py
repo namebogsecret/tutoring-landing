@@ -21,6 +21,7 @@ PAGES = {"/ege-physics/": "ru", "/igcse-physics-0625/": "en",
          "/ege-math/": "ru", "/oge-math/": "ru"}
 MATH = ("/ege-math/", "/oge-math/")
 LASTMOD = "2026-11-28"  # 28.11: страницы по математике и ссылки на них в футере
+LASTMOD_BY = {"/oge-math/": "2026-12-16"}  # 16.12: блок «Разбор по заданиям» (посадочные задание N)
 
 # Запретные слова/паттерны (регистронезависимо, кроме помеченных (?-i:)).
 FORBIDDEN = [
@@ -314,7 +315,7 @@ class TestMathPages(Base):
 
     def test_sitemap_lastmod(self):
         for u in MATH + ("/",):
-            self.assertRegex(sitemap(), r"<loc>%s%s</loc>\s*<lastmod>2026-11-28<" % (BASE, u))
+            self.assertRegex(sitemap(), r"<loc>%s%s</loc>\s*<lastmod>%s<" % (BASE, u, LASTMOD_BY.get(u, LASTMOD)))
 
 
 class TestCaseStudy(Base):
@@ -348,7 +349,7 @@ class TestChrome(Base):
 
     def test_footer_date_from_lastmod(self):
         for u, s in self.src.items():
-            self.assertIn('<time datetime="%s">' % LASTMOD[:7], s)
+            self.assertIn('<time datetime="%s">' % LASTMOD_BY.get(u, LASTMOD)[:7], s)
 
 
 class TestToc(Base):
@@ -444,7 +445,7 @@ class TestSitemap(unittest.TestCase):
         for u in PAGES:
             m = re.search(r"<loc>%s</loc>\s*<lastmod>(.*?)</lastmod>" % re.escape(BASE + u), sm)
             self.assertIsNotNone(m, u)
-            self.assertEqual(m.group(1), LASTMOD)
+            self.assertEqual(m.group(1), LASTMOD_BY.get(u, LASTMOD))
 
 
 class TestNoCtaChrome(Base):
