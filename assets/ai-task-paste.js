@@ -81,7 +81,18 @@
     "newton-zakony-zadachi",
     "oge-fizika-podgotovka-onlajn",
     "oge-math",
+    "oge-math-zadanie-20",
+    "oge-math-zadanie-21",
+    "oge-math-zadanie-22",
+    "oge-math-zadanie-23",
+    "oge-math-zadanie-24",
+    "oge-math-zadanie-25",
     "oge-physics",
+    "oge-physics-zadanie-17",
+    "oge-physics-zadanie-19",
+    "oge-physics-zadanie-20",
+    "oge-physics-zadanie-21",
+    "oge-physics-zadanie-22",
     "olimpiadnaya-fizika-podgotovka-tehnicheskie-vuzy-onlajn",
     "olympiad-physics",
     "physics-tutor-online",
@@ -112,7 +123,10 @@
   }
   function pathSlug(path) {
     var a = String(path || "").replace(/index\.html$/, "").split("/").filter(Boolean);
-    return clean(a[a.length - 1] || "home");
+    var last = a[a.length - 1] || "home";
+    /* посадочная «задание N»: /oge-physics/zadanie-21/ → oge-physics-zadanie-21 (зеркало page_slug в build.py) */
+    if (a.length > 1 && /^zadanie-\d{1,2}$/.test(last)) last = a[a.length - 2] + "-" + last;
+    return clean(last);
   }
   function sourceSlug(stored) {
     var c = /[?&]utm_campaign=([^&#]*)/.exec(location.search || ""), ref = "";
@@ -231,17 +245,24 @@
     if (/^python(\.|$)/.test(v)) return "python";
     return Array.from(v).slice(0, 40).join("");
   }
-  function prefill() {
+  /* Посадочная «задание N» (/oge-physics/zadanie-N/): форма несёт data-exam (ключ PAGE_EXAM) и data-task (номер
+     по умолчанию, если в ссылке нет task и utm_content). Значения атрибутов тоже проходят закрытый список и число. */
+  function prefill(form) {
     var out = { exam: "", subject: "", task: 0, source: normSource(qparam("source")) || normSource(qparam("utm_source")) };
     var e = qparam("exam").toLowerCase(), sj = qparam("subject").toLowerCase(), t = qparam("task");
     var uc = /^(oge-)?zadanie-(\d{1,2})$/.exec(qparam("utm_content").toLowerCase());
+    var fe = form && form.getAttribute("data-exam") || "", ft = form && form.getAttribute("data-task") || "";
+    if (!Object.prototype.hasOwnProperty.call(PAGE_EXAM, fe)) fe = "";
+    if (!/^\d{1,2}$/.test(ft)) ft = "";
     if (!/^\d{1,2}$/.test(t)) t = uc ? uc[2] : "";
     var n = t ? parseInt(t, 10) : 0;
+    if ((n < 1 || n > 40) && ft) n = parseInt(ft, 10);   /* мусор или 0 в ссылке — номер страницы */
     if (n < 1 || n > 40) n = 0;
     if (!Object.prototype.hasOwnProperty.call(EXAMS, e)) e = "";
     if (!Object.prototype.hasOwnProperty.call(SUBJECTS, sj)) sj = "";
     /* экзамен: параметр exam > экзамен страницы > экзамен из utm_content (только для страниц без своего) */
-    var pg = PAGE_EXAM[pathSlug(location.pathname)];
+    var ps = pathSlug(location.pathname);
+    var pg = Object.prototype.hasOwnProperty.call(PAGE_EXAM, ps) ? PAGE_EXAM[ps] : PAGE_EXAM[fe];
     if (pg) { if (!e) e = pg.split("-")[0]; if (!sj) sj = pg.split("-")[1]; }
     if (!e && uc) e = uc[1] ? "oge" : "ege";
     out.task = n; out.exam = e; out.subject = sj;
@@ -354,7 +375,7 @@
       ta.setAttribute("aria-label", EN.title);
     }
     var pf, selExam = null, numIn = null;
-    try { pf = prefill(); } catch (e) { pf = { task: 0, source: "", exam: "", subject: "" }; }
+    try { pf = prefill(form); } catch (e) { pf = { task: 0, source: "", exam: "", subject: "" }; }
     if (!en) { try { pathSrc = pathSource(pf); arrivalNote(pf); } catch (e) {} }
     if (pf.task && !en) {
       var f = buildTaskFields(form, ta, pf, function () { refresh(); });
