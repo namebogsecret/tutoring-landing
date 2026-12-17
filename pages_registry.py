@@ -528,3 +528,7 @@ PAGES = [
 # Посадочные «Репетитор по заданию N ОГЭ» (физика, математика): данные и разметка — task_pages.py.
 from task_pages import task_pages as _task_pages  # noqa: E402  (в конце: task_pages лениво берёт course_service отсюда)
 PAGES += _task_pages()
+
+# Мини-диагностика «Какое задание тянет баллы вниз»: данные и разметка — quiz_weak.py.
+from quiz_weak import quiz_pages as _quiz_pages  # noqa: E402
+PAGES += _quiz_pages()

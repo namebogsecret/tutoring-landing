@@ -286,6 +286,12 @@ def build_page(p):
     if "{{ZADANIYA}}" in body:   # блок «Разбор по заданиям» на /oge-physics/ и /oge-math/ (task_pages.py)
         from task_pages import hub_block
         body = body.replace("{{ZADANIYA}}", hub_block(p["url"]))
+    if "{{QUIZ_WEAK}}" in body:   # интерактив страницы /diagnostika-zadaniy/ (quiz_weak.py)
+        from quiz_weak import quiz_block
+        body = body.replace("{{QUIZ_WEAK}}", quiz_block())
+    if "{{QUIZ_LINK}}" in body:   # строка «Не знаете, какое задание проседает?» на хабах экзаменов
+        from quiz_weak import hub_line
+        body = body.replace("{{QUIZ_LINK}}", hub_line(p["url"].strip("/")))
     if "{{RAZBOR_ZAPROS}}" in body:
         from razbor_zapros import render_section
         body = body.replace("{{RAZBOR_ZAPROS}}", render_section())
