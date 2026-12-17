@@ -286,6 +286,9 @@ def build_page(p):
     if "{{ZADANIYA}}" in body:   # блок «Разбор по заданиям» на /oge-physics/ и /oge-math/ (task_pages.py)
         from task_pages import hub_block
         body = body.replace("{{ZADANIYA}}", hub_block(p["url"]))
+    if "{{THANKS_EXAMS}}" in body:   # страница /spasibo/ (thanks_page.py)
+        from thanks_page import exam_blocks, program_links
+        body = body.replace("{{THANKS_EXAMS}}", exam_blocks()).replace("{{THANKS_PROGRAMS}}", program_links())
     if "{{RAZBOR_ZAPROS}}" in body:
         from razbor_zapros import render_section
         body = body.replace("{{RAZBOR_ZAPROS}}", render_section())
@@ -324,6 +327,7 @@ def build_page(p):
     if p["url"] in TAP44_PAGES:
         content += "\n" + BOOK_ARRIVE
     canonical = BASE + p["url"]
+    robots = "noindex, follow" if p.get("noindex") else "index, follow, max-image-preview:large"
     html_lang = p["lang"]
     no_cta = bool(p.get("no_cta"))
     nav_html = nav(no_cta, html_lang, 'id="book"' in body, en_only,
@@ -361,7 +365,7 @@ def build_page(p):
 <meta property="og:type" content="{p.get('og_type', 'article')}" />
 <meta property="og:url" content="{canonical}" />
 <meta property="og:image" content="{BASE}/headshot.jpg" />
-<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="robots" content="{robots}" />
 {head_extra}
 {favicon}
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -422,6 +426,9 @@ FB_WIDGET = ('<script src="https://stats.podlevskikh.com/fb/static/feedback-widg
              ' defer></script>')
 
 
+NOINDEX_URLS = {p["url"] for p in PAGES if p.get("noindex")}   # служебные страницы (спасибо после заявки): не в sitemap и llms.txt
+
+
 def build_sitemap(urls):
     lastmods = {p["url"]: p["lastmod"] for p in PAGES if p.get("lastmod")}
     alts = {p["url"]: p["alternates"] for p in PAGES if p.get("alternates")}
@@ -471,7 +478,7 @@ f"- [Подготовка к экзаменам онлайн — страниц�
 ]
     segments = ("/russian-tutor-abroad/", "/olympiad-physics/")
     for p in PAGES:
-        if p["url"].startswith(("/blog/", "/answers/")) or p["url"] in ("/blog/", "/exam-prep-online/") or p["url"] in segments:
+        if p["url"].startswith(("/blog/", "/answers/")) or p["url"] in ("/blog/", "/exam-prep-online/") or p["url"] in segments or p.get("noindex"):
             continue
         lines.append(f"- [{p['title']}]({BASE}{p['url']}): {p['desc']}")
     lines += ["", "## Segments"]
@@ -548,7 +555,7 @@ if __name__ == "__main__":
     for p in PAGES:
         built.append(build_page(p))
         print("✓", p["url"])
-    build_sitemap(built)
+    build_sitemap([u for u in built if u not in NOINDEX_URLS])
     build_llms()
     build_source_slugs()
     print("✓ llms.txt")

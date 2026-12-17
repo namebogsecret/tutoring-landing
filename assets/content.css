@@ -271,3 +271,11 @@ html[data-font="grotesk"] .subhero h1 em { font-style: normal; }
 .task-intake .task-fields input { width: 5em; }
 
 .task-arrival { margin: .8em 0; padding: .7em 1em; border-left: 4px solid currentColor; background: rgba(127,127,127,.1); }
+
+/* /spasibo/ и ссылка «что дальше» под формой заявки */
+.thanks-steps, .thanks-exam { margin: 1em 0; }
+.thanks-exam[hidden] { display: none; }
+.thanks-programs { padding-left: 1.2em; }
+.thanks-programs a, .thanks-exam .thanks-program { display: inline-block; min-height: 44px; line-height: 44px; }
+.task-next { margin: .8em 0; padding: .7em 1em; border-left: 4px solid currentColor; background: rgba(127,127,127,.1); }
+.task-next a { display: inline-block; min-height: 44px; line-height: 44px; }
