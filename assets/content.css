@@ -271,3 +271,12 @@ html[data-font="grotesk"] .subhero h1 em { font-style: normal; }
 .task-intake .task-fields input { width: 5em; }
 
 .task-arrival { margin: .8em 0; padding: .7em 1em; border-left: 4px solid currentColor; background: rgba(127,127,127,.1); }
+
+/* плитки заданий на хабах ЕГЭ/ОГЭ (S9 17.12) */
+.task-links.task-tiles { list-style: none; padding: 0; margin: 16px 0; display: grid; grid-template-columns: 1fr; gap: 10px; }
+.task-tiles .task-tile { display: flex; flex-direction: column; gap: 4px; min-height: 44px; padding: 12px 14px; border: 1px solid var(--line, #d9dde3); border-radius: 10px; text-decoration: none; color: inherit; background: var(--card, #fff); }
+.task-tiles .task-tile:hover, .task-tiles .task-tile:focus-visible { border-color: var(--accent); }
+.task-tiles .tt-n { font-weight: 700; color: var(--accent); }
+.task-tiles .tt-t { font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.task-tiles .tt-go { font-size: 14px; font-weight: 600; color: var(--accent); }
+@media (min-width: 640px) { .task-links.task-tiles { grid-template-columns: 1fr 1fr; } }

@@ -577,25 +577,30 @@ def task_pages():
     return out + _ege_pages(course_service)
 
 
+def _tile(subject, n, topic):
+    """Плитка задания на хабе: клик → GoatCounter cta-hub-tile-<экзамен>-<предмет>-<N> (site.js; источник — pdl_ft)."""
+    key = "%s-%s" % (subject, n)   # subject уже вида ege-physics / oge-math
+    return ('<li><a class="task-tile" data-hub-tile="%s" href="%s"><span class="tt-n">Задание %d</span>'
+            '<span class="tt-t">%s</span><span class="tt-go">Разбор →</span></a></li>' % (key, url_of(subject, n), n, topic))
+
+
 def hub_block(hub_url):
     """Блок «Разбор по заданиям» для /oge-physics/ и /oge-math/ (плейсхолдер {{ZADANIYA}} в src)."""
     subject = hub_url.strip("/")
     if subject in EGE_TASKS:
         po = EGE_SUBJECTS[subject]["po"]
-        items = "\n        ".join('<li><a href="%s">Задание %d — %s</a></li>' % (url_of(subject, r["number"]), r["number"], _e(r["topic"]))
-                                  for r in EGE_TASKS[subject])
+        items = "\n        ".join(_tile(subject, r["number"], _e(r["topic"])) for r in EGE_TASKS[subject])
         return f"""<h2 id="po-zadaniyam">Разбор по заданиям</h2>
       <p>Отдельные страницы по заданиям ЕГЭ {po}: схема решения, типичные ошибки, пример с разбором и как задание разбираем на занятии.</p>
-      <ul class="task-links">
+      <ul class="task-links task-tiles">
         {items}
       </ul>"""
     if subject not in TASKS:
         raise SystemExit("{{ZADANIYA}} на странице без посадочных по заданиям: %s" % hub_url)
     po = SUBJECTS[subject]["po"]
-    items = "\n        ".join('<li><a href="%s">Задание %d — %s</a></li>' % (url_of(subject, t["n"]), t["n"], t["short"])
-                              for t in TASKS[subject])
+    items = "\n        ".join(_tile(subject, t["n"], t["short"]) for t in TASKS[subject])
     return f"""<h2 id="po-zadaniyam">Разбор по заданиям</h2>
       <p>Задания второй части ОГЭ {po}, на которых чаще всего теряют баллы: что в задании, типичная ошибка с разбором и как его разбираем на занятии.</p>
-      <ul class="task-links">
+      <ul class="task-links task-tiles">
         {items}
       </ul>"""
