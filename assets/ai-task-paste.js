@@ -181,7 +181,7 @@
   }
   function pathSource(pf) {
     var own = Object.prototype.hasOwnProperty;
-    if (pf.task && own.call(FROM, pf.source)) {
+    if (own.call(FROM, pf.source)) {
       try { localStorage.setItem("tpPathSrc", pf.source + "|" + Date.now()); } catch (e) {}
       return pf.source;
     }
@@ -261,10 +261,11 @@
       .replace(/[\ud800-\udbff](?![\udc00-\udfff])|(^|[^\ud800-\udbff])[\udc00-\udfff]/g, "$1")
       .replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").trim();
     if (!v) return "";
-    if (/^physics(\.|$)/.test(v)) return "physics";
-    if (/^exam(\.|$)/.test(v)) return "exam";
-    if (/^(calc|calculators)(\.|$)|^calc/.test(v)) return "calc";
-    if (/^python(\.|$)/.test(v)) return "python";
+    /* метки мест на сайтах-источниках (physics-home, physics-hub, calc-postuplenie…) — тот же сайт: иначе врезка и счётчик пути теряются */
+    if (/^physics([.\-_]|$)/.test(v)) return "physics";
+    if (/^exam([.\-_]|$)/.test(v)) return "exam";
+    if (/^(calc|calculators)([.\-_]|$)|^calc/.test(v)) return "calc";
+    if (/^python([.\-_]|$)/.test(v)) return "python";
     return Array.from(v).slice(0, 40).join("");
   }
   /* Посадочная «задание N» (/oge-physics/zadanie-N/): форма несёт data-exam (ключ PAGE_EXAM) и data-task (номер
@@ -343,7 +344,7 @@
   var FROM = { physics: "physics.podlevskikh.com", exam: "exam.podlevskikh.com", calc: "calc.podlevskikh.com", python: "python.podlevskikh.com" };
   var PROGRAM = { "ege-physics": 1, "ege-math": 1, "ege-informatics": 1, "oge-physics": 1, "oge-math": 1 };
   function arrivalNote(pf) {
-    if (!pf.task || !Object.prototype.hasOwnProperty.call(FROM, pf.source)) return;
+    if (!Object.prototype.hasOwnProperty.call(FROM, pf.source)) return;
     if (document.getElementById("task-arrival")) return;
     var h1 = document.querySelector("main h1") || document.querySelector("h1");
     if (!h1 || !h1.parentNode) return;
@@ -351,7 +352,10 @@
     var here = pathSlug(location.pathname), box = document.createElement("p");
     box.id = "task-arrival"; box.className = "task-arrival";
     var what = "задания " + pf.task + (pf.exam ? " " + EXAMS[pf.exam] : "") + (pf.subject ? " " + SUBJECTS[pf.subject][1] : "");
-    box.appendChild(document.createTextNode("Вы с разбора " + what + " на " + FROM[pf.source] + ". Помогу с таким заданием лично: форма ниже. "));
+    /* без номера задания (ссылка с главной/хаба сайта-источника): короткий вариант, предзаполнение формы не затрагивается */
+    box.appendChild(document.createTextNode(pf.task
+      ? "Вы с разбора " + what + " на " + FROM[pf.source] + ". Помогу с таким заданием лично: форма ниже. "
+      : "Вы с " + FROM[pf.source] + (pf.exam ? " (" + EXAMS[pf.exam] + (pf.subject ? " " + SUBJECTS[pf.subject][0] : "") + ")" : "") + ". Помогу с заданиями лично: форма ниже. "));
     if (Object.prototype.hasOwnProperty.call(PROGRAM, key)) {
       var a = document.createElement("a");
       a.href = (here === key ? "" : "/" + key + "/") + "#programma";

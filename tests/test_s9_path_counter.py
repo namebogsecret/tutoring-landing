@@ -47,9 +47,18 @@ class TestPathCounter(unittest.TestCase):
             self.assertEqual(self.paths(hits), ["path-arrival-" + src], src)
 
     def test_no_count_without_note(self):
-        for q in ("", "?task=7", "?task=7&source=evil.example", "?source=physics", "?task=0&source=exam"):
+        for q in ("", "?task=7", "?task=7&source=evil.example", "?source=evil-physics.example"):
             pg, hits, _ = self.open_hits("/ege-physics/" + q)
             self.assertEqual(self.paths(hits), [], q)
+
+    def test_arrival_from_site_home_without_task(self):
+        """Реальные ссылки physics (source=physics-home|physics-hub, без task) тоже дают path-arrival-physics и путь дальше."""
+        for src in ("physics-home", "physics-hub", "physics"):
+            pg, hits, _ = self.open_hits("/ege-physics/?utm_source=physics.podlevskikh.com&exam=ege&source=" + src)
+            self.assertEqual(self.paths(hits), ["path-arrival-physics"], src)
+            pg.click("#task-arrival a")
+            P.S.settle(pg)
+            self.assertEqual(self.paths(hits), ["path-arrival-physics", "path-program-physics"], src)
 
     def test_reload_does_not_double_count(self):
         pg, hits, _ = self.open_hits("/ege-physics/?exam=ege&subject=physics&task=24&source=physics")

@@ -226,10 +226,25 @@ class TestArrivalNote(TestPrefill):
         self.assertIsNone(pg.query_selector("#task-arrival a"))
 
     def test_empty_and_partial_params_no_note(self):
-        for q in ("", "?exam=&task=&source=", "?task=7", "?source=physics", "?exam=ege&subject=physics&source=physics",
-                  "?task=7&source=evil.example", "?task=0&source=exam", "?task=99&source=exam"):
+        for q in ("", "?exam=&task=&source=", "?task=7", "?source=evil.example", "?exam=ege&source=physicsx",
+                  "?task=7&source=evil.example", "?source=evil-physics.example"):
             pg = self.open("/exam-prep-online/" + q)
             self.assertIsNone(self.note(pg), q)
+
+    def test_prefixed_source_labels_map_to_site(self):
+        """Метки мест physics-home/physics-hub/calc-postuplenie (реальные ссылки сайтов) = тот же сайт: врезка есть."""
+        for src, host in (("physics-home", "physics.podlevskikh.com"), ("physics-hub", "physics.podlevskikh.com"),
+                          ("calc-postuplenie", "calc.podlevskikh.com"), ("exam_hub", "exam.podlevskikh.com")):
+            pg = self.open("/ege-physics/?utm_source=%s&exam=ege&task=24&source=%s" % (host, src))
+            self.assertIn(host, pg.inner_text("#task-arrival"), src)
+
+    def test_note_without_task_from_site_home(self):
+        """Ссылка с главной physics (exam=ege&source=physics-home, без task): короткая врезка + Программа, форма без номера."""
+        pg = self.open("/ege-physics/?utm_source=physics.podlevskikh.com&exam=ege&source=physics-home")
+        t = pg.inner_text("#task-arrival")
+        self.assertIn("Вы с physics.podlevskikh.com (ЕГЭ физика)", t)
+        self.assertEqual(pg.get_attribute("#task-arrival a", "href"), "#programma")
+        self.assertEqual(pg.locator("#task-number").count(), 0)
 
     def test_xss_payloads_inert(self):
         bad = "%3Cimg%20src%3Dx%20onerror%3Dwindow.__x%3D1%3E"
