@@ -163,11 +163,11 @@ class TestQuizE2E(unittest.TestCase):
             pg.click(".quiz-exam:visible .quiz-show")
             n = qs[-1]["link"]
             pg.click("#quiz-result a.cta-quiz")
-            pg.wait_for_load_state("load")
+            pg.wait_for_url(lambda u: "source=quiz" in u and "/diagnostika" not in u, wait_until="domcontentloaded", timeout=90000)
+            pg.wait_for_selector("#task-number", state="attached", timeout=90000)
             P.S.settle(pg)
             self.assertIn("cta-to-tutor-quiz-%s-%d" % (code, n), self.events(hits))
             self.assertEqual(pg.errs, [], code)
-            e = Z.EXAMS[code]
             self.assertEqual(pg.input_value("#task-number"), str(n), code)
             self.assertEqual(pg.eval_on_selector("#task-exam", "e=>e.options[e.selectedIndex].textContent"), LABEL[code], code)
             href = pg.get_attribute("#task-mail", "href")
@@ -199,7 +199,8 @@ class TestQuizE2E(unittest.TestCase):
             self.assertEqual(a.count(), 1, code)
             self.assertGreaterEqual(a.bounding_box()["height"], 44, code)
             a.click()
-            pg.wait_for_load_state("load")
+            pg.wait_for_url(lambda u: "/diagnostika" in u, wait_until="domcontentloaded", timeout=90000)
+            pg.wait_for_selector(".quiz-weak:not([hidden])", state="attached", timeout=90000)
             P.S.settle(pg)
             self.assertEqual(pg.eval_on_selector('input[name="quiz-exam"]:checked', "e=>e.value"), code)
             self.assertEqual(pg.errs, [], code)
