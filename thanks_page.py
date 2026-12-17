@@ -43,10 +43,14 @@ def program_links():
 
 
 def thanks_pages():
+    from pages_registry import PROVIDER   # лениво: pages_registry импортирует этот модуль в конце
     return [{
         "url": URL, "lang": "ru", "body": "src/spasibo.html", "main": True, "noindex": True, "lastmod": LASTMOD,
         "title": "Заявка отправлена: что дальше | Репетитор по физике и математике",
         "desc": "Что будет после заявки: срок ответа, подготовка к первому занятию по вашему экзамену и программа подготовки по неделям.",
         "og_title": "Заявка отправлена: что дальше",
         "crumbs": [("Главная", "/"), ("Что дальше", None)],
+        # единый узел Person на каждой странице сети (tests/test_entity.py); страница noindex, в выдачу не идёт
+        "jsonld": [{"@context": "https://schema.org", "@type": "WebPage", "name": "Заявка отправлена: что дальше",
+                    "url": "https://tutor.podlevskikh.com" + URL, "author": PROVIDER}],
     }]
