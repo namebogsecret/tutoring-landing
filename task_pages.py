@@ -15,6 +15,11 @@ cta-to-tutor-task-<exam>-<N>; класс cta-task — для cta30:tutor (rr-fun
 Форма #task-intake несёт data-exam/data-task: assets/ai-task-paste.js берёт номер страницы по умолчанию.
 """
 
+import html
+import json
+import os
+import re
+
 LASTMOD = "2026-12-16"
 FIPI_OGE = "https://fipi.ru/oge/demoversii-specifikacii-kodifikatory"
 FIPI_MATH_ZIP = "https://doc.fipi.ru/oge/demoversii-specifikacii-kodifikatory/2027/ma_9_2027.zip"
@@ -213,7 +218,7 @@ TASKS = {
 
 
 def url_of(subject, n):
-    return "%szadanie-%d/" % (SUBJECTS[subject]["hub"], n)
+    return "%szadanie-%d/" % ((SUBJECTS.get(subject) or EGE_SUBJECTS[subject])["hub"], n)
 
 
 def src_of(subject, n):
@@ -251,6 +256,24 @@ def _siblings(subject, n):
             continue
         items.append('<li><a href="%s">Задание %d — %s</a></li>' % (url_of(subject, t["n"]), t["n"], t["short"]))
     return "\n        ".join(items)
+
+
+def _form(subject, n):
+    """Форма #task-intake (общая для ОГЭ и ЕГЭ): data-exam/data-task — для prefill номера страницы."""
+    return f"""<div class="task-block" id="task-block">
+        <h2>Разберём вашу задачу</h2>
+        <p>Вставьте условие задания {n} и своё решение, если оно есть, и отправьте письмом: я отвечу разбором и скажу, с чего начать. Текст остаётся в вашем браузере, пока вы сами не отправите письмо.</p>
+        <form class="task-intake" id="task-intake" data-mail="vladimir@podlevskikh.com" data-exam="{subject}" data-task="{n}" hidden onsubmit="return false">
+          <h3>Ваша задача</h3>
+          <p class="muted" id="task-intro">Вставьте условие задачи: оно хранится только в вашем браузере, недолго, и никуда не отправляется, пока вы сами не отправите письмо.</p>
+          <p><textarea name="task" rows="6" maxlength="2000" aria-label="Ваша задача"></textarea></p>
+          <p class="task-actions"><a class="btn btn-primary" id="task-mail">Отправить по почте</a> <button type="button" class="btn" id="task-copy">Скопировать текст</button> <span class="muted" id="task-copied" role="status" aria-live="polite"></span></p>
+          <p class="muted" id="task-long" role="status" hidden></p>
+          <p class="muted" id="task-addr">Адрес для заявки: <strong>vladimir@podlevskikh.com</strong>. Если почтовая программа не открылась, скопируйте текст и отправьте его на этот адрес со своей почты: ответ придёт на неё.</p>
+        </form>
+        <noscript><p>Без JavaScript форма не работает: напишите на <strong>vladimir@podlevskikh.com</strong>.</p></noscript>
+        <script src="/assets/ai-task-paste.js" defer></script>
+      </div>"""
 
 
 def _body(subject, t):
@@ -297,20 +320,7 @@ def _body(subject, t):
       <p>{t["lesson"]}</p>
       <p>Подготовка ко всему экзамену по неделям описана на странице <a href="{s["hub"]}#programma">подготовки к ОГЭ {po}</a>.</p>
 
-      <div class="task-block" id="task-block">
-        <h2>Разберём вашу задачу</h2>
-        <p>Вставьте условие задания {n} и своё решение, если оно есть, и отправьте письмом: я отвечу разбором и скажу, с чего начать. Текст остаётся в вашем браузере, пока вы сами не отправите письмо.</p>
-        <form class="task-intake" id="task-intake" data-mail="vladimir@podlevskikh.com" data-exam="{subject}" data-task="{n}" hidden onsubmit="return false">
-          <h3>Ваша задача</h3>
-          <p class="muted" id="task-intro">Вставьте условие задачи: оно хранится только в вашем браузере, недолго, и никуда не отправляется, пока вы сами не отправите письмо.</p>
-          <p><textarea name="task" rows="6" maxlength="2000" aria-label="Ваша задача"></textarea></p>
-          <p class="task-actions"><a class="btn btn-primary" id="task-mail">Отправить по почте</a> <button type="button" class="btn" id="task-copy">Скопировать текст</button> <span class="muted" id="task-copied" role="status" aria-live="polite"></span></p>
-          <p class="muted" id="task-long" role="status" hidden></p>
-          <p class="muted" id="task-addr">Адрес для заявки: <strong>vladimir@podlevskikh.com</strong>. Если почтовая программа не открылась, скопируйте текст и отправьте его на этот адрес со своей почты: ответ придёт на неё.</p>
-        </form>
-        <noscript><p>Без JavaScript форма не работает: напишите на <strong>vladimir@podlevskikh.com</strong>.</p></noscript>
-        <script src="/assets/ai-task-paste.js" defer></script>
-      </div>
+      {_form(subject, n)}
 
       <h2 id="drugie">Другие задания ОГЭ {po}</h2>
       <ul class="task-links">
@@ -343,6 +353,205 @@ def _body(subject, t):
 """
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# ЕГЭ (S9, 17.12.2026): задания 21–26 физика, 13–19 профильная математика, 19–27 информатика.
+# Содержание — ТОЛЬКО из снапшота data/task_landings.json (tools/sync_task_landings.py читает справочник
+# exam.podlevskikh.com через `git show origin/main:server/zadanie/<экзамен>/<N>.json`); build.py к exam-репо не обращается.
+# Рендер единый с ОГЭ: те же форма #task-intake, событие cta-to-tutor-task-<экзамен>-<N>, course_service, hub_block.
+# Поля, которых нет в данных справочника (баллы по номерам, уровни), на странице не придумываются.
+# ---------------------------------------------------------------------------------------------------------------
+SNAPSHOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "task_landings.json")
+EXAM_BACKLINK_UTM = "?utm_source=tutor&utm_medium=task-page&utm_campaign=%s"
+
+EGE_SUBJECTS = {
+    "ege-physics": {
+        "hub": "/ege-physics/", "po": "по физике", "crumb": "ЕГЭ по физике",
+        "who": "Владимир Подлевских, выпускник физического факультета МГУ, Praxis Physics 200/200, 23 года частного преподавания, 350+ учеников",
+    },
+    "ege-math": {
+        "hub": "/ege-math/", "po": "по профильной математике", "crumb": "ЕГЭ по математике (профиль)",
+        "who": "Владимир Подлевских, выпускник физического факультета МГУ, Praxis Mathematics 200/200, 23 года частного преподавания, 350+ учеников",
+    },
+    "ege-informatics": {
+        "hub": "/ege-informatics/", "po": "по информатике", "crumb": "ЕГЭ по информатике",
+        "who": "Владимир Подлевских, выпускник физического факультета МГУ, 23 года частного преподавания, 350+ учеников",
+    },
+}
+
+
+def _load_ege():
+    with open(SNAPSHOT, encoding="utf-8") as f:
+        data = json.load(f)
+    out = {k: [] for k in EGE_SUBJECTS}
+    for rec in data.values():
+        out[rec["exam_id"]].append(rec)
+    for lst in out.values():
+        lst.sort(key=lambda r: r["number"])
+    return out
+
+
+EGE_TASKS = _load_ege()
+
+
+def _e(text):
+    """Текст справочника → безопасный HTML; дроби «a/b» пишем через ⁄ (U+2044): сайтовые тесты запрещают «цифра/цифра»."""
+    return html.escape(re.sub(r"(?<=\d)/(?=\d)", "⁄", text), quote=False)
+
+
+def _date_ru(iso):
+    y, m, d = iso.split("-")
+    return "%s.%s.%s" % (d, m, y)
+
+
+def _ege_backlink(rec):
+    return rec["attribution_url"] + EXAM_BACKLINK_UTM % ("zadanie-" + rec["exam_id"])
+
+
+def _ege_lesson(rec):
+    n = rec["number"]
+    return ("На занятии берём ваше решение задания %d, сверяем его с шагами схемы и находим, на каком шаге теряется балл; "
+            "затем решаем задачи этого типа по плану подготовки и отдельно разбираем ошибки из списка выше. "
+            "Если решения пока нет, начинаем с диагностики: одна задача этого типа и разбор вашего хода мыслей." % n)
+
+
+def _ege_faq(subject, rec):
+    s, n = EGE_SUBJECTS[subject], rec["number"]
+    own = [
+        ("Как проходит разбор задания %d на занятии?" % n, _ege_lesson(rec)),
+        ("Как прислать своё решение задания %d на разбор?" % n,
+         "Вставьте условие и своё решение в форму «Разберём вашу задачу» на этой странице и отправьте письмом: номер задания %d уже подставлен. "
+         "Текст остаётся в вашем браузере, пока вы сами не отправите письмо." % n),
+        ("Кто ведёт занятия?",
+         "Занятия веду я, %s. Формат — онлайн, один на один, на русском или английском языке, по всему миру (GMT+2/+3)." % s["who"]),
+    ]
+    return [(_e(f["q"]), _e(f["a"])) for f in rec["faq"]] + own
+
+
+def _ege_siblings(subject, n):
+    return "\n        ".join('<li><a href="%s">Задание %d — %s</a></li>' % (url_of(subject, r["number"]), r["number"], _e(r["topic"]))
+                            for r in EGE_TASKS[subject] if r["number"] != n)
+
+
+def _ege_body(subject, rec):
+    s, n = EGE_SUBJECTS[subject], rec["number"]
+    po, hub = s["po"], s["hub"]
+    ex = rec["example"]
+    steps = "\n        ".join("<li>%s</li>" % _e(x) for x in rec["how_to_solve"])
+    lose = "\n        ".join("<li>%s <em>Как исправить:</em> %s</li>" % (_e(m["mistake"]), _e(m["fix"])) for m in rec["mistakes"])
+    sol = "\n        ".join("<li>%s</li>" % _e(x) for x in ex["solution"])
+    plan = "\n        ".join("<li>%s</li>" % _e(x) for x in rec["prep_plan"])
+    problem = "<br>".join(_e(x) for x in ex["problem"].split("\n"))
+    back = _ege_backlink(rec).replace("&", "&amp;")
+    src = rec["source"]
+    return f"""<!-- ===================== SUBHERO ===================== -->
+<section class="subhero section" id="top">
+  <div class="wrap">
+    <p class="eyebrow reveal">ЕГЭ {po} · задание {n} · КИМ 2027</p>
+    <h1 class="reveal">Репетитор по заданию {n} ЕГЭ {po}</h1>
+    <p class="lead reveal">{_e(rec["answer_first"])}</p>
+    <p class="reveal"><a class="btn btn-primary btn-lg tap44 cta-task" data-tutor-src="{src_of(subject, n)}" href="#task-intake">Записаться на разбор задания {n} →</a></p>
+    <div class="subhero-meta reveal">
+      <div><b>№{n}</b><span>{_e(rec["topic"])}</span></div>
+      <div><b>1:1 онлайн</b><span>по всему миру (GMT+2/+3)</span></div>
+      <div><b>КИМ 2027</b><span>по данным справочника</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BODY ===================== -->
+<section class="section">
+  <div class="wrap article-grid">
+    <div class="prose reveal">
+      <h2 id="kak-reshat">Как решать задание {n}</h2>
+      <p>Схема решения для темы «{_e(rec["topic"])}». Каждый шаг проговариваем на ваших задачах, а не на готовых примерах.</p>
+      <ol>
+        {steps}
+      </ol>
+
+      <h2 id="teryayut">Почему на задании {n} теряют баллы</h2>
+      <p>Ниже — типичные ошибки из справочника по заданию; это наблюдения о решениях, а не статистика экзамена.</p>
+      <ul>
+        {lose}
+      </ul>
+
+      <h2 id="primer">Пример и разбор</h2>
+      <div class="callout">
+        <span class="ico">✍️</span>
+        <p><b>Условие.</b> {problem}</p>
+      </div>
+      <p><strong>Решение.</strong></p>
+      <ol>
+        {sol}
+      </ol>
+      <p><strong>Ответ.</strong> {_e(ex["answer"])}</p>
+      <p class="exam-backlink">Полный разбор задания {n} — в справочнике: <a href="{back}" target="_blank" rel="noopener">задание {n} ЕГЭ {po} на exam.podlevskikh.com</a>.</p>
+
+      <h2 id="na-zanyatii">Как разберём на занятии</h2>
+      <p>{_ege_lesson(rec)}</p>
+      <p>План подготовки к заданию {n}:</p>
+      <ol>
+        {plan}
+      </ol>
+      <p>Подготовка ко всему экзамену по неделям описана на странице <a href="{hub}#programma">подготовки к ЕГЭ {po}</a>.</p>
+
+      {_form(subject, n)}
+
+      <h2 id="drugie">Другие задания ЕГЭ {po}</h2>
+      <ul class="task-links">
+        {_ege_siblings(subject, n)}
+        <li><a href="{hub}">Вся подготовка к ЕГЭ {po}</a></li>
+      </ul>
+
+      <h2 id="istochniki">Источники</h2>
+      <p>Схема решения, ошибки и пример — из справочника <a href="{back}" target="_blank" rel="noopener">exam.podlevskikh.com: задание {n}</a>; тип задания сверен с источником «{_e(src["name"])}» (<a href="{html.escape(src["url"])}" target="_blank" rel="noopener">ФИПИ</a>), проверено {_date_ru(src["checked"])}. Баллы за задание, перевод первичных баллов в отметку и даты экзамена здесь не приводятся: проверяйте их по официальным документам.</p>
+    </div>
+
+    <aside class="article-aside reveal">
+      <div class="toc">
+        <div class="toc-lbl">На этой странице</div>
+        <ol>
+          <li><a href="#kak-reshat">Как решать</a></li>
+          <li><a href="#teryayut">Почему теряют баллы</a></li>
+          <li><a href="#primer">Пример и разбор</a></li>
+          <li><a href="#na-zanyatii">Как разберём</a></li>
+          <li><a href="#task-block">Прислать задачу</a></li>
+          <li><a href="#drugie">Другие задания</a></li>
+          <li><a href="#faq">Вопросы</a></li>
+        </ol>
+      </div>
+    </aside>
+  </div>
+</section>
+
+{{{{FAQ}}}}
+"""
+
+
+def _ege_pages(course_service):
+    out = []
+    for subject, recs in EGE_TASKS.items():
+        s = EGE_SUBJECTS[subject]
+        for rec in recs:
+            n, po = rec["number"], s["po"]
+            topic = rec["topic"].rstrip(".")
+            out.append({
+                "url": url_of(subject, n), "lang": "ru", "body": None, "body_html": _ege_body(subject, rec),
+                "no_cta": True, "main": True, "lastmod": LASTMOD,
+                "title": "Задание %d ЕГЭ %s: репетитор онлайн, разбор ошибок" % (n, po),
+                "desc": ("Задание %d ЕГЭ %s 2027: %s. Схема решения, типичные ошибки, пример с разбором, "
+                         "занятия 1:1 онлайн. Выпускник физфака МГУ." % (n, po, topic[:1].lower() + topic[1:])),
+                "og_title": "Репетитор по заданию %d ЕГЭ %s — Владимир Подлевских" % (n, po),
+                "crumbs": [("Главная", "/"), (s["crumb"], s["hub"]), ("Задание %d" % n, None)],
+                "jsonld": course_service("Разбор задания %d ЕГЭ %s (онлайн, 1:1)" % (n, po),
+                                         "Онлайн-разбор задания %d ЕГЭ %s по КИМ 2027: %s; схема решения, "
+                                         "типичные ошибки и запись решения по критериям." % (n, po, topic[:1].lower() + topic[1:]),
+                                         lang=("ru",), workload=None),
+                "faq_heading": "Задание %d ЕГЭ %s — частые вопросы" % (n, po),
+                "faq": _ege_faq(subject, rec),
+            })
+    return out
+
+
 def task_pages():
     from pages_registry import course_service   # лениво: pages_registry импортирует этот модуль в конце
     out = []
@@ -365,12 +574,21 @@ def task_pages():
                 "faq_heading": "Задание %d ОГЭ %s — частые вопросы" % (n, po),
                 "faq": _faq(subject, t),
             })
-    return out
+    return out + _ege_pages(course_service)
 
 
 def hub_block(hub_url):
     """Блок «Разбор по заданиям» для /oge-physics/ и /oge-math/ (плейсхолдер {{ZADANIYA}} в src)."""
     subject = hub_url.strip("/")
+    if subject in EGE_TASKS:
+        po = EGE_SUBJECTS[subject]["po"]
+        items = "\n        ".join('<li><a href="%s">Задание %d — %s</a></li>' % (url_of(subject, r["number"]), r["number"], _e(r["topic"]))
+                                  for r in EGE_TASKS[subject])
+        return f"""<h2 id="po-zadaniyam">Разбор по заданиям</h2>
+      <p>Отдельные страницы по заданиям ЕГЭ {po}: схема решения, типичные ошибки, пример с разбором и как задание разбираем на занятии.</p>
+      <ul class="task-links">
+        {items}
+      </ul>"""
     if subject not in TASKS:
         raise SystemExit("{{ZADANIYA}} на странице без посадочных по заданиям: %s" % hub_url)
     po = SUBJECTS[subject]["po"]
