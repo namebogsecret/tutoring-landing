@@ -103,6 +103,11 @@
     "kinematics-grafiki",
     "newton-zakony-zadachi",
     "oge-fizika-podgotovka-onlajn",
+    "oge-informatics",
+    "oge-informatics-zadanie-13",
+    "oge-informatics-zadanie-14",
+    "oge-informatics-zadanie-15",
+    "oge-informatics-zadanie-16",
     "oge-math",
     "oge-math-zadanie-20",
     "oge-math-zadanie-21",
@@ -252,7 +257,7 @@
   var EXAMS = { ege: "ЕГЭ", oge: "ОГЭ" };
   var SUBJECTS = { physics: ["физика", "по физике"], math: ["математика", "по математике"], informatics: ["информатика", "по информатике"] };
   var PAGE_EXAM = { "ege-physics": "ege-physics", "ege-math": "ege-math", "ege-informatics": "ege-informatics",
-    "oge-physics": "oge-physics", "oge-math": "oge-math" };
+    "oge-physics": "oge-physics", "oge-math": "oge-math", "oge-informatics": "oge-informatics" };
   function qparam(name) {
     var m = new RegExp("[?&]" + name + "=([^&#]*)").exec(location.search || "");
     if (!m) return "";
@@ -356,7 +361,8 @@
   /* Врезка «вы с разбора задания N» для пришедших с physics/exam/calc: только textContent, ссылка строится из закрытого
      списка страниц (никакой строки из адреса в href не попадает). Без task или с чужим source — врезки нет. */
   var FROM = { physics: "physics.podlevskikh.com", exam: "exam.podlevskikh.com", calc: "calc.podlevskikh.com", python: "python.podlevskikh.com" };
-  var PROGRAM = { "ege-physics": 1, "ege-math": 1, "ege-informatics": 1, "oge-physics": 1, "oge-math": 1 };
+  var PROGRAM = { "ege-physics": 1, "ege-math": 1, "ege-informatics": 1, "oge-physics": 1, "oge-math": 1,
+    "oge-informatics": 1 };
   function arrivalNote(pf) {
     if (!Object.prototype.hasOwnProperty.call(FROM, pf.source)) return;
     if (document.getElementById("task-arrival")) return;
