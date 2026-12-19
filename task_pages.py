@@ -29,6 +29,7 @@ import os
 import re
 
 LASTMOD = "2026-12-16"
+PHYS_PART1_LASTMOD = "2026-12-20"
 FIPI_OGE = "https://fipi.ru/oge/demoversii-specifikacii-kodifikatory"
 FIPI_MATH_ZIP = "https://doc.fipi.ru/oge/demoversii-specifikacii-kodifikatory/2027/ma_9_2027.zip"
 FIPI_INF_ZIP = "https://doc.fipi.ru/oge/demoversii-specifikacii-kodifikatory/2027/inf_9_2027.zip"
@@ -298,6 +299,10 @@ TASKS = {
 }
 
 
+from oge_phys_part1 import OGE_PHYS_PART1   # noqa: E402  задания 1–12 физики (20.12.2026)
+TASKS["oge-physics"] = OGE_PHYS_PART1 + TASKS["oge-physics"]
+
+
 def url_of(subject, n):
     return "%szadanie-%d/" % ((SUBJECTS.get(subject) or EGE_SUBJECTS[subject])["hub"], n)
 
@@ -377,7 +382,7 @@ def _body(subject, t):
     <p class="reveal"><a class="btn btn-primary btn-lg tap44 cta-task" data-tutor-src="{src_of(subject, n)}" href="#task-intake">Записаться на разбор задания {n} →</a></p>
     <div class="subhero-meta reveal">
       <div><b>№{n}</b><span>{t["short"]}</span></div>
-      <div><b>до {t["points"]} баллов</b><span>{s.get("kind", "развёрнутый ответ")}</span></div>
+      <div><b>до {t["points"]} баллов</b><span>{t.get("kind") or s.get("kind", "развёрнутый ответ")}</span></div>
       <div><b>1:1 онлайн</b><span>по всему миру (GMT+2/+3)</span></div>
     </div>
   </div>
@@ -649,7 +654,7 @@ def task_pages():
             n, po = t["n"], s["po"]
             out.append({
                 "url": url_of(subject, n), "lang": "ru", "body": None, "body_html": _body(subject, t),
-                "no_cta": True, "main": True, "lastmod": s.get("lastmod", LASTMOD),
+                "no_cta": True, "main": True, "lastmod": s.get("lastmod", PHYS_PART1_LASTMOD if (subject == "oge-physics" and n <= 12) else LASTMOD),
                 "title": "Задание %d ОГЭ %s: репетитор онлайн, разбор ошибок" % (n, po),
                 "desc": ("Задание %d ОГЭ %s 2027: %s, до %d баллов. Почему теряют баллы, разбор типичной ошибки, "
                          "занятия 1:1 онлайн. Выпускник физфака МГУ." % (n, po, t["short"], t["points"])),
@@ -687,8 +692,10 @@ def hub_block(hub_url):
         raise SystemExit("{{ZADANIYA}} на странице без посадочных по заданиям: %s" % hub_url)
     po = SUBJECTS[subject]["po"]
     items = "\n        ".join(_tile(subject, t["n"], t["short"]) for t in TASKS[subject])
+    intro = ("Задания ОГЭ %s, на которых чаще всего теряют баллы, от краткого ответа первой части до развёрнутого решения второй:" % po
+             if subject == "oge-physics" else "Задания второй части ОГЭ %s, на которых чаще всего теряют баллы:" % po)
     return f"""<h2 id="po-zadaniyam">Разбор по заданиям</h2>
-      <p>Задания второй части ОГЭ {po}, на которых чаще всего теряют баллы: что в задании, типичная ошибка с разбором и как его разбираем на занятии.</p>
+      <p>{intro} что в задании, типичная ошибка с разбором и как его разбираем на занятии.</p>
       <ul class="task-links task-tiles">
         {items}
       </ul>"""

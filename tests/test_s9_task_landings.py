@@ -52,14 +52,17 @@ def ld_nodes(doc):
 
 class TestLandings(unittest.TestCase):
     def test_count_and_numbers(self):
-        self.assertTrue(8 <= len(PAGES) <= 16, len(PAGES))
+        self.assertTrue(8 <= len(PAGES) <= 30, len(PAGES))
         for subj in TASKS:
-            self.assertTrue(4 <= len(TASKS[subj]) <= 6, subj)
+            self.assertTrue(4 <= len(TASKS[subj]) <= 17, subj)
         self.assertEqual([t["n"] for t in TASKS["oge-math"]], [20, 21, 22, 23, 24, 25])
-        self.assertTrue(all(17 <= t["n"] <= 22 for t in TASKS["oge-physics"]))
+        self.assertEqual([t["n"] for t in TASKS["oge-physics"]], list(range(1, 13)) + [17, 19, 20, 21, 22])
         # баллы — из спецификации: физика №18–19 по 2, №17 и №20–22 по 3; математика 20–25 по 2
         for t in TASKS["oge-physics"]:
-            self.assertEqual(t["points"], 2 if t["n"] in (18, 19) else 3, t["n"])
+            if t["n"] <= 12:   # часть 1 (ogeTasks.js, ФИПИ): 1, 2, 4, 12 — по 2 балла, остальные по 1
+                self.assertEqual(t["points"], 2 if t["n"] in (1, 2, 4, 12) else 1, t["n"])
+            else:
+                self.assertEqual(t["points"], 2 if t["n"] in (18, 19) else 3, t["n"])
         for t in TASKS["oge-math"]:
             self.assertEqual(t["points"], 2, t["n"])
         # информатика (спецификация КИМ ОГЭ 2027): №13, №15, №16 до 2 баллов, №14 до 3
@@ -179,7 +182,7 @@ class TestLandings(unittest.TestCase):
         sm, llms = rd("sitemap.xml"), rd("llms.txt")
         for subj, n in PAGES:
             u = BASE + url_of(subj, n)
-            lm = SUBJECTS[subj].get("lastmod", "2026-12-16")
+            lm = SUBJECTS[subj].get("lastmod", "2026-12-20" if (subj == "oge-physics" and n <= 12) else "2026-12-16")
             self.assertRegex(sm, r"<loc>%s</loc>\s*<lastmod>%s</lastmod>" % (re.escape(u), lm))
             self.assertIn("](%s)" % u, llms)
 
