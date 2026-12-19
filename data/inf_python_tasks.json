@@ -141,7 +141,7 @@
    "max_score": 1,
    "software": true,
    "what_checked": "Вычисление рекуррентных выражений; глубина рекурсии и упрощение разности.",
-   "python": "Рекурсивная функция с sys.setrecursionlimit и functools.lru_cache для больших n."
+   "python": "Рекурсивная функция с sys.setrecursionlimit для больших n."
   },
   {
    "number": 17,
