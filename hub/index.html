@@ -88,6 +88,17 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
   </section>
 
   <section class="group">
+    <h2>Репетитор · экзамены</h2>
+    <div class="grid">
+      <a class="card cta-inf-python-entry" data-inf-entry="hub" href="/ege-informatics/python/?exam=inf">
+        <div class="ttl"><span class="ic">💻</span>Репетитор по информатике (Python)</div>
+        <div class="host">tutor.podlevskikh.com/ege-informatics/python/</div>
+        <div class="desc">ЕГЭ, задания 2–27: разбор вашего кода на Python</div>
+      </a>
+    </div>
+  </section>
+
+  <section class="group">
     <h2>Образование · инструменты</h2>
     <div class="grid">
       <a class="card" href="https://calculators.podlevskikh.com/" target="_blank" rel="noopener">
@@ -253,6 +264,12 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
      после window.load, ошибки проглатываются, готовность сайта от него не зависит.
      Вся логика централизована в recorder.js на stats-хосте; запись сессий (rrweb)
      выключена по умолчанию и решается СЕРВЕРОМ (GET /rr/config). -->
+<script>/* клик по входу «Репетитор по информатике (Python)»: событие cta-inf-python-entry-hub, без ПДн */
+document.addEventListener("click",function(ev){try{
+  var a=ev.target.closest("a[data-inf-entry]"); if(!a||a.getAttribute("data-inf-entry")!=="hub") return;
+  var u="https://stats.podlevskikh.com/count?p="+encodeURIComponent(location.host+"/cta-inf-python-entry-hub")+"&e=true";
+  if(navigator.sendBeacon){navigator.sendBeacon(u)}else{(new Image()).src=u}
+}catch(e){}},true);</script>
 <script>window.addEventListener("load",function(){try{
   var s=document.createElement("script");s.async=true;
   s.src="https://stats.podlevskikh.com/rr/static/recorder.js";s.onerror=function(){};

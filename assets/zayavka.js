@@ -57,6 +57,7 @@
   function paramExam() {
     var m = /[?&]exam=([^&#]*)/.exec(location.search || ""), v = "";
     if (m) { try { v = decodeURIComponent(m[1]); } catch (e) { v = ""; } }
+    if (v === "inf") v = "ege-informatics";   /* exam=inf — ссылки с python.podlevskikh.com */
     return has(EXAMS, v) ? v : "";
   }
   function init() {
