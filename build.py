@@ -505,8 +505,10 @@ f"- [Подготовка к экзаменам онлайн — страниц�
 # ── белый список меток страницы-источника (assets/ai-task-paste.js) ──
 def page_slug(url):
     """Метка страницы: последний сегмент URL; для /<экзамен>/zadanie-N/ — «<экзамен>-zadanie-N»
-    (у физики и математики одинаковые хвосты). Зеркало pathSlug() в assets/ai-task-paste.js."""
+    (у физики и математики одинаковые хвосты); /ege-informatics/python/ — «inf-python». Зеркало pathSlug() в assets/ai-task-paste.js."""
     a = [x for x in url.split("/") if x] or ["home"]
+    if a == ["ege-informatics", "python"]:   # не «python»: так называется внешний источник (source=python)
+        return "inf-python"
     if len(a) > 1 and re.fullmatch(r"zadanie-\d{1,2}", a[-1]):
         return a[-2] + "-" + a[-1]
     return a[-1]

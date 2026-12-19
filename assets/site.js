@@ -78,6 +78,7 @@ document.addEventListener("click",function(ev){try{
   if(/t\.me\/podlevskikh_consult_bot/.test(href)) name="telegram-consult";
   else if(/t\.me\/VladimirPodlevskikh/.test(href)) name="telegram-personal";
   else if(/calendly\.com/.test(href)) name="calendly";
+  else if(a.hasAttribute("data-inf-entry") && /^(home|hub|ege-inf)$/.test(a.getAttribute("data-inf-entry"))) name="inf-python-entry-"+a.getAttribute("data-inf-entry"); /* вход «Репетитор по информатике (Python)» (главная, хаб, /ege-informatics/): cta-inf-python-entry-<home|hub|ege-inf>; класс cta-inf-python-entry — для cta30:tutor */
   else if(a.hasAttribute("data-hub-tile") && /^(oge|ege)-[a-z]+-\d{1,2}$/.test(a.getAttribute("data-hub-tile"))) name="hub-tile-"+a.getAttribute("data-hub-tile"); /* плитки заданий на хабах ЕГЭ/ОГЭ: cta-hub-tile-<экзамен>-<предмет>-<N>, источник — &r= (pdl_ft) */
   else if(a.hasAttribute("data-tutor-src") && /^(diag|paste)-/.test(a.getAttribute("data-tutor-src"))) name="to-tutor-"+a.getAttribute("data-tutor-src"); /* блок «диагностика за 10 минут»: data-tutor-src="diag-<slug>" → cta-to-tutor-diag-<slug>; блок «задача из ИИ»: paste-<slug> → cta-to-tutor-paste-<slug> (текст задачи в событие не идёт) */
   else if(a.hasAttribute("data-plan-src") && /^[a-z0-9-]+$/.test(a.getAttribute("data-plan-src"))) name="plan-from-"+a.getAttribute("data-plan-src"); /* блок «Свой недельный план» на страницах экзаменов: клик к prep-plan physics/exam/python → cta-plan-from-<slug страницы> */

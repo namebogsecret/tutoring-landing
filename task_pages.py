@@ -258,12 +258,19 @@ def _siblings(subject, n):
     return "\n        ".join(items)
 
 
-def _form(subject, n):
-    """Форма #task-intake (общая для ОГЭ и ЕГЭ): data-exam/data-task — для prefill номера страницы."""
+def _form(subject, n, intro=None, pick=False):
+    """Форма #task-intake (общая для ОГЭ и ЕГЭ): data-exam/data-task — для prefill номера страницы.
+    n=None — страница без номера (посадочная «Python»): data-task не ставится; pick=True добавляет data-task-pick,
+    и ai-task-paste.js даёт выбрать номер задания списком, даже если task нет в ссылке."""
+    what = ("задания %d" % n) if n else "задачи"
+    lead = intro or ("Вставьте условие %s и своё решение, если оно есть, и отправьте письмом: я отвечу разбором и скажу, с чего начать. "
+                     "Текст остаётся в вашем браузере, пока вы сами не отправите письмо." % what)
+    task_attr = (' data-task="%d"' % n) if n else ""
+    pick_attr = ' data-task-pick="1"' if pick else ""
     return f"""<div class="task-block" id="task-block">
         <h2>Разберём вашу задачу</h2>
-        <p>Вставьте условие задания {n} и своё решение, если оно есть, и отправьте письмом: я отвечу разбором и скажу, с чего начать. Текст остаётся в вашем браузере, пока вы сами не отправите письмо.</p>
-        <form class="task-intake" id="task-intake" data-mail="vladimir@podlevskikh.com" data-exam="{subject}" data-task="{n}" hidden onsubmit="return false">
+        <p>{lead}</p>
+        <form class="task-intake" id="task-intake" data-mail="vladimir@podlevskikh.com" data-exam="{subject}"{task_attr}{pick_attr} hidden onsubmit="return false">
           <h3>Ваша задача</h3>
           <p class="muted" id="task-intro">Вставьте условие задачи: оно хранится только в вашем браузере, недолго, и никуда не отправляется, пока вы сами не отправите письмо.</p>
           <p><textarea name="task" rows="6" maxlength="2000" aria-label="Ваша задача"></textarea></p>

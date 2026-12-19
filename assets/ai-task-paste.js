@@ -99,6 +99,7 @@
     "igcse-physics-0625",
     "igcse-physics-0625-tutor-russian",
     "igcse-physics-0625-tutor-russian-speaking",
+    "inf-python",
     "kinematics-grafiki",
     "newton-zakony-zadachi",
     "oge-fizika-podgotovka-onlajn",
@@ -148,6 +149,8 @@
     var last = a[a.length - 1] || "home";
     /* посадочная «задание N»: /oge-physics/zadanie-21/ → oge-physics-zadanie-21 (зеркало page_slug в build.py) */
     if (a.length > 1 && /^zadanie-\d{1,2}$/.test(last)) last = a[a.length - 2] + "-" + last;
+    /* посадочная «Репетитор по информатике (Python)»: не «python» — так называется внешний источник (source=python) */
+    if (a.length === 2 && a[0] === "ege-informatics" && last === "python") last = "inf-python";
     return clean(last);
   }
   function sourceSlug(stored) {
@@ -277,6 +280,7 @@
     var fe = form && form.getAttribute("data-exam") || "", ft = form && form.getAttribute("data-task") || "";
     if (!Object.prototype.hasOwnProperty.call(PAGE_EXAM, fe)) fe = "";
     if (!/^\d{1,2}$/.test(ft)) ft = "";
+    if (e === "inf") { e = "ege"; sj = "informatics"; }   /* exam=inf — ссылки с python.podlevskikh.com: ЕГЭ информатика */
     if (!/^\d{1,2}$/.test(t)) t = uc ? uc[2] : "";
     var n = t ? parseInt(t, 10) : 0;
     if ((n < 1 || n > 40) && ft) n = parseInt(ft, 10);   /* мусор или 0 в ссылке — номер страницы */
@@ -310,9 +314,11 @@
   /* поля «Экзамен» и «Номер задания» и заголовок «Репетитор по заданию N»: создаются только при корректном task */
   function buildTaskFields(form, ta, pf, onChange) {
     var h3 = form.querySelector("h3"), box = document.createElement("p");
-    var sel = document.createElement("select"), num = document.createElement("input");
+    var sel = document.createElement("select"), pick = form.hasAttribute("data-task-pick");
+    var num = document.createElement(pick ? "select" : "input");
     sel.id = "task-exam"; sel.setAttribute("aria-label", "Экзамен");
-    num.id = "task-number"; num.type = "number"; num.min = "1"; num.max = "40"; num.setAttribute("aria-label", "Номер задания");
+    num.id = "task-number"; num.setAttribute("aria-label", "Номер задания");
+    if (!pick) { num.type = "number"; num.min = "1"; num.max = "40"; }
     var blank = document.createElement("option"); blank.value = ""; blank.textContent = "Экзамен не выбран"; sel.appendChild(blank);
     Object.keys(EXAMS).forEach(function (e) {
       var oe = document.createElement("option"); oe.value = e; oe.textContent = EXAMS[e] + ", предмет не указан"; sel.appendChild(oe);
@@ -321,7 +327,15 @@
       });
     });
     if (pf.exam) sel.value = pf.subject ? pf.exam + "-" + pf.subject : pf.exam;
-    num.value = String(pf.task);
+    if (pick) {
+      /* посадочная с выбором номера (data-task-pick): список 2–27 + номер из ссылки, если он вне списка */
+      var nums = [];
+      for (var i = 2; i <= 27; i++) nums.push(i);
+      if (pf.task && nums.indexOf(pf.task) < 0) nums.push(pf.task);
+      var nb = document.createElement("option"); nb.value = ""; nb.textContent = "Номер не выбран"; num.appendChild(nb);
+      nums.forEach(function (i) { var o = document.createElement("option"); o.value = String(i); o.textContent = String(i); num.appendChild(o); });
+      num.value = pf.task ? String(pf.task) : "";
+    } else num.value = String(pf.task);
     var l1 = document.createElement("label"), l2 = document.createElement("label");
     l1.textContent = "Экзамен: "; l1.appendChild(sel);
     l2.textContent = " Номер задания: "; l2.appendChild(num);
@@ -334,7 +348,7 @@
       if (h3) h3.textContent = t;
       onChange();
     }
-    sel.addEventListener("change", title); num.addEventListener("input", title);
+    sel.addEventListener("change", title); num.addEventListener("input", title); num.addEventListener("change", title);
     title();
     return { sel: sel, num: num };
   }
@@ -353,7 +367,9 @@
     box.id = "task-arrival"; box.className = "task-arrival";
     var what = "задания " + pf.task + (pf.exam ? " " + EXAMS[pf.exam] : "") + (pf.subject ? " " + SUBJECTS[pf.subject][1] : "");
     /* без номера задания (ссылка с главной/хаба сайта-источника): короткий вариант, предзаполнение формы не затрагивается */
-    box.appendChild(document.createTextNode(pf.task
+    box.appendChild(document.createTextNode(here === "inf-python"
+      ? "Вы с " + FROM[pf.source] + " (ЕГЭ информатика). Помогу с " + (pf.task ? "заданием " + pf.task : "заданиями") + " лично: форма ниже. "
+      : pf.task
       ? "Вы с разбора " + what + " на " + FROM[pf.source] + ". Помогу с таким заданием лично: форма ниже. "
       : "Вы с " + FROM[pf.source] + (pf.exam ? " (" + EXAMS[pf.exam] + (pf.subject ? " " + SUBJECTS[pf.subject][0] : "") + ")" : "") + ". Помогу с заданиями лично: форма ниже. "));
     if (Object.prototype.hasOwnProperty.call(PROGRAM, key)) {
@@ -403,17 +419,24 @@
     var pf, selExam = null, numIn = null;
     try { pf = prefill(form); } catch (e) { pf = { task: 0, source: "", exam: "", subject: "" }; }
     if (!en) { try { pathSrc = pathSource(pf); arrivalNote(pf); } catch (e) {} }
-    if (pf.task && !en) {
+    /* посадочная «Python»: событие формы различимо — inf-python (внутренний вход) / inf-python-from-<сайт> (внешняя ссылка) */
+    if (pathSlug(location.pathname) === "inf-python")
+      source = Object.prototype.hasOwnProperty.call(FROM, pf.source) ? "inf-python-from-" + pf.source : "inf-python";
+    var pickNum = form.hasAttribute("data-task-pick");
+    if ((pf.task || pickNum) && !en) {
       var f = buildTaskFields(form, ta, pf, function () { refresh(); });
       selExam = f.sel; numIn = f.num;
     }
     /* строка для тела письма: экзамен, номер задания, источник; пусто, если параметров нет */
     function meta() {
       var lines = [];
-      if (pf.task && !en) {
+      if ((pf.task || pickNum) && !en) {
         var ex = selExam ? selExam.value : "", nv = numIn ? parseInt(numIn.value, 10) : pf.task;
         var ep = ex ? ex.split("-") : [], lb = ex ? EXAMS[ep[0]] + (ep[1] ? " " + SUBJECTS[ep[1]][0] : "") : "";
-        if (lb || nv >= 1 && nv <= 40) lines.push("Задание: " + (lb ? lb + ", " : "") + (nv >= 1 && nv <= 40 ? "№" + nv : ""));
+        var part = [];
+        if (lb) part.push(lb);
+        if (nv >= 1 && nv <= 40) part.push("№" + nv);
+        if (part.length) lines.push("Задание: " + part.join(", "));
       }
       if (pf.task && !en && pf.source) lines.push("Источник: " + pf.source);
       return lines.join("\n");

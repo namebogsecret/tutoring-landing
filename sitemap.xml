@@ -313,6 +313,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://tutor.podlevskikh.com/ege-informatics/python/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://tutor.podlevskikh.com/answers/</loc>
     <lastmod>2026-11-15</lastmod>
     <changefreq>monthly</changefreq>
