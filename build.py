@@ -21,6 +21,9 @@ HOME_LASTMOD = "2026-11-28"   # index.html ведётся руками; дата
 EN_METHOD = "/en/physics-tutor-online/#kak"   # «How lessons work» на EN-странице репетитора
 
 # ── shared nav ───────────────────────────────────────────────────────────
+EXAM_LANDING_PREFIXES = ("/ege-physics/", "/oge-physics/", "/ege-math/", "/oge-math/", "/ege-informatics/", "/exam-prep-online/")
+
+
 def nav(no_cta=False, lang="en", has_book=False, en_only=False, answers=False):
     html = _nav(no_cta, lang, has_book, en_only)
     if lang == "en" and not answers:   # /answers/ (страницы замеров) не меняются
@@ -305,9 +308,15 @@ def build_page(p):
     # первый рендер (preload→stylesheet по onload, font-display=swap уже в URL), site.js — defer.
     # Остальные страницы сайта не затронуты. Порядок событий site.js не меняется.
     fast_head = p["url"].startswith("/answers/")
+    # S9 19.12: посадочные «репетитор по экзамену» (форма #task-intake) — тот же быстрый первый рендер
+    # (шрифты не блокируют, site.js defer, .reveal видим сразу), но без шапочной CTA answers-страниц.
+    fast_render = fast_head or p["url"].startswith(EXAM_LANDING_PREFIXES)
     _fonts = ('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500'
               '&family=Hanken+Grotesk:wght@400;500;600;700&display=swap')
-    if fast_head:
+    if fast_render and not fast_head:
+        # display=optional: шрифт без подмены посреди чтения (на 1-м визите swap давал CLS 0.37 на .lead)
+        _fonts = _fonts.replace("display=swap", "display=optional")
+    if fast_render:
         fonts_link = (f'<link rel="preload" as="style" href="{_fonts}" onload="this.onload=null;this.rel=\'stylesheet\'" />\n'
                       f'<noscript><link href="{_fonts}" rel="stylesheet" /></noscript>')
     else:
@@ -316,7 +325,8 @@ def build_page(p):
     fast_css = ('<style>.reveal{opacity:1;transform:none;transition:none}'
                 '.top-cta{display:none}'
                 '@media(max-width:680px){.top-cta{display:inline-flex;margin-left:auto;white-space:nowrap}'
-                '.nav-inner{gap:10px}.brand-name{font-size:13px}}</style>\n') if fast_head else ""
+                '.nav-inner{gap:10px}.brand-name{font-size:13px}}</style>\n') if fast_head else (
+                '<style>.reveal{opacity:1;transform:none;transition:none}</style>\n' if fast_render else "")
     en_only = p["url"] in EN_ONLY_PAGES
     content = f'{body}\n\n{"" if p["url"] == "/exam-prep-online/" or en_only else tutor_block(p["lang"])}'
     if p["url"] in MAIN_PAGES or p.get("main"):
@@ -381,7 +391,7 @@ def build_page(p):
 
 {footer(html_lang, no_cta, p.get("lastmod"), math=not p["url"].startswith("/answers/"), en_only=en_only)}
 
-<script src="/assets/site.js"{" defer" if fast_head else ""}></script>
+<script src="/assets/site.js"{" defer" if fast_render else ""}></script>
 
 <!-- RR-SNIPPET: session-replay (клики / время на странице). Неблокирующий: грузится
      после window.load, ошибки проглатываются, готовность страницы от него не зависит.

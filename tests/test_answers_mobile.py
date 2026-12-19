@@ -35,7 +35,7 @@ class TestAnswersMobile(unittest.TestCase):
         self.assertIn('name="to-tutor-answers-"+a.getAttribute("data-tutor-src")', js)
 
     def test_other_pages_untouched(self):
-        h = open(os.path.join(HERE, "exam-prep-online", "index.html"), encoding="utf-8").read()
+        h = open(os.path.join(HERE, "index.html"), encoding="utf-8").read()
         self.assertNotIn("top-cta", h)
         self.assertNotIn('rel="preload" as="style"', h)
 
