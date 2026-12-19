@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """S9 19.12: мобильный первый рендер посадочных «репетитор по экзамену» (360×800).
-Статика: шрифты не блокируют рендер (preload, display=optional — без CLS от подмены), site.js defer,
+Статика: шрифты не блокируют рендер (preload css + woff2, swap), site.js defer,
 .reveal видим сразу; страницы вне посадочных не тронуты. E2E: заполнение и отправка формы по ссылкам
 с source=physics|exam|calc, событие cta-book-task-intake-mail-* уходит один раз, без JS-ошибок и без горизонтального скролла."""
 import glob
@@ -24,9 +24,14 @@ class TestStatic(unittest.TestCase):
         self.assertGreaterEqual(len(pages), 40)
         for f, h in pages:
             self.assertIn('rel="preload" as="style"', h, f)
-            self.assertIn("display=optional", h, f)
-            self.assertNotIn("display=swap", h, f)
-            self.assertIn('<script src="/assets/site.js" defer></script>', h, f)
+            self.assertIn("display=swap", h, f)
+            self.assertEqual(h.count('rel="preload" as="font"'), 3, f)   # woff2 параллельно CSS → без CLS от поздней подмены
+            self.assertEqual(h.count('<script src="/assets/site.js" defer></script>'), 1, f)
+            # site.js (window.pdlCta) раньше ai-task-paste.js / zayavka.js: иначе path-* события теряются
+            i = h.index('<script src="/assets/site.js" defer>')
+            for js in ("ai-task-paste.js", "zayavka.js"):
+                if js in h:
+                    self.assertLess(i, h.index("/assets/" + js), f)
             self.assertIn(".reveal{opacity:1;transform:none;transition:none}", h, f)
             self.assertNotIn("top-cta", h, f)   # шапочная CTA — только answers
 
