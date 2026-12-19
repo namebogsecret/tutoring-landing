@@ -172,6 +172,17 @@
     booked = true;
     window.pdlCta("book-task-intake-" + channel + "-" + source);
     pathEvent("form");
+    leadEvent();
+  }
+  /* Событие заявки «lead-<сайт>-<экзамен>[-z<N>]»: один раз на загрузку, имя собрано из скрытых полей формы
+     (закрытые списки и число), поэтому только [a-z0-9-]. Существующие book-/path- события не трогаем. */
+  var leadForm = null, leadSent = false;
+  function leadVal(name) { var el = leadForm && leadForm.elements ? leadForm.elements[name] : null; return el ? String(el.value || "") : ""; }
+  function leadEvent() {
+    if (leadSent || !leadForm || !window.pdlCta) return;
+    leadSent = true;
+    var task = leadVal("lead_task");
+    window.pdlCta("lead-" + (leadVal("lead_src") || "site") + "-" + (leadVal("lead_exam") || "any") + (task ? "-z" + task : ""));
   }
   /* Сквозной счётчик пути «врезка → Программа по неделям → форма» по сайту-источнику (physics/exam/calc/python):
      события path-arrival-<src>, path-program-<src>, path-form-<src>. Каждый шаг считается один раз на «визит» — окно
@@ -187,18 +198,41 @@
     try { if (!seen) localStorage.setItem(k, String(Date.now())); } catch (e) {}
     if (!seen) window.pdlCta("path-" + step + "-" + pathSrc);
   }
-  function pathSource(pf) {
-    var own = Object.prototype.hasOwnProperty;
-    if (own.call(FROM, pf.source)) {
-      try { localStorage.setItem("tpPathSrc", pf.source + "|" + Date.now()); } catch (e) {}
-      return pf.source;
-    }
-    var v = "";
+  /* Атрибуция «первого касания на 30 минут»: при приходе с меткой сайта-источника в localStorage (tpPathSrc) кладётся
+     «src|время|exam|task|from» — одна запись. На другой странице без параметров поля берутся из неё; свежие
+     параметры ссылки важнее сохранённых. Все значения проходят закрытые списки/regex (и при чтении из хранилища тоже). */
+  var LEAD_EXAMS = { "ege-physics": 1, "ege-math": 1, "ege-informatics": 1, "oge-physics": 1, "oge-math": 1, "oge-informatics": 1 };
+  function leadExam(v) { return Object.prototype.hasOwnProperty.call(LEAD_EXAMS, v) ? v : ""; }
+  function leadTask(v) { v = /^\d{1,2}$/.test(String(v)) ? parseInt(v, 10) : 0; return v >= 1 && v <= 40 ? v : 0; }
+  function leadFrom(v) { v = String(v || "").toLowerCase(); return /^[a-z0-9-]{1,60}$/.test(v) ? v : ""; }
+  function leadAttrib(pf) {
+    var own = Object.prototype.hasOwnProperty, fresh = own.call(FROM, pf.source), old = null;
     try {
       var m = String(localStorage.getItem("tpPathSrc") || "").split("|");
-      if (m.length === 2 && Date.now() - parseInt(m[1], 10) < PATH_TTL) v = m[0];
+      if (m.length >= 2 && own.call(FROM, m[0]) && Date.now() - parseInt(m[1], 10) < PATH_TTL)
+        old = { src: m[0], exam: leadExam(m[2]), task: leadTask(m[3]), from: leadFrom(m[4]) };
     } catch (e) {}
-    return own.call(FROM, v) ? v : "";
+    var src = fresh ? pf.source : old ? old.src : "site";
+    var keep = old && old.src === src ? old : { exam: "", task: 0, from: "" };
+    var ux = leadExam(pf.uexam), ut = leadTask(pf.utask), uf = leadFrom(pf.from);
+    var r = { src: src, exam: ux, task: ut, from: uf };
+    if (!fresh && old) { r.exam = ux || keep.exam; r.task = ut || keep.task; r.from = uf || keep.from; }
+    if (fresh) { r.exam = ux || keep.exam || leadExam(pf.pgkey); r.task = leadTask(pf.task) || keep.task; r.from = uf || keep.from; }
+    else if (!old) { r.exam = ux || leadExam(pf.pgkey); r.task = leadTask(pf.task); }
+    else if (!r.exam) r.exam = leadExam(pf.pgkey);
+    if (fresh) {
+      try { localStorage.setItem("tpPathSrc", [src, Date.now(), r.exam, r.task || "", r.from].join("|")); } catch (e) {}
+    }
+    r.exam = r.exam || "any";
+    return r;
+  }
+  /* скрытые поля формы: значения только через .value, имена и значения из закрытых списков */
+  function leadFields(form, lead) {
+    [["lead_src", lead.src], ["lead_exam", lead.exam], ["lead_task", lead.task ? String(lead.task) : ""], ["lead_from", lead.from]].forEach(function (kv) {
+      var el = form.querySelector('input[name="' + kv[0] + '"]');
+      if (!el) { el = document.createElement("input"); el.type = "hidden"; el.name = kv[0]; form.appendChild(el); }
+      el.value = kv[1];
+    });
   }
   function markEnglishLinks() {
     if (document.documentElement.lang !== "en") return;
@@ -288,13 +322,20 @@
     if (e === "inf") { e = "ege"; sj = "informatics"; }   /* exam=inf — ссылки с python.podlevskikh.com: ЕГЭ информатика */
     if (!/^\d{1,2}$/.test(t)) t = uc ? uc[2] : "";
     var n = t ? parseInt(t, 10) : 0;
+    out.utask = n >= 1 && n <= 40 ? n : 0;   /* номер только из ссылки (без номера страницы) — для атрибуции заявки */
     if ((n < 1 || n > 40) && ft) n = parseInt(ft, 10);   /* мусор или 0 в ссылке — номер страницы */
     if (n < 1 || n > 40) n = 0;
     if (!Object.prototype.hasOwnProperty.call(EXAMS, e)) e = "";
     if (!Object.prototype.hasOwnProperty.call(SUBJECTS, sj)) sj = "";
+    out.uexam = e && sj ? e + "-" + sj : "";
+    out.from = "";
+    ["source", "utm_campaign", "utm_content"].forEach(function (k) {
+      if (!out.from) { var c = qparam(k).toLowerCase(); if (/^[a-z0-9-]{1,60}$/.test(c)) out.from = c; }
+    });
     /* экзамен: параметр exam > экзамен страницы > экзамен из utm_content (только для страниц без своего) */
     var ps = pathSlug(location.pathname);
     var pg = Object.prototype.hasOwnProperty.call(PAGE_EXAM, ps) ? PAGE_EXAM[ps] : PAGE_EXAM[fe];
+    out.pgkey = pg || "";
     if (pg) { if (!e) e = pg.split("-")[0]; if (!sj) sj = pg.split("-")[1]; }
     if (!e && uc) e = uc[1] ? "oge" : "ege";
     out.task = n; out.exam = e; out.subject = sj;
@@ -422,9 +463,11 @@
       }
       ta.setAttribute("aria-label", EN.title);
     }
-    var pf, selExam = null, numIn = null;
+    var pf, selExam = null, numIn = null, lead = { src: "site", exam: "any", task: 0, from: "" };
     try { pf = prefill(form); } catch (e) { pf = { task: 0, source: "", exam: "", subject: "" }; }
-    if (!en) { try { pathSrc = pathSource(pf); arrivalNote(pf); } catch (e) {} }
+    try { lead = leadAttrib(pf); } catch (e) {}
+    try { leadFields(form, lead); leadForm = form; } catch (e) {}
+    if (!en) { try { pathSrc = lead.src === "site" ? "" : lead.src; arrivalNote(pf); } catch (e) {} }
     /* посадочная «Python»: событие формы различимо — inf-python (внутренний вход) / inf-python-from-<сайт> (внешняя ссылка) */
     if (pathSlug(location.pathname) === "inf-python")
       source = Object.prototype.hasOwnProperty.call(FROM, pf.source) ? "inf-python-from-" + pf.source : "inf-python";
@@ -444,7 +487,13 @@
         if (nv >= 1 && nv <= 40) part.push("№" + nv);
         if (part.length) lines.push("Задание: " + part.join(", "));
       }
-      if (pf.task && !en && pf.source) lines.push("Источник: " + pf.source);
+      if (!en && lead.src !== "site") {
+        var lp = [FROM[lead.src]], lx = lead.exam.split("-");
+        if (lx.length === 2) lp.push(EXAMS[lx[0]] + " " + SUBJECTS[lx[1]][0]);
+        if (lead.task) lp.push("задание " + lead.task);
+        if (lead.from) lp.push(lead.from);
+        lines.push("Источник: " + lp.join(" \u00b7 "));
+      } else if (pf.task && !en && pf.source) lines.push("Источник: " + pf.source);
       return lines.join("\n");
     }
     function withMeta(t) { var mm = ""; try { mm = meta(); encodeURIComponent(mm); } catch (e) {} return mm ? t + "\n\n" + mm : t; }
