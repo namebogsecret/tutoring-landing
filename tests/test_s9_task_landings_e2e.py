@@ -21,7 +21,8 @@ sys.path.insert(0, P.ROOT)
 from task_pages import TASKS, url_of  # noqa: E402
 
 PAGES = [(subj, t["n"]) for subj in TASKS for t in TASKS[subj]]
-LABEL = {"oge-physics": ("ОГЭ физика", "ОГЭ по физике"), "oge-math": ("ОГЭ математика", "ОГЭ по математике")}
+LABEL = {"oge-physics": ("ОГЭ физика", "ОГЭ по физике"), "oge-math": ("ОГЭ математика", "ОГЭ по математике"),
+         "oge-informatics": ("ОГЭ информатика", "ОГЭ по информатике")}
 
 
 class TestTaskLandings(unittest.TestCase):
