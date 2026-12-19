@@ -5,8 +5,6 @@
 с source=physics|exam|calc, событие cta-book-task-intake-mail-* уходит один раз, без JS-ошибок и без горизонтального скролла."""
 import glob
 import os
-import re
-import sys
 import unittest
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
