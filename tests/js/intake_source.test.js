@@ -6,7 +6,7 @@ function send({ search = "", referrer = "", stored = null }) {
   const events = [], handlers = {};
   const el = (id) => ({ value: "task", setAttribute() {}, addEventListener: (t, f) => { handlers[id + t] = f; }, focus() {}, textContent: "" });
   const nodes = { textarea: el("ta"), "#task-mail": el("mail") };
-  const form = { querySelector: (s) => nodes[s] || null, getAttribute: () => "a@b.c", scrollIntoView() {} };
+  const form = { querySelector: (s) => nodes[s] || null, getAttribute: () => "a@b.c", hasAttribute: () => false, scrollIntoView() {} };
   const store = stored ? JSON.stringify({ text: "task", slug: stored, ts: Date.now() }) : null;
   vm.runInNewContext(code, {
     URL, Date, JSON, setTimeout() {},
