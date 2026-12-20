@@ -248,7 +248,8 @@ class TestDiagClickScenario(unittest.TestCase):
         pg.locator('a[data-tutor-src="diag-%s"]' % slug).click()
         self.assertTrue(any("cta-to-tutor-diag-" + slug in b for b in beacons), beacons)
         self.assertFalse(any("cta-to-tutor-answers-" in b for b in beacons), beacons)
-        self.assertEqual([u for u in external if "stats.podlevskikh.com" not in u], [])
+        # шрифты (gstatic) подгружаются лениво и под нагрузкой приходят уже после networkidle — это штатный запрос страницы, не утечка
+        self.assertEqual([u for u in external if "stats.podlevskikh.com" not in u and "fonts.g" not in u], [])
         pg.close()
 
     def test_russian_page_low_score(self):
