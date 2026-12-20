@@ -151,6 +151,7 @@
     "repetitor-ib-physics-russkoyazychnyj",
     "repetitor-igcse-fizika-0625-na-russkom",
     "repetitor-igcse-matematika-0580-na-russkom",
+    "repetitor-po-ekzamenu",
     "russian-ege-physics-tutor-english-speaking",
     "russian-tutor-abroad",
     "step-maths-cambridge-tutor-online",

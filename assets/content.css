@@ -280,3 +280,10 @@ html[data-font="grotesk"] .subhero h1 em { font-style: normal; }
 .task-tiles .tt-t { font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
 .task-tiles .tt-go { font-size: 14px; font-weight: 600; color: var(--accent); }
 @media (min-width: 640px) { .task-links.task-tiles { grid-template-columns: 1fr 1fr; } }
+
+/* хаб «Репетитор по экзамену» (S9): кнопки выбора экзамена и предмета; assets/exam-hub.js */
+.exam-hub-group { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 12px 0 28px; }
+.exam-hub-choice { display: flex; align-items: center; min-height: 48px; padding: 10px 16px; box-sizing: border-box; border: 1px solid var(--line, #d9dde3); border-radius: 10px; text-decoration: none; color: inherit; background: var(--card, #fff); font-weight: 600; overflow-wrap: anywhere; }
+.exam-hub-choice:hover, .exam-hub-choice:focus-visible { border-color: var(--accent); color: var(--accent); }
+.exam-hub-choice.is-suggested { border-color: var(--accent); border-width: 2px; box-shadow: 0 0 0 2px rgba(127,127,127,.18); color: var(--accent); }
+@media (min-width: 640px) { .exam-hub-group { grid-template-columns: repeat(3, 1fr); } }
