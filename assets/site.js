@@ -85,6 +85,7 @@ document.addEventListener("click",function(ev){try{
   else if(a.hasAttribute("data-plan-src") && /^[a-z0-9-]+$/.test(a.getAttribute("data-plan-src"))) name="plan-from-"+a.getAttribute("data-plan-src"); /* блок «Свой недельный план» на страницах экзаменов: клик к prep-plan physics/exam/python → cta-plan-from-<slug страницы> */
   else if(a.hasAttribute("data-tutor-src") && /^pillar-/.test(a.getAttribute("data-tutor-src"))) name="to-tutor-"+a.getAttribute("data-tutor-src"); /* страницы экзаменов: pillar-<slug> → cta-to-tutor-pillar-<slug>, не в корзине answers */
   else if(a.hasAttribute("data-tutor-src") && /^task-(oge|ege)-[a-z]+-\d{1,2}$/.test(a.getAttribute("data-tutor-src"))) name="to-tutor-"+a.getAttribute("data-tutor-src"); /* посадочные «задание N»: «Записаться» task-oge-physics-21 → cta-to-tutor-task-oge-physics-21, не в корзине answers */
+  else if(a.hasAttribute("data-tutor-src") && /^quiz-(ege|oge)-(physics|math|informatics)-(\d{1,2}|all)$/.test(a.getAttribute("data-tutor-src"))) name="to-tutor-"+a.getAttribute("data-tutor-src"); /* диагностика /diagnostika-zadaniy/: «Репетитор по заданию N» quiz-ege-physics-21 → cta-to-tutor-quiz-ege-physics-21 */
   else if(a.hasAttribute("data-tutor-src")) name="to-tutor-answers-"+a.getAttribute("data-tutor-src"); /* блок «разберём вашу задачу»: источник = slug страницы-ответа */
   else if(/\/exam-prep-online\/?($|[?#])/.test(href) && a.hostname===location.hostname) name="tutor-page";
   else if(/tutor\.podlevskikh\.com/.test(href) && location.host!=="tutor.podlevskikh.com") name="to-tutor";

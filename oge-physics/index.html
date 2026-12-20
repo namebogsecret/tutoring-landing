@@ -245,9 +245,15 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/hankengrotesk/v12/ieVn2YZDLWuGJpnzaiwFXS9tYtpd59CxCis4.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtKky2F7g.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYrXtKky2F7i6C.woff2" />
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
 <link rel="stylesheet" href="/assets/site.css" />
 <link rel="stylesheet" href="/assets/content.css" />
+<script src="/assets/site.js" defer></script>
+<style>.reveal{opacity:1;transform:none;transition:none}</style>
 <noscript><style>.reveal{opacity:1!important;transform:none!important;}</style></noscript>
 </head>
 <body>
@@ -420,6 +426,8 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
         <li><a class="task-tile" data-hub-tile="oge-physics-21" href="/oge-physics/zadanie-21/"><span class="tt-n">Задание 21</span><span class="tt-t">расчётная задача</span><span class="tt-go">Разбор →</span></a></li>
         <li><a class="task-tile" data-hub-tile="oge-physics-22" href="/oge-physics/zadanie-22/"><span class="tt-n">Задание 22</span><span class="tt-t">комбинированная расчётная задача</span><span class="tt-go">Разбор →</span></a></li>
       </ul>
+
+      <p class="diag-link"><strong>Не знаете, какое задание проседает?</strong> <a href="/diagnostika-zadaniy/?exam=oge-physics">Пройдите диагностику за 2 минуты →</a></p>
 
       <div class="task-block" id="task-block">
         <h2>Разберём вашу задачу</h2>
@@ -599,7 +607,7 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
   </div>
 </footer>
 
-<script src="/assets/site.js"></script>
+
 
 <!-- RR-SNIPPET: session-replay (клики / время на странице). Неблокирующий: грузится
      после window.load, ошибки проглатываются, готовность страницы от него не зависит.
