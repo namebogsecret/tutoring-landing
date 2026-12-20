@@ -221,9 +221,14 @@ class TestArrivalNote(TestPrefill):
         self.assertEqual(pg.get_attribute("#task-arrival a", "href"), "#programma")
 
     def test_note_without_program_for_unknown_pair(self):
-        pg = self.open("/exam-prep-online/?exam=oge&subject=informatics&task=3&source=exam")
+        # 19.12: у пары oge-informatics появилась программа (/oge-informatics/#programma), поэтому «пара без программы»
+        # теперь — экзамен без предмета: врезка есть, ссылки на программу нет
+        pg = self.open("/exam-prep-online/?exam=oge&task=3&source=exam")
         self.assertIsNotNone(self.note(pg))
         self.assertIsNone(pg.query_selector("#task-arrival a"))
+        pg = self.open("/exam-prep-online/?exam=oge&subject=informatics&task=3&source=exam")
+        self.assertIsNotNone(self.note(pg))
+        self.assertEqual(pg.get_attribute("#task-arrival a", "href"), "/oge-informatics/#programma")
 
     def test_empty_and_partial_params_no_note(self):
         for q in ("", "?exam=&task=&source=", "?task=7", "?source=evil.example", "?exam=ege&source=physicsx",

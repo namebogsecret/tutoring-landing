@@ -122,6 +122,7 @@ def footer(lang, no_cta=False, lastmod=None, math=True, en_only=False):
     math_links = ('\n        <a href="/ege-math/" style="color:var(--muted);">Подготовка к ЕГЭ по математике</a>'
                   '\n        <a href="/oge-math/" style="color:var(--muted);">Подготовка к ОГЭ по математике</a>'
                   '\n        <a href="/oge-physics/" style="color:var(--muted);">Подготовка к ОГЭ по физике</a>'
+                  '\n        <a href="/oge-informatics/" style="color:var(--muted);">Подготовка к ОГЭ по информатике</a>'
                   '\n        <a href="/ege-informatics/" style="color:var(--muted);">Подготовка к ЕГЭ по информатике</a>') if math else ""
     progr = "Programmes" if lang == "en" else "Программы"
     res = "Resources" if lang == "en" else "Ресурсы"
@@ -267,7 +268,8 @@ def tutor_block(lang):
 # /answers/ сюда не добавлять: это страницы замеров.
 MAIN_PAGES = {"/ap-physics-tutor/", "/ib-physics-tutor/", "/igcse-physics-0625/", "/ege-physics/",
               "/olympiad-physics/", "/physics-tutor-online/", "/russian-tutor-abroad/",
-              "/ege-math/", "/oge-math/", "/oge-physics/", "/ege-informatics/", "/en/physics-tutor-online/"}
+              "/ege-math/", "/oge-math/", "/oge-physics/", "/oge-informatics/", "/ege-informatics/",
+              "/en/physics-tutor-online/"}
 
 # Пара RU/EN «репетитор по физике онлайн»: цели нажатия ≥44px (CSS .tap44 в content.css).
 TAP44_PAGES = {"/physics-tutor-online/", "/en/physics-tutor-online/"}
@@ -286,7 +288,7 @@ def build_page(p):
     body = p["body_html"] if "body_html" in p else open(os.path.join(HERE, p["body"]), encoding="utf-8").read()
     faq_html = render_faq(p.get("faq"), p.get("faq_heading", "Questions families ask"))
     body = body.replace("{{FAQ}}", faq_html)
-    if "{{ZADANIYA}}" in body:   # блок «Разбор по заданиям» на /oge-physics/ и /oge-math/ (task_pages.py)
+    if "{{ZADANIYA}}" in body:   # блок «Разбор по заданиям» на хабах ОГЭ и ЕГЭ (task_pages.py)
         from task_pages import hub_block
         body = body.replace("{{ZADANIYA}}", hub_block(p["url"]))
     if "{{RAZBOR_ZAPROS}}" in body:

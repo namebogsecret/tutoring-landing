@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""S9 16.12: посадочные «Репетитор по заданию N ОГЭ» (/oge-physics/zadanie-N/, /oge-math/zadanie-N/).
+"""S9 16.12: посадочные «Репетитор по заданию N ОГЭ» (/oge-physics/zadanie-N/, /oge-math/zadanie-N/;
+19.12 + /oge-informatics/zadanie-13..16/, предметные проверки — tests/test_s9_oge_informatics.py).
 Статика собранного HTML: Answer-First, видимый FAQ == FAQPage JSON-LD, BreadcrumbList, Course+Service,
 форма #task-intake с номером по умолчанию, кнопка «Записаться» с событием, перелинковка, sitemap, llms.txt.
 Браузерная часть (360×800, prefill, клик) — tests/test_s9_task_landings_e2e.py."""
@@ -19,8 +20,8 @@ from task_pages import TASKS, SUBJECTS, url_of, src_of  # noqa: E402
 
 BASE = "https://tutor.podlevskikh.com"
 PAGES = [(subj, t["n"]) for subj in TASKS for t in TASKS[subj]]
-CRUMB = {"oge-physics": "ОГЭ по физике", "oge-math": "ОГЭ по математике"}
-PO = {"oge-physics": "по физике", "oge-math": "по математике"}
+CRUMB = {"oge-physics": "ОГЭ по физике", "oge-math": "ОГЭ по математике", "oge-informatics": "ОГЭ по информатике"}
+PO = {"oge-physics": "по физике", "oge-math": "по математике", "oge-informatics": "по информатике"}
 STOP = re.compile(r"без обязательств|бесплатн|преподавател|школ|кипр|лимассол|nyberg|i can|\$|₽|оплат|отзыв|"
                   r"гарантир|100 ?%|20\+", re.I)
 
@@ -51,16 +52,21 @@ def ld_nodes(doc):
 
 class TestLandings(unittest.TestCase):
     def test_count_and_numbers(self):
-        self.assertTrue(8 <= len(PAGES) <= 12, len(PAGES))
+        self.assertTrue(8 <= len(PAGES) <= 30, len(PAGES))
         for subj in TASKS:
-            self.assertTrue(4 <= len(TASKS[subj]) <= 6, subj)
+            self.assertTrue(4 <= len(TASKS[subj]) <= 17, subj)
         self.assertEqual([t["n"] for t in TASKS["oge-math"]], [20, 21, 22, 23, 24, 25])
-        self.assertTrue(all(17 <= t["n"] <= 22 for t in TASKS["oge-physics"]))
+        self.assertEqual([t["n"] for t in TASKS["oge-physics"]], list(range(1, 13)) + [17, 19, 20, 21, 22])
         # баллы — из спецификации: физика №18–19 по 2, №17 и №20–22 по 3; математика 20–25 по 2
         for t in TASKS["oge-physics"]:
-            self.assertEqual(t["points"], 2 if t["n"] in (18, 19) else 3, t["n"])
+            if t["n"] <= 12:   # часть 1 (ogeTasks.js, ФИПИ): 1, 2, 4, 12 — по 2 балла, остальные по 1
+                self.assertEqual(t["points"], 2 if t["n"] in (1, 2, 4, 12) else 1, t["n"])
+            else:
+                self.assertEqual(t["points"], 2 if t["n"] in (18, 19) else 3, t["n"])
         for t in TASKS["oge-math"]:
             self.assertEqual(t["points"], 2, t["n"])
+        # информатика (спецификация КИМ ОГЭ 2027): №13, №15, №16 до 2 баллов, №14 до 3
+        self.assertEqual({t["n"]: t["points"] for t in TASKS["oge-informatics"]}, {13: 2, 14: 3, 15: 2, 16: 2})
 
     def test_answer_first_h1_and_lead(self):
         for subj, n in PAGES:
@@ -176,7 +182,8 @@ class TestLandings(unittest.TestCase):
         sm, llms = rd("sitemap.xml"), rd("llms.txt")
         for subj, n in PAGES:
             u = BASE + url_of(subj, n)
-            self.assertRegex(sm, r"<loc>%s</loc>\s*<lastmod>2026-12-16</lastmod>" % re.escape(u))
+            lm = SUBJECTS[subj].get("lastmod", "2026-12-20" if (subj == "oge-physics" and n <= 12) else "2026-12-16")
+            self.assertRegex(sm, r"<loc>%s</loc>\s*<lastmod>%s</lastmod>" % (re.escape(u), lm))
             self.assertIn("](%s)" % u, llms)
 
     def test_canonical_and_viewport(self):
@@ -199,7 +206,7 @@ class TestLandings(unittest.TestCase):
         try:
             dst = os.path.join(tmp, "tree")
             shutil.copytree(ROOT, dst, ignore=shutil.ignore_patterns(".git", "__pycache__"))
-            urls = [url_of(s, n) for s, n in PAGES] + ["/oge-physics/", "/oge-math/"]
+            urls = [url_of(s, n) for s, n in PAGES] + ["/oge-physics/", "/oge-math/", "/oge-informatics/"]
             r = subprocess.run([sys.executable, "build.py", "--only"] + urls, cwd=dst,
                                capture_output=True, text=True, timeout=120)
             self.assertEqual(r.returncode, 0, r.stderr[-400:])

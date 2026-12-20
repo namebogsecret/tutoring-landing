@@ -8,7 +8,8 @@
     "ege-math": { exam: "ege", subject: "math", label: "ЕГЭ математика (профиль)" },
     "ege-informatics": { exam: "ege", subject: "informatics", label: "ЕГЭ информатика" },
     "oge-physics": { exam: "oge", subject: "physics", label: "ОГЭ физика" },
-    "oge-math": { exam: "oge", subject: "math", label: "ОГЭ математика" }
+    "oge-math": { exam: "oge", subject: "math", label: "ОГЭ математика" },
+    "oge-informatics": { exam: "oge", subject: "informatics", label: "ОГЭ информатика" }
   };
   function cta(name) { try { if (typeof window.pdlCta === "function") window.pdlCta(name); } catch (e) {} }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }

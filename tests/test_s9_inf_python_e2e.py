@@ -148,7 +148,7 @@ class TestInfPython(unittest.TestCase):
         pg, hits = self.open(URL + "?exam=inf&source=python&utm_source=python.podlevskikh.com")
         note = pg.inner_text("#task-arrival")
         self.assertTrue(note.startswith("Вы с python.podlevskikh.com (ЕГЭ информатика)"), note)
-        self.assertNotIn("Источник:", self.body(pg))   # как раньше: без task строки источника нет
+        self.assertIn("Источник: python.podlevskikh.com", self.body(pg))   # S9 lead-атрибуция: источник в письме и без task
         self.assertEqual(len([h for h in hits if "/cta-path-arrival-python" in h]), 1, hits)
 
     def test_old_links_still_work(self):
