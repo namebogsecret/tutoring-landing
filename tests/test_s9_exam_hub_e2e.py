@@ -105,6 +105,34 @@ class TestExamHub(unittest.TestCase):
         self.assertIn("cta-exam-hub-oge-math", ev[0])
         self.assertTrue(ev[0].startswith("127.0.0.1"), ev[0])
 
+    def test_all_six_click_through(self):
+        """Каждая из 6 комбинаций: реальный клик → своя посадочная, ph-параметры дошли, ровно одно событие
+        cta-exam-hub-<KEY>, посадочная на 360×800 без горизонтального скролла и без JS-ошибок."""
+        for k in KEYS:
+            with self.subTest(k=k):
+                exam, subj = k.split("-")
+                pg, hits = self.open(HUB + "?source=calc&utm_medium=block&utm_campaign=s9&utm_content=hub6"
+                                     "&exam=%s&task=4" % k)
+                errs = []
+                pg.on("pageerror", lambda e: errs.append(str(e)))
+                del hits[:]
+                loc = self.click(pg, k)
+                self.assertEqual(loc.path, "/%s/" % k)
+                s = q(loc.geturl())
+                self.assertEqual(s.get("exam"), [exam])
+                self.assertEqual(s.get("subject"), [subj])
+                self.assertEqual(s.get("source"), ["calc"])
+                self.assertEqual(s.get("utm_medium"), ["block"])
+                self.assertEqual(s.get("utm_campaign"), ["s9"])
+                self.assertEqual(s.get("utm_content"), ["hub6"])
+                self.assertEqual(s.get("task"), ["4"])
+                ev = [h for h in hits if "/cta-exam-hub-" in h]
+                self.assertEqual(len(ev), 1, hits)
+                self.assertIn("cta-exam-hub-" + k, ev[0])
+                self.assertEqual(errs, [])
+                self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), 360)
+                self.assertEqual(pg.input_value("#task-number"), "4")
+
     def test_hrefs_param_order_and_suggested(self):
         pg, _ = self.open(HUB + "?foo=1&task=7&utm_term=t&utm_content=zadanie-7&utm_campaign=c&utm_medium=m&utm_source=physics&source=s&exam=ege&subject=physics")
         h = self.href(pg, "ege-physics")
