@@ -83,7 +83,7 @@ class TestLeadAttrib(unittest.TestCase):
         return urllib.parse.parse_qs(urllib.parse.urlsplit(href).query, keep_blank_values=True).get("body", [""])[0]
 
     def leads(self, hits):
-        return [h.split("/cta-", 1)[1] for h in hits if "/cta-lead-" in h]
+        return [h.split("/cta-", 1)[1] for h in hits if "/cta-lead-" in h and "/cta-lead-sent-" not in h]   # lead-sent-* — отдельное семейство (test_s9_thanks)
 
     def send(self, pg):
         pg.fill("#task-intake textarea", "условие задачи")

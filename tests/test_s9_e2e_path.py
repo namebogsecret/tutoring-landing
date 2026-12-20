@@ -80,7 +80,9 @@ class TestE2EPath(unittest.TestCase):
 
     @staticmethod
     def ev(hits, prefix):
-        return [h.split("/cta-", 1)[1] for h in hits if "/cta-" in h and h.split("/cta-", 1)[1].startswith(prefix)]
+        # lead-sent-* (страница /spasibo/) — отдельное семейство событий, его проверяет test_s9_thanks
+        return [e for e in (h.split("/cta-", 1)[1] for h in hits if "/cta-" in h)
+                if e.startswith(prefix) and not (prefix == "lead-" and e.startswith("lead-sent-"))]
 
     def no_hscroll(self, pg, vp, where):
         self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), vp["width"], where)
