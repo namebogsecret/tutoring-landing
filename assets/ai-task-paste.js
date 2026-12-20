@@ -53,6 +53,7 @@
     "best-ap-calculus-bc-tutor-online",
     "best-ib-math-aa-hl-tutor-online",
     "blog",
+    "diagnostika-zadaniy",
     "ege-informatics",
     "ege-informatics-zadanie-19",
     "ege-informatics-zadanie-20",

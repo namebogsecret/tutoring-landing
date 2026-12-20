@@ -295,3 +295,38 @@ html[data-font="grotesk"] .subhero h1 em { font-style: normal; }
 .thanks-programs a, .thanks-exam .thanks-program { display: inline-block; min-height: 44px; line-height: 44px; }
 .task-next { margin: .8em 0; padding: .7em 1em; border-left: 4px solid currentColor; background: rgba(127,127,127,.1); }
 .task-next a { display: inline-block; min-height: 44px; line-height: 44px; }
+
+/* ---- «Какое задание тянет баллы вниз» (/diagnostika-zadaniy/, assets/quiz-weak.js; без JS блок скрыт) ---- */
+.quiz-weak[hidden], .quiz-weak [hidden] { display: none; }
+.quiz-weak { max-width: 760px; }
+.quiz-exams { border: 0; padding: 0; margin: 0 0 8px; min-width: 0; }
+.quiz-exams legend { font-weight: 700; margin-bottom: 10px; padding: 0; }
+.quiz-exam-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.quiz-exam-opt, .quiz-opt { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 14px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card); cursor: pointer; max-width: 100%; }
+.quiz-exam-opt:has(input:checked), .quiz-opt:has(input:checked) { border-color: var(--accent); background: var(--card-hi); }
+.quiz-exam-opt input, .quiz-opt input { width: 22px; height: 22px; flex: none; accent-color: var(--accent); }
+.quiz-list { list-style: none; padding: 0; margin: 18px 0 0; counter-reset: quiz; }
+.quiz-q { counter-increment: quiz; margin-top: 22px; }
+.quiz-qt { font-weight: 600; margin: 0 0 10px; overflow-wrap: anywhere; }
+.quiz-qt::before { content: counter(quiz) ". "; color: var(--muted); }
+.quiz-nums { color: var(--muted); font-weight: 500; white-space: nowrap; }
+.quiz-opts { display: grid; gap: 8px; }
+.quiz-progress { margin: 18px 0 8px; }
+.quiz-show[disabled] { opacity: .5; cursor: not-allowed; }
+.quiz-result { margin-top: 28px; padding: 20px 22px; border: 1px solid var(--accent-line, var(--line-2)); border-radius: 14px; background: var(--card); scroll-margin-top: 72px; }
+.quiz-result:focus { outline: none; }
+.quiz-result h2, .quiz-result h3 { margin-top: 0; }
+.quiz-weak-list { list-style: none; padding: 0; margin: 14px 0 0; }
+.quiz-weak-item { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.quiz-weak-item:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.quiz-weak-q { color: var(--muted); }
+.quiz-link { justify-content: center; text-align: center; white-space: normal; min-height: 48px; }
+.quiz-link-wrap { margin: 12px 0 0; }
+.quiz-note { margin-top: 28px; max-width: 760px; }
+.quiz-note a, .quiz-weak a:not(.btn) { display: inline-flex; align-items: center; min-height: 44px; }
+.diag-link { margin: 18px 0; }
+.diag-link a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+@media (max-width: 680px) {
+  .quiz-exam-grid { display: grid; grid-template-columns: 1fr; }
+  .quiz-link { width: 100%; }
+}

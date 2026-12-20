@@ -585,3 +585,7 @@ PAGES += _inf_python_pages()
 # Страница «Заявка отправлена: что дальше» (noindex): данные и разметка — thanks_page.py.
 from thanks_page import thanks_pages as _thanks_pages  # noqa: E402
 PAGES += _thanks_pages()
+
+# Мини-диагностика «Какое задание тянет баллы вниз»: данные и разметка — quiz_weak.py.
+from quiz_weak import quiz_pages as _quiz_pages  # noqa: E402
+PAGES += _quiz_pages()
