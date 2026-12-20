@@ -19,6 +19,18 @@
     return v;
   }
   /* source_site = "tutor/" + PAGE [+ "/t" + N]; грамматика и разбор: tools/funnel_report.py (parse_source_site), всё <= 64 */
+  /* Атрибуция пути на 30 минут (tpPathSrc «src|время|exam|task|from», пишет ai-task-paste.js при приходе по ссылке
+     сайта-источника): человек ушёл с хаба на посадочную и вернулся без параметров — заявка всё равно несёт источник.
+     Все значения из хранилища проходят закрытые списки и число. */
+  var FROM = { physics: "physics.podlevskikh.com", exam: "exam.podlevskikh.com", calc: "calc.podlevskikh.com", python: "python.podlevskikh.com" };
+  function pathAttr() {
+    try {
+      var m = String(localStorage.getItem("tpPathSrc") || "").split("|"), t = parseInt(m[1], 10);
+      if (m.length < 2 || !has(FROM, m[0]) || !(t > 0) || Date.now() - t >= 30 * 60 * 1000) return null;
+      var n = /^[0-9]{1,2}$/.test(m[3] || "") ? parseInt(m[3], 10) : 0;
+      return { src: m[0], exam: has(EXAMS, m[2]) ? m[2] : "", task: n >= 1 && n <= 40 ? n : 0 };
+    } catch (e) { return null; }
+  }
   function taskNo() {
     var v = qs("task"), m;
     if (!/^[0-9]{1,2}$/.test(v)) {
@@ -26,6 +38,7 @@
       v = m ? m[1] : "";
     }
     var n = v ? parseInt(v, 10) : 0;
+    if (!(n >= 1 && n <= 99)) { var pa = pathAttr(); n = pa ? pa.task : 0; }
     return n >= 1 && n <= 99 ? n : 0;
   }
   function sourceSite(sec) {
@@ -52,6 +65,11 @@
       var h = /^https?:\/\/([a-z0-9.-]+)(?::[0-9]+)?(?:[\/?#]|$)/i.exec(document.referrer || "");
       h = h ? h[1].toLowerCase() : "";
       if (/\.podlevskikh\.com$/.test(h) && h !== "tutor.podlevskikh.com") { out.utm_source = h.slice(0, 64); out.utm_medium = "referral"; }
+    }
+    /* ни метки, ни внешнего referrer (переход внутри tutor): источник — из атрибуции пути */
+    if (!out.utm_source && !out.utm_medium) {
+      var pa = pathAttr();
+      if (pa) { out.utm_source = FROM[pa.src]; out.utm_medium = "path"; }
     }
     return out;
   }
@@ -105,6 +123,9 @@
           .then(function (r) {
             if (!r || !r.ok) { fail(); return; }
             cta("zayavka-send-" + slug);
+            /* заявка с пути сайта-источника — в тот же счётчик, что и форма задания: lead-<src>-<экзамен>[-z<N>] */
+            var pa = pathAttr(), n = taskNo();
+            if (pa) cta("lead-" + pa.src + "-" + slug + (n >= 1 && n <= 40 ? "-z" + n : ""));
             form.hidden = true;
             done.textContent = "Заявка принята. Я напишу на этот email, чтобы договориться о первом занятии.";
             done.hidden = false;
