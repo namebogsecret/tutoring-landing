@@ -248,7 +248,9 @@ class TestDiagClickScenario(unittest.TestCase):
         pg.locator('a[data-tutor-src="diag-%s"]' % slug).click()
         self.assertTrue(any("cta-to-tutor-diag-" + slug in b for b in beacons), beacons)
         self.assertFalse(any("cta-to-tutor-answers-" in b for b in beacons), beacons)
-        self.assertEqual([u for u in external if "stats.podlevskikh.com" not in u], [])
+        # шрифт начертания результата грузится лениво (после показа результата) — штатный запрос страницы, не утечка
+        ok = ("stats.podlevskikh.com", "fonts.googleapis.com", "fonts.gstatic.com")
+        self.assertEqual([u for u in external if not any(h in u for h in ok)], [])
         pg.close()
 
     def test_russian_page_low_score(self):
