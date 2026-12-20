@@ -581,3 +581,7 @@ PAGES += _task_pages()
 # Посадочная «Репетитор по информатике (Python)» /ege-informatics/python/: данные и разметка — inf_python_page.py.
 from inf_python_page import inf_python_pages as _inf_python_pages  # noqa: E402
 PAGES += _inf_python_pages()
+
+# Страница «Заявка отправлена: что дальше» (noindex): данные и разметка — thanks_page.py.
+from thanks_page import thanks_pages as _thanks_pages  # noqa: E402
+PAGES += _thanks_pages()

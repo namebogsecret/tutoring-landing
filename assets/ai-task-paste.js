@@ -154,6 +154,7 @@
     "repetitor-po-ekzamenu",
     "russian-ege-physics-tutor-english-speaking",
     "russian-tutor-abroad",
+    "spasibo",
     "step-maths-cambridge-tutor-online",
     "vladimir-podlevskikh-physics-tutor"
   ];
@@ -186,6 +187,7 @@
     window.pdlCta("book-task-intake-" + channel + "-" + source);
     pathEvent("form");
     leadEvent();
+    thanksSent();
   }
   /* Событие заявки «lead-<сайт>-<экзамен>[-z<N>]»: один раз на загрузку, имя собрано из скрытых полей формы
      (закрытые списки и число), поэтому только [a-z0-9-]. Существующие book-/path- события не трогаем. */
@@ -196,6 +198,18 @@
     leadSent = true;
     var task = leadVal("lead_task");
     window.pdlCta("lead-" + (leadVal("lead_src") || "site") + "-" + (leadVal("lead_exam") || "any") + (task ? "-z" + task : ""));
+  }
+  /* «Лид отправлен»: событие lead-sent-<экзамен>-<источник врезки> один раз на загрузку страницы, в тот же момент, что и
+     book-task-intake-* / path-form-* (это одно действие человека, в сводках не складывать). Экзамен — из закрытого списка
+     (ege|oge[-physics|math|informatics]) или any; источник — physics|exam|calc|python или site. Затем под формой
+     появляется ссылка на /spasibo/ с теми же exam/task/source. */
+  var thanks = null;
+  function thanksSent() {
+    if (!thanks || thanks.sent) return;
+    thanks.sent = true;
+    var c = thanks.ctx();
+    if (window.pdlCta) window.pdlCta("lead-sent-" + c.exam + "-" + c.src);
+    if (thanks.show) thanks.show(c);
   }
   /* Сквозной счётчик пути «врезка → Программа по неделям → форма» по сайту-источнику (physics/exam/calc/python):
      события path-arrival-<src>, path-program-<src>, path-form-<src>. Каждый шаг считается один раз на «визит» — окно
@@ -521,6 +535,26 @@
         hint.hidden = !m.cut;
       }
     }
+    thanks = {
+      sent: false,
+      ctx: function () {
+        var ex = selExam ? selExam.value : "";
+        if (!ex) { var pg = PAGE_EXAM[pathSlug(location.pathname)]; ex = pg || (pf.exam ? (pf.subject ? pf.exam + "-" + pf.subject : pf.exam) : ""); }
+        if (!/^(ege|oge)(-(physics|math|informatics))?$/.test(ex)) ex = "any";
+        var nv = numIn ? parseInt(numIn.value, 10) : pf.task;
+        return { exam: ex, task: nv >= 1 && nv <= 40 ? nv : 0, src: Object.prototype.hasOwnProperty.call(FROM, pathSrc) && pathSrc ? pathSrc : "site" };
+      },
+      show: en ? null : function (c) {
+        if (!note || document.getElementById("task-next")) return;
+        var box = document.createElement("p"), a = document.createElement("a");
+        box.id = "task-next"; box.className = "task-next";
+        a.href = "/spasibo/?exam=" + c.exam + (c.task ? "&task=" + c.task : "") + (c.src !== "site" ? "&source=" + c.src : "");
+        a.textContent = "Что дальше: срок ответа и подготовка к занятию";
+        box.appendChild(document.createTextNode("Письмо готово. "));
+        box.appendChild(a);
+        note.parentNode.parentNode.insertBefore(box, note.parentNode.nextSibling);
+      }
+    };
     ta.addEventListener("input", function () { if (note) note.textContent = ""; refresh(); });
     refresh();
     mail.addEventListener("click", function (e) {

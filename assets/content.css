@@ -287,3 +287,11 @@ html[data-font="grotesk"] .subhero h1 em { font-style: normal; }
 .exam-hub-choice:hover, .exam-hub-choice:focus-visible { border-color: var(--accent); color: var(--accent); }
 .exam-hub-choice.is-suggested { border-color: var(--accent); border-width: 2px; box-shadow: 0 0 0 2px rgba(127,127,127,.18); color: var(--accent); }
 @media (min-width: 640px) { .exam-hub-group { grid-template-columns: repeat(3, 1fr); } }
+
+/* /spasibo/ и ссылка «что дальше» под формой заявки */
+.thanks-steps, .thanks-exam { margin: 1em 0; }
+.thanks-exam[hidden] { display: none; }
+.thanks-programs { padding-left: 1.2em; }
+.thanks-programs a, .thanks-exam .thanks-program { display: inline-block; min-height: 44px; line-height: 44px; }
+.task-next { margin: .8em 0; padding: .7em 1em; border-left: 4px solid currentColor; background: rgba(127,127,127,.1); }
+.task-next a { display: inline-block; min-height: 44px; line-height: 44px; }

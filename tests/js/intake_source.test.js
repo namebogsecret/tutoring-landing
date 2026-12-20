@@ -2,7 +2,7 @@ const test = require("node:test"), assert = require("node:assert"), fs = require
 const sb = require("../../assets/start-block.js");
 const code = fs.readFileSync(path.join(__dirname, "../../assets/ai-task-paste.js"), "utf8");
 
-function send({ search = "", referrer = "", stored = null }) {
+function send({ search = "", referrer = "", stored = null }, all = false) {
   const events = [], handlers = {};
   const el = (id) => ({ value: "task", setAttribute() {}, addEventListener: (t, f) => { handlers[id + t] = f; }, focus() {}, textContent: "" });
   const nodes = { textarea: el("ta"), "#task-mail": el("mail") };
@@ -17,7 +17,7 @@ function send({ search = "", referrer = "", stored = null }) {
     localStorage: { getItem: () => store, removeItem() {} }, sessionStorage: { getItem: () => null, removeItem() {} },
   });
   handlers.mailclick({ preventDefault() {} });
-  return events;
+  return all ? events : events.filter((n) => !/^lead-sent-/.test(n));   // lead-sent-* — отдельный тест ниже (tests/test_s9_thanks.py)
 }
 
 test("метка страницы-источника в имени события", () => {
@@ -58,4 +58,8 @@ test("start-block: en ведёт на английские URL, ru не меня
   assert.match(render("ru"), /href="https:\/\/tutor\.podlevskikh\.com\/\?/);
   assert.match(render("en", "lesson"), /\/answers\/russian-ege-physics-tutor-english-speaking\/\?/);
   assert.match(render("ru", "lesson"), /\/ege-physics\/\?/);
+});
+
+test("лид: одно событие lead-sent-<экзамен>-<источник>, источник по умолчанию site, экзамен any", () => {
+  assert.deepStrictEqual(send({}, true), ["book-task-intake-mail-exam-prep-online", "lead-sent-any-site"]);
 });
