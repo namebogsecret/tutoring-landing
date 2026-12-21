@@ -120,6 +120,18 @@ def _ts(v):
         return None
 
 
+# ph пути «справочник exam „задание N“ → tutor» (S9 21.12): заявки с exam.podlevskikh.com по экзамену заявки.
+PH = {("exam", "ege-informatics"): "exam-inf", ("exam", "oge-math"): "oge-math"}
+
+
+def lead_ph(origin, exam, subject):
+    """(origin, exam, subject) заявки -> ph-метка или None. exam бывает «ege» (+subject) или сразу «ege-informatics»."""
+    e = str(exam or "").strip().lower()
+    s = str(subject or "").strip().lower()
+    key = e if "-" in e else (e + "-" + s if e and s else "")
+    return PH.get((origin, key))
+
+
 def build_table(clicks, leads, end):
     """clicks: [[path,event,n7,n28],...]; leads: [{ts,source_site,utm_*},...]; end: date (не включается).
     -> {"origins": {o: {c7,c28,l7,l28,conv}}, "pages": {(page,task): [l7,l28]}}"""
@@ -133,7 +145,7 @@ def build_table(clicks, leads, end):
         if p and n7 is not None and n28 is not None:
             t[p["origin"]]["c7"] += n7
             t[p["origin"]]["c28"] += n28
-    pages = {}
+    pages, phs = {}, {}
     cols = ("ts", "source_site", "exam", "subject", "utm_source", "utm_medium", "utm_campaign")
     for l in leads or []:
         if isinstance(l, (list, tuple)) and len(l) >= len(cols):
@@ -148,13 +160,18 @@ def build_table(clicks, leads, end):
         e7 = d >= s7
         t[o]["l28"] += 1
         t[o]["l7"] += e7
+        ph = lead_ph(o, l.get("exam"), l.get("subject"))
+        if ph:
+            v = phs.setdefault(ph, [0, 0])
+            v[0] += e7
+            v[1] += 1
         pg = pages.setdefault((ss["page"], ss["task"]), [0, 0])
         pg[0] += e7
         pg[1] += 1
     for v in t.values():
         v["conv"] = "—" if not v["c28"] else "%.1f%%" % (100.0 * v["l28"] / v["c28"])
         v["conv7"] = "—" if not v["c7"] else "%.1f%%" % (100.0 * v["l7"] / v["c7"])
-    return {"origins": t, "pages": pages}
+    return {"origins": t, "pages": pages, "ph": {k: phs.get(k, [0, 0]) for k in PH.values()}}
 
 
 def render_md(table, end):
@@ -165,6 +182,9 @@ def render_md(table, end):
     for o in ORIGINS:
         v = table["origins"][o]
         L.append(f"| {o} | {v['c7']} | {v['c28']} | {v['l7']} | {v['l28']} | {v['conv7']} | {v['conv']} |")
+    L += ["", "Заявки со справочника exam «задание N» по ph:", "", "| ph | заявки 7д | заявки 28д |", "|---|---:|---:|"]
+    for k, (a, b) in table.get("ph", {}).items():
+        L.append(f"| {k} | {a} | {b} |")
     L += ["", "Заявки по странице и заданию:", "", "| страница | задание | заявки 7д | заявки 28д |", "|---|---|---:|---:|"]
     pages = table["pages"]
     if not pages:

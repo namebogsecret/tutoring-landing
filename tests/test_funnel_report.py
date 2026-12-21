@@ -191,3 +191,32 @@ def test_bare_cta_label_counts(path, origin):
 
 def test_cta_lookalike_not_counted():
     assert fr.parse_click_path("physics.podlevskikh.com/cta-to-tutorial") is None
+
+
+class LeadPhInfOgeMath(unittest.TestCase):
+    """S9 21.12: заявки со справочника exam «задание N» режутся по ph exam-inf / oge-math (по exam/subject заявки)."""
+
+    def test_lead_ph(self):
+        self.assertEqual(fr.lead_ph("exam", "ege", "informatics"), "exam-inf")
+        self.assertEqual(fr.lead_ph("exam", "oge", "math"), "oge-math")
+        self.assertEqual(fr.lead_ph("exam", "ege-informatics", None), "exam-inf")
+        self.assertEqual(fr.lead_ph("exam", "OGE", "Math"), "oge-math")
+        self.assertIsNone(fr.lead_ph("calc", "oge", "math"))      # другой источник — не этот путь
+        self.assertIsNone(fr.lead_ph("exam", "ege", "math"))      # профмат — не в ph-срезе задачи
+        self.assertIsNone(fr.lead_ph("exam", None, None))
+
+    def test_table_and_md(self):
+        end = date(2026, 12, 21)
+        leads = [
+            {"ts": "2026-12-19T10:00:00Z", "source_site": "tutor/ege-informatics/t5", "exam": "ege", "subject": "informatics",
+             "utm_source": "exam.podlevskikh.com", "utm_medium": "zadanie", "utm_campaign": "zadanie-informatics"},
+            {"ts": "2026-12-01T10:00:00Z", "source_site": "tutor/oge-math/t3", "exam": "oge", "subject": "math",
+             "utm_source": "exam.podlevskikh.com", "utm_medium": "zadanie", "utm_campaign": "zadanie-oge-math"},
+            {"ts": "2026-12-19T10:00:00Z", "source_site": "tutor/oge-math", "exam": "oge", "subject": "math",
+             "utm_source": "calc.podlevskikh.com"},
+        ]
+        t = fr.build_table([], leads, end)
+        self.assertEqual(t["ph"], {"exam-inf": [1, 1], "oge-math": [0, 1]})
+        md = fr.render_md(t, end)
+        self.assertIn("| exam-inf | 1 | 1 |", md)
+        self.assertIn("| oge-math | 0 | 1 |", md)
