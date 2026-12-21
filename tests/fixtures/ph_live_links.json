@@ -1,0 +1,78 @@
+[
+ {
+  "id": "physics-z1-mini",
+  "source": "physics",
+  "page_url": "https://physics.podlevskikh.com/zadanie-1-ege-po-fizike",
+  "link_text": "Разобрать ошибку с репетитором",
+  "href": "https://tutor.podlevskikh.com/ege-physics/?exam=ege&subject=physics&task=1&source=physics&trainer=mini&utm_source=physics.podlevskikh.com&utm_medium=mini-trainer&utm_campaign=physics-answer-zadanie-1-ege-po-fizike&utm_content=zadanie-1",
+  "snapshot_date": "2026-12-22"
+ },
+ {
+  "id": "physics-z1-summary",
+  "source": "physics",
+  "page_url": "https://physics.podlevskikh.com/zadanie-1-ege-po-fizike",
+  "link_text": "Разобрать ошибки с репетитором по этому заданию",
+  "href": "https://tutor.podlevskikh.com/ege-physics/?exam=ege&subject=physics&task=1&source=physics&trainer=after3&utm_source=physics.podlevskikh.com&utm_medium=mini-trainer&utm_campaign=physics-answer-zadanie-1-ege-po-fizike&utm_content=zadanie-1-summary",
+  "snapshot_date": "2026-12-22"
+ },
+ {
+  "id": "physics-z2-mini",
+  "source": "physics",
+  "page_url": "https://physics.podlevskikh.com/zadanie-2-ege-po-fizike",
+  "link_text": "Разобрать ошибку с репетитором",
+  "href": "https://tutor.podlevskikh.com/ege-physics/?exam=ege&subject=physics&task=2&source=physics&trainer=mini&utm_source=physics.podlevskikh.com&utm_medium=mini-trainer&utm_campaign=physics-answer-zadanie-2-ege-po-fizike&utm_content=zadanie-2",
+  "snapshot_date": "2026-12-22"
+ },
+ {
+  "id": "exam-physics-z1",
+  "source": "exam",
+  "page_url": "https://exam.podlevskikh.com/razbor/ege-physics-2027",
+  "link_text": "Репетитор по заданию 1",
+  "href": "https://tutor.podlevskikh.com/ege-physics/?utm_source=exam.podlevskikh.com&utm_medium=razbor-task&utm_campaign=exam-ege-physics&utm_content=razbor-task-1&exam=ege&subject=physics&task=1&source=exam",
+  "snapshot_date": "2026-12-22"
+ },
+ {
+  "id": "exam-inf-z1",
+  "source": "exam",
+  "page_url": "https://exam.podlevskikh.com/razbor/ege-inf-2027",
+  "link_text": "Репетитор по заданию 1",
+  "href": "https://tutor.podlevskikh.com/ege-informatics/?utm_source=exam.podlevskikh.com&utm_medium=razbor-task&utm_campaign=exam-ege-informatics&utm_content=razbor-task-1&exam=ege&subject=informatics&task=1&source=exam",
+  "snapshot_date": "2026-12-22"
+ },
+ {
+  "id": "python-z2-top",
+  "source": "python",
+  "page_url": "https://python.podlevskikh.com/ege-informatika/zadanie-2/",
+  "link_text": "Go through this task with a tutor",
+  "href": "https://tutor.podlevskikh.com/ege-informatics?exam=ege&subject=informatics&task=2&source=python&utm_source=python.podlevskikh.com&utm_medium=ege-task-top&utm_campaign=ege-informatics-task-2",
+  "note": "нет слэша после ege-informatics (как в источнике)",
+  "snapshot_date": "2026-12-22"
+ },
+ {
+  "id": "python-z2-stuck",
+  "source": "python",
+  "page_url": "https://python.podlevskikh.com/ege-informatika/zadanie-2/",
+  "link_text": "Go through it with an informatics tutor",
+  "href": "https://tutor.podlevskikh.com/ege-informatics?exam=ege&subject=informatics&task=2&source=python&utm_source=python.podlevskikh.com&utm_medium=ege-stuck&utm_campaign=ege-informatics-task-2",
+  "note": "нет слэша после ege-informatics (как в источнике)",
+  "snapshot_date": "2026-12-22"
+ },
+ {
+  "id": "calc-consult",
+  "source": "calc",
+  "page_url": "https://calculators.podlevskikh.com/cat/physics.html",
+  "link_text": "Записаться на консультацию →",
+  "href": "https://tutor.podlevskikh.com?utm_source=calculators&utm_medium=cta",
+  "note": "у calc нет страниц заданий: ссылка без exam/task/source",
+  "snapshot_date": "2026-12-22"
+ },
+ {
+  "id": "calc-netband",
+  "source": "calc",
+  "page_url": "https://calculators.podlevskikh.com/cat/physics.html",
+  "link_text": "Репетитор физики и математики",
+  "href": "https://tutor.podlevskikh.com?utm_source=calculators&utm_medium=netband",
+  "note": "у calc нет страниц заданий: ссылка без exam/task/source",
+  "snapshot_date": "2026-12-22"
+ }
+]
