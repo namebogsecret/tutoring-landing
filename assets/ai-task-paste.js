@@ -342,6 +342,9 @@
      по умолчанию, если в ссылке нет task и utm_content). Значения атрибутов тоже проходят закрытый список и число. */
   function prefill(form) {
     var out = { exam: "", subject: "", task: 0, source: normSource(qparam("source")) || normSource(qparam("utm_source")) };
+    /* source мусорный (не метка сайта-источника), а utm_source — наш сайт: берём utm_source, иначе заявка теряет источник */
+    var us = normSource(qparam("utm_source"));
+    if (!Object.prototype.hasOwnProperty.call(FROM, out.source) && Object.prototype.hasOwnProperty.call(FROM, us)) out.source = us;
     var e = qparam("exam").toLowerCase(), sj = qparam("subject").toLowerCase(), t = qparam("task");
     var uc = /^(oge-)?zadanie-(\d{1,2})$/.exec(qparam("utm_content").toLowerCase());
     var fe = form && form.getAttribute("data-exam") || "", ft = form && form.getAttribute("data-task") || "";
