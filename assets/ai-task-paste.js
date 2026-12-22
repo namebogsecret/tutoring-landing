@@ -320,8 +320,14 @@
   var SUBJECTS = { physics: ["физика", "по физике"], math: ["математика", "по математике"], informatics: ["информатика", "по информатике"] };
   var PAGE_EXAM = { "ege-physics": "ege-physics", "ege-math": "ege-math", "ege-informatics": "ege-informatics",
     "oge-physics": "oge-physics", "oge-math": "oge-math", "oge-informatics": "oge-informatics" };
-  function qparam(name) {
-    var m = new RegExp("[?&]" + name + "=([^&#]*)").exec(location.search || "");
+  /* q — строка запроса ("?a=b" или "a=b") либо объект параметров; значение декодируется и обрезается по краям, кривое %-кодирование = "" */
+  function qget(q, name) {
+    if (q && typeof q === "object") {
+      return Object.prototype.hasOwnProperty.call(q, name) && q[name] != null ? String(q[name]).trim() : "";
+    }
+    q = String(q || "");
+    if (q.charAt(0) !== "?" && q.charAt(0) !== "&") q = "?" + q;
+    var m = new RegExp("[?&]" + name + "=([^&#]*)").exec(q);
     if (!m) return "";
     try { return decodeURIComponent(m[1].replace(/\+/g, " ")).trim(); } catch (e) { return ""; }
   }
@@ -340,12 +346,17 @@
   }
   /* Посадочная «задание N» (/oge-physics/zadanie-N/): форма несёт data-exam (ключ PAGE_EXAM) и data-task (номер
      по умолчанию, если в ссылке нет task и utm_content). Значения атрибутов тоже проходят закрытый список и число. */
-  function prefill(form) {
+  /* Чистый разбор (без DOM): query — строка запроса или объект; pageExam — ключ PAGE_EXAM страницы (по адресу либо data-exam),
+     pageTask — data-task формы (номер по умолчанию). Возвращает {exam, subject, task, source} + служебные utask/uexam/from/pgkey. */
+  function parsePh(query, pageExam, pageTask) {
+    var qparam = function (k) { return qget(query, k); };
     var out = { exam: "", subject: "", task: 0, source: normSource(qparam("source")) || normSource(qparam("utm_source")) };
+    /* source мусорный (не метка сайта-источника), а utm_source — наш сайт: берём utm_source, иначе заявка теряет источник */
+    var us = normSource(qparam("utm_source"));
+    if (!Object.prototype.hasOwnProperty.call(FROM, out.source) && Object.prototype.hasOwnProperty.call(FROM, us)) out.source = us;
     var e = qparam("exam").toLowerCase(), sj = qparam("subject").toLowerCase(), t = qparam("task");
     var uc = /^(oge-)?zadanie-(\d{1,2})$/.exec(qparam("utm_content").toLowerCase());
-    var fe = form && form.getAttribute("data-exam") || "", ft = form && form.getAttribute("data-task") || "";
-    if (!Object.prototype.hasOwnProperty.call(PAGE_EXAM, fe)) fe = "";
+    var ft = pageTask == null ? "" : String(pageTask);
     if (!/^\d{1,2}$/.test(ft)) ft = "";
     if (e === "inf") { e = "ege"; sj = "informatics"; }   /* exam=inf — ссылки с python.podlevskikh.com: ЕГЭ информатика */
     if (!/^\d{1,2}$/.test(t)) t = uc ? uc[2] : "";
@@ -361,13 +372,19 @@
       if (!out.from) { var c = qparam(k).toLowerCase(); if (/^[a-z0-9-]{1,60}$/.test(c)) out.from = c; }
     });
     /* экзамен: параметр exam > экзамен страницы > экзамен из utm_content (только для страниц без своего) */
-    var ps = pathSlug(location.pathname);
-    var pg = Object.prototype.hasOwnProperty.call(PAGE_EXAM, ps) ? PAGE_EXAM[ps] : PAGE_EXAM[fe];
+    var pg = Object.prototype.hasOwnProperty.call(PAGE_EXAM, pageExam) ? PAGE_EXAM[pageExam] : "";
     out.pgkey = pg || "";
     if (pg) { if (!e) e = pg.split("-")[0]; if (!sj) sj = pg.split("-")[1]; }
     if (!e && uc) e = uc[1] ? "oge" : "ege";
     out.task = n; out.exam = e; out.subject = sj;
     return out;
+  }
+  function prefill(form) {
+    var fe = form && form.getAttribute("data-exam") || "", ft = form && form.getAttribute("data-task") || "";
+    if (!Object.prototype.hasOwnProperty.call(PAGE_EXAM, fe)) fe = "";
+    var ps = pathSlug(location.pathname);
+    /* адрес страницы приоритетнее data-exam */
+    return parsePh(location.search || "", Object.prototype.hasOwnProperty.call(PAGE_EXAM, ps) ? ps : fe, ft);
   }
 
   function initPaste(box) {
@@ -600,5 +617,9 @@
     var f = document.getElementById("task-intake");
     if (f) initIntake(f);
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+  }
+  /* для node-юнит-тестов (tests/test_s9_ph_parse_unit.py): в браузере module не определён */
+  if (typeof module !== "undefined" && module.exports) module.exports = { parsePh: parsePh, normSource: normSource };
 })();
