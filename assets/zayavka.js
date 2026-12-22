@@ -111,6 +111,7 @@
       var body = { email: addr, consent: true, source_site: sourceSite(sec), exam: ex.exam, subject: ex.subject,
         role: role.value === "родитель" ? "родитель" : "ученик" };
       var u = utm(); for (var k in u) if (has(u, k)) body[k] = u[k];
+      if (window.tutorAb && /^cta-wording-[ab]$/.test(window.tutorAb.ab)) body.ab = window.tutorAb.ab;   /* A/B формулировки CTA: assets/cta-ab.js */
       busy = true; btn.disabled = true; msg.hidden = true;
       function fail() {
         busy = false; btn.disabled = false;

@@ -351,11 +351,12 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
           <h3>Ваша задача</h3>
           <p class="muted" id="task-intro">Вставьте условие задачи: оно хранится только в вашем браузере, недолго, и никуда не отправляется, пока вы сами не отправите письмо.</p>
           <p><textarea name="task" rows="6" maxlength="2000" aria-label="Ваша задача"></textarea></p>
-          <p class="task-actions"><a class="btn btn-primary" id="task-mail">Отправить по почте</a> <button type="button" class="btn" id="task-copy">Скопировать текст</button> <span class="muted" id="task-copied" role="status" aria-live="polite"></span></p>
+          <p class="task-actions"><a class="btn btn-primary" id="task-mail" data-offer-cta>Разобрать это задание</a> <button type="button" class="btn" id="task-copy">Скопировать текст</button> <span class="muted" id="task-copied" role="status" aria-live="polite"></span></p>
           <p class="muted" id="task-long" role="status" hidden></p>
           <p class="muted" id="task-addr">Адрес для заявки: <strong>vladimir@podlevskikh.com</strong>. Если почтовая программа не открылась, скопируйте текст и отправьте его на этот адрес со своей почты: ответ придёт на неё.</p>
         </form>
         <noscript><p>Без JavaScript форма не работает: напишите на <strong>vladimir@podlevskikh.com</strong>.</p></noscript>
+        <script src="/assets/cta-ab.js" defer></script>
         <script src="/assets/ai-task-paste.js" defer></script>
       </div>
 

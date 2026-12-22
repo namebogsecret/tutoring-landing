@@ -272,7 +272,7 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
     <p class="eyebrow reveal">ЕГЭ по математике · КИМ 2027</p>
     <h1 class="reveal">Подготовка к ЕГЭ по математике онлайн: <em>база и профиль</em>.</h1>
     <p class="lead reveal">Vladimir Podlevskikh (Владимир Подлевских) — выпускник физического факультета МГУ, Praxis Mathematics 200/200 — готовит к ЕГЭ по математике базового и профильного уровней. Занятия идут онлайн, один на один, на русском или английском языке.</p>
-    <p class="reveal"><a class="btn btn-primary btn-lg tap44" id="zayavka-open" href="#zayavka">Оставить заявку →</a></p>
+    <p class="reveal"><a class="btn btn-primary btn-lg tap44" id="zayavka-open" data-offer-cta href="#zayavka">Разобрать это задание</a></p>
     <div class="subhero-meta reveal">
       <div><b>База</b><span>21 задание, 21 первичный балл</span></div>
       <div><b>Профиль</b><span>19 заданий, 32 первичных балла</span></div>
@@ -304,11 +304,12 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
       <p><label for="zv-email">Email</label>
         <input id="zv-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" placeholder="name@example.com" /></p>
       <p class="zv-consent"><label><input id="zv-consent" name="consent" type="checkbox" /> Согласен(на), чтобы мой email хранился для ответа по заявке; рассылок нет</label></p>
-      <p><button type="submit" class="btn btn-primary btn-lg tap44" id="zv-send">Отправить заявку</button></p>
+      <p><button type="submit" class="btn btn-primary btn-lg tap44" id="zv-send" data-offer-cta>Разобрать это задание</button></p>
       <p class="muted" id="zv-msg" role="status" aria-live="polite" hidden></p>
     </form>
     <p class="muted" id="zv-done" role="status" hidden></p>
     <noscript><p>Без JavaScript форма не работает: напишите на <strong>vladimir@podlevskikh.com</strong>.</p></noscript>
+    <script src="/assets/cta-ab.js" defer></script>
     <script src="/assets/zayavka.js" defer></script>
   </div>
 </section>
@@ -428,7 +429,7 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
           <h3>Ваша задача</h3>
           <p class="muted" id="task-intro">Вставьте условие задачи: оно хранится только в вашем браузере, недолго, и никуда не отправляется, пока вы сами не отправите письмо.</p>
           <p><textarea name="task" rows="6" maxlength="2000" aria-label="Ваша задача"></textarea></p>
-          <p class="task-actions"><a class="btn btn-primary" id="task-mail">Отправить по почте</a> <button type="button" class="btn" id="task-copy">Скопировать текст</button> <span class="muted" id="task-copied" role="status" aria-live="polite"></span></p>
+          <p class="task-actions"><a class="btn btn-primary" id="task-mail" data-offer-cta>Разобрать это задание</a> <button type="button" class="btn" id="task-copy">Скопировать текст</button> <span class="muted" id="task-copied" role="status" aria-live="polite"></span></p>
           <p class="muted" id="task-long" role="status" hidden></p>
           <p class="muted" id="task-addr">Адрес для заявки: <strong>vladimir@podlevskikh.com</strong>. Если почтовая программа не открылась, скопируйте текст и отправьте его на этот адрес со своей почты: ответ придёт на неё.</p>
         </form>
