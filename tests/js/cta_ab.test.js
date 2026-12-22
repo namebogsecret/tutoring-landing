@@ -12,7 +12,7 @@ function page({ search = "", id = null, noStorage = false, lang = "ru", io = fal
   const win = {
     location: { search }, crypto: { getRandomValues: (a) => { for (let i = 0; i < a.length; i++) a[i] = (i * 37 + 11) & 255; return a; } },
     document: { readyState: "complete", documentElement: { lang }, getElementById: (i) => els[i] || null, querySelectorAll: () => btns },
-    pdlCta: (n) => events.push(n), Uint8Array,
+    __tutorAbEmit: (n) => events.push(n), Uint8Array,
     localStorage: noStorage ? { getItem() { throw new Error("x"); }, setItem() { throw new Error("x"); } }
       : { getItem: (k) => (k in ls ? ls[k] : null), setItem: (k, v) => { ls[k] = v; } },
     sessionStorage: { getItem: (k) => ss[k] || null, setItem: (k, v) => { ss[k] = v; } },

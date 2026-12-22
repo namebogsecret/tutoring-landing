@@ -44,14 +44,14 @@ class TestCtaAbE2E(unittest.TestCase):
         self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), 360)
         texts = pg.eval_on_selector_all("[data-offer-cta]", "els => els.map(e => e.textContent)")
         self.assertEqual(texts, [B, B, B])
-        self.assertTrue(any(h.endswith("/cta-tutor-ab-cta-wording-b-shown") for h in hits), hits)
+        self.assertTrue(any(h.endswith("/tutor-ab-cta-wording-b-shown") and "/cta-tutor-ab" not in h for h in hits), hits)
         pg.fill("#zv-email", "a@example.com")
         pg.check("#zv-consent")
         pg.click("#zv-send")
         pg.wait_for_timeout(600)
         self.assertEqual(len(posts), 1)
         self.assertEqual(posts[0].get("ab"), "cta-wording-b")
-        self.assertEqual([h for h in hits if h.endswith("/cta-tutor-ab-cta-wording-b-click")].__len__(), 1, hits)
+        self.assertEqual([h for h in hits if h.endswith("/tutor-ab-cta-wording-b-click") and "/cta-tutor-ab" not in h].__len__(), 1, hits)
         self.assertEqual(pg.evaluate("sessionStorage.getItem('tutor_ab_cta')"), "b")
 
 

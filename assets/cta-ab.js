@@ -2,7 +2,7 @@
    a = «Разобрать это задание», b = «Показать, где вы ошиблись». Кнопки помечены data-offer-cta; без JS остаётся текст a.
    Разбиение: variant = fmix32(fnv1a32("cta-wording:" + anonId)) % 2 == 0 ? a : b; anonId = localStorage["tutor_ab_id"] (16 hex).
    ab=cta-wording-a|b в URL (метка сайта-источника) важнее и на сессию кладётся в sessionStorage tutor_ab_cta.
-   События (window.pdlCta из site.js, путь <host>/cta-<имя>): tutor-ab-cta-wording-<v>-shown | -click. Старые имена не трогаем.
+   События (свой beacon, путь <host>/<имя> БЕЗ cta-, чтобы не раздувать cta30): tutor-ab-cta-wording-<v>-shown | -click. Старые имена не трогаем.
    window.tutorAb = { variant, ab: "cta-wording-<v>" } читает zayavka.js (поле ab в POST /lead). */
 (function (root) {
   "use strict";
@@ -52,6 +52,14 @@
     return variantFor(anonId(win));
   }
 
+  function emit(win, name) {
+    try {
+      if (typeof win.__tutorAbEmit === "function") { win.__tutorAbEmit(name); return; }   /* хук тестов */
+      var u = "https://stats.podlevskikh.com/count?p=" + encodeURIComponent(win.location.host + "/" + name) + "&e=true";
+      if (win.navigator && win.navigator.sendBeacon) win.navigator.sendBeacon(u); else (new win.Image()).src = u;
+    } catch (e) {}
+  }
+
   function run(win) {
     if (win.tutorAb) return;   /* скрипт подключён на странице дважды */
     var doc = win.document, v = pick(win), i, btns, sent = { shown: false, click: false };
@@ -59,7 +67,9 @@
     function ev(kind) {
       if (sent[kind]) return;
       sent[kind] = true;
-      try { if (typeof win.pdlCta === "function") win.pdlCta("tutor-ab-" + EXP + "-" + v + "-" + kind); } catch (e) {}
+      /* Без префикса cta- (не через pdlCta): показы A/B не должны попадать в шаг «клик по CTA» воронки (cta30).
+         Путь = <host>/tutor-ab-<exp>-<v>-<kind> — его ждёт offer_ab.parse_event в воронке. */
+      emit(win, "tutor-ab-" + EXP + "-" + v + "-" + kind);
     }
     if (!/^en/i.test((doc.documentElement && doc.documentElement.lang) || "")) {
       btns = doc.querySelectorAll("[data-offer-cta]");
