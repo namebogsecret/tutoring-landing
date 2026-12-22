@@ -87,3 +87,32 @@ test("распределение на 2000 случайных id ~50/50", () => 
   }
   assert.ok(a > 900 && a < 1100, "a=" + a);
 });
+
+test("регресс: вариант из URL держится на сессию — следующая страница без ab берёт sessionStorage", () => {
+  const id = "0123456789abcdef", own = ab.variantFor(id), other = own === "a" ? "b" : "a";
+  const first = page({ id, search: "?ab=cta-wording-" + other });
+  assert.strictEqual(first.ss.tutor_ab_cta, other);
+  // вторая страница той же вкладки: ab в URL нет, sessionStorage тот же
+  const code2 = page({ id });
+  code2.ss.tutor_ab_cta = other;
+  delete code2.win.tutorAb;
+  code2.events.length = 0;
+  ab.run(code2.win);
+  assert.strictEqual(code2.win.tutorAb.variant, other);
+  // мусор в sessionStorage игнорируется
+  const junk = page({ id });
+  junk.ss.tutor_ab_cta = "zzz";
+  delete junk.win.tutorAb;
+  ab.run(junk.win);
+  assert.strictEqual(junk.win.tutorAb.variant, own);
+});
+
+test("регресс: ?lang=en — не участвует в эксперименте (текст не меняем, событий и ab нет)", () => {
+  const p = page({ search: "?ab=cta-wording-b&lang=en" });
+  assert.deepStrictEqual(p.btns.map((b) => b.textContent), ["x", "y", "z"]);
+  assert.deepStrictEqual(p.events, []);
+  assert.strictEqual(p.win.tutorAb.ab, "");
+  const q = page({ lang: "en" });
+  assert.deepStrictEqual(q.events, []);
+  assert.strictEqual(q.win.tutorAb.ab, "");
+});
