@@ -62,6 +62,12 @@
         if (v && !/[\u0000-\u001f\u007f-\u009f\ud800-\udfff]/.test(v)) out[k] = v;
       }
     }
+    /* метка пути ?source=physics|exam|calc|python (ссылки справочников): источник = хост справочника, даже если
+       реферер срезан (noreferrer / прямой переход); только закрытый список FROM */
+    if (!out.utm_source && !out.utm_medium) {
+      var sm = /[?&]source=([a-z]{1,16})(?:[&#]|$)/i.exec(location.search || ""), sv = sm ? sm[1].toLowerCase() : "";
+      if (has(FROM, sv)) { out.utm_source = FROM[sv]; out.utm_medium = "path"; }
+    }
     /* нет utm_source, но пришли с соседнего сайта *.podlevskikh.com: источник = его хост */
     if (!out.utm_source && !out.utm_medium) {
       var h = /^https?:\/\/([a-z0-9.-]+)(?::[0-9]+)?(?:[\/?#]|$)/i.exec(document.referrer || "");

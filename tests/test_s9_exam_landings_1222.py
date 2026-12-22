@@ -216,3 +216,33 @@ class TestMobile(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLeadPh(Base):
+    """G (регресс 22.12): метка пути ?source=exam|calc со справочника доходит до заявки на новых посадочных
+    (там нет формы #task-intake, которая запоминает путь) — utm_source заявки = хост справочника, а не пусто
+    (иначе funnel_report считает её «direct» и cta/заявка пути теряется). Реферер в тесте пустой (noreferrer)."""
+
+    def test_source_param_reaches_lead(self):
+        cases = (
+            (RU_PAGE + "?exam=ege&subject=russian&task=8&source=exam", "exam.podlevskikh.com"),
+            (RU_PAGE + "?source=exam", "exam.podlevskikh.com"),
+            (BASE_PAGE + "?exam=ege&subject=math&level=base&task=5&source=calc", "calc.podlevskikh.com"),
+            (HUB + "?source=physics", "physics.podlevskikh.com"),
+        )
+        for path, host in cases:
+            pg, _, leads, _ = self.open(path)
+            self.open_form(pg)
+            self.submit(pg)
+            self.assertEqual(len(leads), 1, path)
+            self.assertEqual((leads[0].get("utm_source"), leads[0].get("utm_medium")), (host, "path"), path)
+
+    def test_explicit_utm_wins_and_junk_ignored(self):
+        pg, _, leads, _ = self.open(RU_PAGE + "?source=exam&utm_source=tg&utm_medium=post")
+        self.open_form(pg)
+        self.submit(pg)
+        self.assertEqual((leads[0].get("utm_source"), leads[0].get("utm_medium")), ("tg", "post"))
+        pg, _, leads, _ = self.open(RU_PAGE + "?source=evil.example")
+        self.open_form(pg)
+        self.submit(pg)
+        self.assertNotIn("evil", json.dumps(leads[0]))
