@@ -6,7 +6,9 @@ import re
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-KEYS = ["ege-physics", "ege-math", "ege-informatics", "oge-physics", "oge-math", "oge-informatics"]
+KEYS = ["ege-physics", "ege-math", "ege-math-base", "ege-informatics", "ege-russian", "oge-physics", "oge-math", "oge-informatics"]
+DIRS = {k: k for k in KEYS}
+DIRS["ege-math-base"] = "ege-math-baza"   # S9 22.12: ключ события ≠ адрес посадочной
 URL = "https://tutor.podlevskikh.com/repetitor-po-ekzamenu/"
 
 
@@ -39,15 +41,15 @@ class TestExamHubMarkup(unittest.TestCase):
 
     def test_six_choices_each_once_static_href(self):
         links = self.links()
-        self.assertEqual(len(links), 6)
+        self.assertEqual(len(links), len(KEYS))
         keys = [re.search(r'data-exam-hub="([^"]*)"', a).group(1) for a in links]
         self.assertEqual(sorted(keys), sorted(KEYS))
         for a, k in zip(links, keys):
-            self.assertRegex(a, r'href="/%s/"' % k, k)
+            self.assertRegex(a, r'href="/%s/"' % DIRS[k], k)
 
     def test_target_dirs_exist(self):
         for k in KEYS:
-            self.assertTrue(os.path.isfile(os.path.join(ROOT, k, "index.html")), k)
+            self.assertTrue(os.path.isfile(os.path.join(ROOT, DIRS[k], "index.html")), k)
 
     def test_script_included(self):
         self.assertIn("/assets/exam-hub.js", self.html)

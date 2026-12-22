@@ -5,6 +5,8 @@ import re
 import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGES = ["ege-physics", "ege-math", "ege-informatics", "oge-physics", "oge-math"]
+# S9 22.12: селект знает базовую математику и русский (посадочные /ege-math-baza/, /ege-russian/)
+OPTIONS = ["ege-physics", "ege-math", "ege-math-base", "ege-informatics", "ege-russian", "oge-physics", "oge-math"]
 
 def rd(*p):
     return open(os.path.join(ROOT, *p), encoding="utf-8").read()
@@ -25,7 +27,7 @@ class Zayavka(unittest.TestCase):
             s = rd(p, "index.html")
             sec = s[s.index('id="zayavka"'):]
             sec = sec[:sec.index("</section>")]
-            self.assertEqual(re.findall(r'<option value="([a-z-]+)">', sec), PAGES, p)
+            self.assertEqual(re.findall(r'<option value="([a-z-]+)">', sec), OPTIONS, p)
             self.assertEqual(re.findall(r'<option value="([^"]*[а-я]+)">', sec), ["ученик", "родитель"], p)
             self.assertIn('type="checkbox"', sec)
 
