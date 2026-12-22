@@ -98,40 +98,59 @@ def page_expect(site, url):
     return None
 
 
+DATA_TP_RE = re.compile(r"^(physics|exam|calc|python)-(ege|oge)-[a-z]+-[a-z0-9-]+$")
+KNOWN_SUBJECTS = set(SUBJECT_OF_KEY.values())
+
+
+def is_brand_link(href):
+    """Голая ссылка на tutor без query (логотип/бренд) — не ph-метка."""
+    sp = urllib.parse.urlsplit(href)
+    return sp.path in ("", "/") and not sp.query
+
+
 def check_link(site, link):
-    """Правила «ВСЕ ссылки». Возвращает список проблем."""
-    href, q, out = link["href"], qs(link["href"]), []
+    """Правила «ВСЕ ссылки». -> (fails, warns); warns = список кодов warning."""
+    href, q, fails, warns = link["href"], qs(link["href"]), [], []
+    if is_brand_link(href):
+        return fails, ["brand_links"]
     if norm_source(href) is None:
-        out.append("ссылка без источника (source/utm_source): %s" % href)
-    if any(k in q for k in ("exam", "subject", "task")):
+        fails.append("ссылка без источника (source/utm_source): %s" % href)
+    if "task" in q:  # метка задания: строгая валидация
         if q.get("exam") not in VALID_EXAMS:
-            out.append("exam отсутствует/невалиден (%r): %s" % (q.get("exam"), href))
-        if not q.get("subject"):
-            out.append("subject отсутствует: %s" % href)
-        t = q.get("task", "")
-        if t and not (t.isdigit() and 1 <= int(t) <= 40):
-            out.append("task не целое 1..40 (%r): %s" % (t, href))
+            fails.append("exam отсутствует/невалиден (%r): %s" % (q.get("exam"), href))
+        if q.get("subject") not in KNOWN_SUBJECTS:
+            fails.append("subject отсутствует/не из словаря (%r): %s" % (q.get("subject"), href))
+        t = q["task"]
+        if not (t.isdigit() and 1 <= int(t) <= 40):
+            fails.append("task не целое 1..40 (%r): %s" % (t, href))
+        tp = link["attrs"].get("data-tp")
+        if tp is not None and not DATA_TP_RE.match(tp) and not (site == "python" and link["attrs"].get("data-tp-place")):
+            fails.append("формат data-tp (%r не соответствует %s): %s" % (tp, DATA_TP_RE.pattern, href))
+    elif "exam" in q and q["exam"] not in VALID_EXAMS:
+        warns.append("entry_exam_nonstd")
     path = urllib.parse.urlsplit(href).path
     if site == "calc" and LANDING_RE.match(path):
         miss = [k for k in ("exam", "subject") if not q.get(k)]
         if norm_source(href) is None:
             miss.append("source")
         if miss:
-            out.append("ссылка на экзаменный лендинг %s без %s: %s" % (path, "+".join(miss), href))
-    return out
+            fails.append("ссылка на экзаменный лендинг %s без %s: %s" % (path, "+".join(miss), href))
+    return fails, warns
 
 
 def check_page(site, url, links):
-    """Все проблемы одной страницы (без сети)."""
-    gaps = []
+    """Все проблемы одной страницы (без сети) -> (fails, warns)."""
+    gaps, warns = [], []
     for l in links:
-        gaps += check_link(site, l)
+        f, w = check_link(site, l)
+        gaps += f
+        warns += w
     exp = page_expect(site, url)
     if exp is None:
-        return gaps
+        return gaps, warns
     exam, subject, n = exp
     if exam == "?":
-        return gaps + ["новый экзамен без словаря: ключ %r — добавить в SUBJECT_OF_KEY" % subject]
+        return gaps + ["новый экзамен без словаря: ключ %r — добавить в SUBJECT_OF_KEY" % subject], warns
     good = []
     for l in links:
         q = qs(l["href"])
@@ -143,7 +162,7 @@ def check_page(site, url, links):
             exam, subject, n, site, " (есть другие: %s)" % near[:2] if near else ""))
     elif not any(has_event_attr(l) for l in good):
         gaps.append("ph-ссылка без data-атрибута события (%s): клик не попадёт в ph-путь" % "/".join(EVENT_ATTRS))
-    return gaps
+    return gaps, warns
 
 
 def check_sitemap_coverage(site, pages_urls):
@@ -211,6 +230,8 @@ def _fetch(url, timeout=20):
 def collect(workers=8, sites=SITES):
     """Полный прогон. → {checked_pages, links, gaps}."""
     gaps, checked, nlinks = [], 0, 0
+    warn = {"brand_links": 0, "entry_exam_nonstd": 0, "fetch_skipped": []}
+    total = {}
     with concurrent.futures.ThreadPoolExecutor(workers) as ex:
         site_pages = {}
         for s in sites:
@@ -219,23 +240,34 @@ def collect(workers=8, sites=SITES):
                 gaps.append(gap(s, SITEMAPS[s], "sitemap недоступен (HTTP %s)" % st))
                 continue
             site_pages[s] = sorted(set(parse_sitemap(xml)))
+            total[s] = len(site_pages[s])
             gaps += [gap(s, SITEMAPS[s], p) for p in check_sitemap_coverage(s, site_pages[s])]
         jobs = {ex.submit(fetch, u): (s, u) for s, us in site_pages.items() for u in us}
         landings = {}
         for f in concurrent.futures.as_completed(jobs):
             s, u = jobs[f]
             st, _, body = f.result()
+            if st in (0, 429) or st >= 500:  # инфраструктурный шум, не контракт
+                warn["fetch_skipped"].append(u)
+                continue
             if st != 200:
                 gaps.append(gap(s, u, "страница недоступна (HTTP %s)" % st))
                 continue
             checked += 1
             links = parse_tutor_links(body)
             nlinks += len(links)
-            gaps += [gap(s, u, p) for p in check_page(s, u, links)]
+            f, w = check_page(s, u, links)
+            gaps += [gap(s, u, p) for p in f]
+            warn["brand_links"] += w.count("brand_links")
+            warn["entry_exam_nonstd"] += w.count("entry_exam_nonstd")
             for l in links:
                 if "task" in qs(l["href"]):
                     sp = urllib.parse.urlsplit(l["href"])
                     landings.setdefault(sp.path or "/", (l["href"], s, u))
+        for s, n in total.items():
+            sk = [u for u in warn["fetch_skipped"] if u in set(site_pages[s])]
+            if n and len(sk) / n > 0.10:
+                gaps.append(gap(s, SITEMAPS[s], "покрытие: пропущено %d из %d страниц (>10%%)" % (len(sk), n)))
         lj = {ex.submit(fetch, h): (path, h, s, u) for path, (h, s, u) in landings.items()}
         for f in concurrent.futures.as_completed(lj):
             path, h, s, u = lj[f]
@@ -245,7 +277,8 @@ def collect(workers=8, sites=SITES):
             elif not check_landing(body):
                 gaps.append(gap("tutor", path, "приёмник без блока #task-intake (ссылка с %s %s)" % (s, u)))
     gaps.sort(key=lambda g: (g["site"], g["page"], g["problem"]))
-    return {"checked_pages": checked, "links": nlinks, "gaps": gaps}
+    warn["fetch_skipped"].sort()
+    return {"checked_pages": checked, "links": nlinks, "gaps": gaps, "warnings": warn}
 
 
 def main(argv=None):
@@ -258,6 +291,9 @@ def main(argv=None):
         print(json.dumps(res, ensure_ascii=False, indent=1))
     else:
         print("страниц %d, ссылок %d, пробелов %d" % (res["checked_pages"], res["links"], len(res["gaps"])))
+        w = res["warnings"]
+        print("warnings: brand_links=%d entry_exam_nonstd=%d fetch_skipped=%d" % (
+            w["brand_links"], w["entry_exam_nonstd"], len(w["fetch_skipped"])))
         print(format_gaps(res["gaps"]))
     return 0
 

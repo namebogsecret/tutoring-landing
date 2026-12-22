@@ -28,7 +28,7 @@ EXAM13 = "https://exam.podlevskikh.com/zadanie/ege-informatics/13"
 
 class TestPhContractLogic(unittest.TestCase):
     def gaps(self, site, url, html):
-        return pc.check_page(site, url, pc.parse_tutor_links(html))
+        return pc.check_page(site, url, pc.parse_tutor_links(html))[0]
 
     def test_ok(self):
         self.assertEqual(self.gaps("exam", EXAM13, GOOD), [])
@@ -44,7 +44,7 @@ class TestPhContractLogic(unittest.TestCase):
 
     def test_each_event_attr_accepted(self):
         for at in pc.EVENT_ATTRS:
-            self.assertEqual(self.gaps("exam", EXAM13, a("exam=ege&subject=informatics&task=13&source=exam", at + '="v"')), [])
+            self.assertEqual(self.gaps("exam", EXAM13, a("exam=ege&subject=informatics&task=13&source=exam", at + ('="exam-ege-inf-zadanie"' if at == "data-tp" else '="v"'))), [])
 
     def test_task_mismatch(self):
         g = self.gaps("exam", EXAM13, a("exam=ege&subject=informatics&task=14&source=exam"))
@@ -59,8 +59,33 @@ class TestPhContractLogic(unittest.TestCase):
         self.assertTrue(any("новый экзамен без словаря" in x for x in g), g)
 
     def test_no_source(self):
-        g = self.gaps("exam", EXAM13, GOOD + '<a href="https://tutor.podlevskikh.com">brand</a>')
+        g = self.gaps("exam", EXAM13, GOOD + '<a href="%s?utm_medium=x">l</a>' % T)
         self.assertTrue(any("без источника" in x for x in g), g)
+
+    def test_brand_link_is_warning_not_fail(self):
+        for h in ("https://tutor.podlevskikh.com", "https://tutor.podlevskikh.com/"):
+            f, w = pc.check_page("exam", EXAM13, pc.parse_tutor_links(GOOD + '<a href="%s">b</a>' % h))
+            self.assertEqual((f, w), ([], ["brand_links"]))
+
+    def test_entry_exam_nonstd_is_warning_but_task_exam_strict(self):
+        f, w = pc.check_link("physics", {"href": T + "?subject=physics&exam=ege-oge&source=physics-home", "attrs": {}})
+        self.assertEqual((f, w), ([], ["entry_exam_nonstd"]))
+        f, w = pc.check_link("physics", {"href": T + "?subject=physics&exam=ege-oge&task=3&source=physics", "attrs": {}})
+        self.assertTrue(f)
+        f, w = pc.check_link("exam", {"href": T + "?exam=ege&subject=chem&task=3&source=exam", "attrs": {}})
+        self.assertTrue(any("subject" in x for x in f), f)
+
+    def test_data_tp_format(self):
+        q = "exam=ege&subject=informatics&task=13&source=exam"
+        ok = pc.check_link("exam", {"href": T + "?" + q, "attrs": {"data-tp": "exam-ege-inf-zadanie"}})
+        self.assertEqual(ok[0], [])
+        bad = pc.check_link("exam", {"href": T + "?" + q, "attrs": {"data-tp": "Header_CTA"}})
+        self.assertTrue(any("формат data-tp" in x for x in bad[0]), bad)
+        py = pc.check_link("python", {"href": T + "?exam=ege&subject=informatics&task=2&source=python",
+                                      "attrs": {"data-tp": "weird", "data-tp-place": "stuck"}})
+        self.assertEqual(py[0], [])
+        nodata = pc.check_link("exam", {"href": T + "?" + q, "attrs": {"data-cta": "x"}})
+        self.assertEqual(nodata[0], [])
 
     def test_source_normalisation(self):
         self.assertEqual(pc.norm_source(T + "?source=calc.podlevskikh.com"), "calc")
@@ -73,15 +98,15 @@ class TestPhContractLogic(unittest.TestCase):
         self.assertTrue(g)
 
     def test_task_range_and_exam_combo(self):
-        self.assertTrue(pc.check_link("exam", {"href": T + "?exam=ege&subject=math&task=99&source=exam", "attrs": {}}))
-        self.assertTrue(pc.check_link("physics", {"href": T + "?exam=ege-oge&subject=physics&source=physics", "attrs": {}}))
-        self.assertFalse(pc.check_link("exam", {"href": T + "?exam=ege&subject=math&task=40&source=exam", "attrs": {}}))
+        self.assertTrue(pc.check_link("exam", {"href": T + "?exam=ege&subject=math&task=99&source=exam", "attrs": {}})[0])
+        self.assertTrue(pc.check_link("physics", {"href": T + "?exam=ege-oge&subject=physics&task=1&source=physics", "attrs": {}})[0])
+        self.assertFalse(pc.check_link("exam", {"href": T + "?exam=ege&subject=math&task=40&source=exam", "attrs": {}})[0])
 
     def test_calc_landing_needs_exam_subject_source(self):
-        bad = {"href": T + "ege-physics/?utm_medium=next-step", "attrs": {}}
-        self.assertTrue(any("лендинг" in x for x in pc.check_link("calc", bad)))
+        bad = {"href": T + "ege-physics/?utm_source=calc.podlevskikh.com&utm_medium=next-step", "attrs": {}}
+        self.assertTrue(any("лендинг" in x for x in pc.check_link("calc", bad)[0]))
         ok = {"href": T + "ege-physics/?exam=ege&subject=physics&source=calc", "attrs": {}}
-        self.assertEqual(pc.check_link("calc", ok), [])
+        self.assertEqual(pc.check_link("calc", ok)[0], [])
 
     def test_page_expect(self):
         self.assertEqual(pc.page_expect("physics", "https://physics.podlevskikh.com/zadanie-3-oge-po-fizike"), ("oge", "physics", 3))
@@ -102,6 +127,28 @@ class TestPhContractLogic(unittest.TestCase):
         self.assertEqual(pc.parse_sitemap(xml), ["https://a/zadanie/ege-math/1", "https://a/x?a=1&b=2"])
         self.assertTrue(pc.check_sitemap_coverage("exam", ["https://exam.podlevskikh.com/"]))
         self.assertEqual(pc.check_sitemap_coverage("calc", []), [])
+
+    def test_fetch_skipped_and_coverage(self):
+        orig = pc.fetch
+        site_xml = "".join("<loc>https://exam.podlevskikh.com/p%d</loc>" % i for i in range(10))
+
+        def mk(bad):
+            def f(url, timeout=20):
+                if url.endswith("sitemap.xml"):
+                    return 200, url, site_xml
+                n = int(url.rsplit("p", 1)[1])
+                return (429, url, "") if n < bad else (200, url, "<html></html>")
+            return f
+        try:
+            pc.fetch = mk(1)  # 1 из 10 = 10% — не больше порога
+            r = pc.collect(2, sites=("exam",))
+            self.assertEqual(len(r["warnings"]["fetch_skipped"]), 1)
+            self.assertFalse([g for g in r["gaps"] if "покрытие" in g["problem"]])
+            pc.fetch = mk(2)  # 20% — FAIL покрытие
+            r = pc.collect(2, sites=("exam",))
+            self.assertTrue([g for g in r["gaps"] if "покрытие" in g["problem"]])
+        finally:
+            pc.fetch = orig
 
     def test_format_gaps(self):
         self.assertEqual(pc.format_gaps([pc.gap("exam", "u", "p")]), "exam · u · p")
