@@ -117,7 +117,7 @@ EN_PROGRAMMES = """        <a href="/ib-physics-tutor/" style="color:var(--muted
         <a href="/answers/russian-ege-physics-tutor-english-speaking/" style="color:var(--muted);">Russian EGE Physics Tutor</a>"""
 
 # ── shared footer (rich internal + network links on every page) ──────────
-def footer(lang, no_cta=False, lastmod=None, math=True, en_only=False):
+def footer(lang, no_cta=False, lastmod=None, math=True, en_only=False, plain_about=False):
     # math=False для /answers/ (страницы замеров): их HTML не должен меняться.
     math_links = ('\n        <a href="/ege-math/" style="color:var(--muted);">Подготовка к ЕГЭ по математике</a>'
                   '\n        <a href="/ege-math-baza/" style="color:var(--muted);">Базовая математика ЕГЭ</a>'
@@ -145,6 +145,9 @@ def footer(lang, no_cta=False, lastmod=None, math=True, en_only=False):
              "Structured online preparation for IB, AP, SAT, A-Level, IGCSE &amp; ЕГЭ." if lang == "en" else
              "Физик МГУ · 23 года частного преподавания · 350+ учеников · 200/200 на обоих экзаменах US Praxis (физика и математика).\n        "
              "Структурированная онлайн-подготовка к IB, AP, SAT, A-Level, IGCSE и ЕГЭ.")
+    if plain_about and lang == "ru":   # страницы без упоминания сертификатов в тексте (/razbor/)
+        about = ("Физик МГУ · 23 года частного преподавания · 350+ учеников.\n        "
+                 "Структурированная онлайн-подготовка к IB, AP, SAT, A-Level, IGCSE и ЕГЭ.")
     book_lbl = ("Book a diagnostic" if en_only else
                 "Book a free diagnostic" if lang == "en" else "Записаться на диагностику")
     programmes = f"""        <a href="/ib-physics-tutor/" style="color:var(--muted);">IB Physics Tutor</a>
@@ -413,7 +416,7 @@ def build_page(p):
 
 {content}
 
-{footer(html_lang, no_cta, p.get("lastmod"), math=not p["url"].startswith("/answers/"), en_only=en_only)}
+{footer(html_lang, no_cta, p.get("lastmod"), math=not p["url"].startswith("/answers/"), en_only=en_only, plain_about=bool(p.get("plain_about")))}
 
 {site_js_tail}
 

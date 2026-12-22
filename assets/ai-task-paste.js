@@ -146,6 +146,7 @@
     "podgotovka-fizika-zarubezhnye-vuzy-ucas-oxford-cambridge-onlajn",
     "podgotovka-igcse-fizika-matematika-onlajn",
     "podgotovka-sat-math-act-science-onlajn",
+    "razbor",
     "repetitor-ap-calculus-na-russkom",
     "repetitor-ap-physics-na-russkom",
     "repetitor-fizika-ege-msu",

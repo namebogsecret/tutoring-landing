@@ -269,7 +269,7 @@ def test_text_of_params_not_in_dom(sess):
     pg = s.go("/razbor/?exam=ege&subject=physics&task=7&source=physics&utm_campaign=" + XSS + "&utm_content=" + XSS2)
     assert pg.evaluate("window.__xss === undefined")
     assert pg.evaluate("document.querySelectorAll('[onerror],img[src=x]').length") == 0
-    assert "onerror" not in pg.evaluate("document.body.innerHTML")
+    assert "onerror=window.__xss" not in pg.evaluate("document.body.innerHTML")   # голое "onerror" есть в общем скрипте записи сессий (s.onerror=...)
     assert_clean(s)
 
 

@@ -13,10 +13,13 @@
     "oge-math": { exam: "oge", subject: "math", label: "ОГЭ математика" },
     "oge-informatics": { exam: "oge", subject: "informatics", label: "ОГЭ информатика" }
   };
+  /* страница-приёмник /razbor/ (assets/razbor.js): при мусорной метке в адресе параметры ссылки не читаются совсем */
+  var queryOff = false;
+  function search() { return queryOff ? "" : (location.search || ""); }
   function cta(name) { try { if (typeof window.pdlCta === "function") window.pdlCta(name); } catch (e) {} }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function qs(name) {
-    var m = new RegExp("[?&]" + name + "=([^&#]*)").exec(location.search || ""), v = "";
+    var m = new RegExp("[?&]" + name + "=([^&#]*)").exec(search()), v = "";
     if (m) { try { v = decodeURIComponent(m[1].replace(/\+/g, " ")); } catch (e) { v = ""; } }
     return v;
   }
@@ -53,7 +56,7 @@
     return "tutor/" + page.slice(0, 64 - 6 - suffix.length) + suffix;
   }
   function utm() {
-    var out = {}, q = (location.search || "").replace(/^\?/, "").split("&");
+    var out = {}, q = search().replace(/^\?/, "").split("&");
     for (var i = 0; i < q.length; i++) {
       var kv = q[i].split("="), k = kv[0], v;
       if (k === "utm_source" || k === "utm_medium" || k === "utm_campaign") {
@@ -65,7 +68,7 @@
     /* метка пути ?source=physics|exam|calc|python (ссылки справочников): источник = хост справочника, даже если
        реферер срезан (noreferrer / прямой переход); только закрытый список FROM */
     if (!out.utm_source && !out.utm_medium) {
-      var sm = /[?&]source=([a-z]{1,16})(?:[&#]|$)/i.exec(location.search || ""), sv = sm ? sm[1].toLowerCase() : "";
+      var sm = /[?&]source=([a-z]{1,16})(?:[&#]|$)/i.exec(search()), sv = sm ? sm[1].toLowerCase() : "";
       if (has(FROM, sv)) { out.utm_source = FROM[sv]; out.utm_medium = "path"; }
     }
     /* нет utm_source, но пришли с соседнего сайта *.podlevskikh.com: источник = его хост */
@@ -82,7 +85,7 @@
     return out;
   }
   function paramExam() {
-    var m = /[?&]exam=([^&#]*)/.exec(location.search || ""), v = "";
+    var m = /[?&]exam=([^&#]*)/.exec(search()), v = "";
     if (m) { try { v = decodeURIComponent(m[1]); } catch (e) { v = ""; } }
     if (v === "inf") v = "ege-informatics";   /* exam=inf — ссылки с python.podlevskikh.com */
     if (v === "ege") {   /* ?exam=ege&subject=russian | math-base | math&level=base — только закрытый словарь */
@@ -97,6 +100,9 @@
     var e = qs("exam").toLowerCase(), sj = qs("subject").toLowerCase(), k = e + "-" + sj;
     return (e === "ege" || e === "oge") && has(EXAMS, k) ? k : "";
   }
+  /* общий разбор метки для /razbor/: те же словари и правила, что у формы (дубли не заводим) */
+  window.tpZayavka = { has: has, EXAMS: EXAMS, FROM: FROM, qs: qs, paramExam: paramExam, hubExam: hubExam, pathAttr: pathAttr,
+    queryOff: function (v) { queryOff = !!v; } };
   function init() {
     var sec = document.getElementById("zayavka"), form = document.getElementById("zayavka-form");
     if (!sec || !form) return;
