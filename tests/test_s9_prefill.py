@@ -113,6 +113,19 @@ class TestPrefill(unittest.TestCase):
         pg.fill("#task-intake textarea", "условие")
         self.assertTrue(self.body(pg).startswith("условие\n\n"))
 
+    def test_e_four_exams_from_ph_label(self):
+        """S9 23.12: метка ph по каждому из 4 экзаменов (ЕГЭ информатика, ОГЭ математика, ОГЭ физика, ОГЭ русский)
+        подставляет экзамен и номер в форму заявки и в письмо (источник сохраняется)."""
+        cases = [
+            ("exam=ege&subject=informatics&task=12&source=python", "Репетитор по заданию 12 ЕГЭ по информатике", "ЕГЭ информатика", 12, "python"),
+            ("exam=oge&subject=math&task=21&source=calc", "Репетитор по заданию 21 ОГЭ по математике", "ОГЭ математика", 21, "calc"),
+            ("exam=oge&subject=physics&task=9&source=physics", "Репетитор по заданию 9 ОГЭ по физике", "ОГЭ физика", 9, "physics"),
+            ("exam=oge&subject=russian&task=13&source=exam", "Репетитор по заданию 13 ОГЭ по русскому языку", "ОГЭ русский язык", 13, "exam"),
+        ]
+        for q, title, exam, num, source in cases:
+            with self.subTest(q=q):
+                self.check("/exam-prep-online/?" + q, title, exam, num, source)
+
     def test_utm_content_zadanie(self):
         self.check("/ege-physics/?utm_content=zadanie-9&utm_source=physics", "Репетитор по заданию 9 ЕГЭ по физике",
                    "ЕГЭ физика", 9, "physics")
