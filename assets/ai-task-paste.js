@@ -313,11 +313,11 @@
     return { body: t.slice(0, end) + "\n" + CUT, cut: true };
   }
 
-  /* Предзаполнение формы по параметрам ссылки (physics/calc/exam-сайты): exam=ege|oge, subject=physics|math|informatics,
+  /* Предзаполнение формы по параметрам ссылки (physics/calc/exam-сайты): exam=ege|oge, subject=physics|math|informatics|russian,
      task=1..40, source (приоритет) или utm_source; запасной вариант — utm_content=zadanie-N / oge-zadanie-N. Значения разбираются закрытыми
      списками и числом, в разметку попадают только через textContent/value. Мусор игнорируется. */
   var EXAMS = { ege: "ЕГЭ", oge: "ОГЭ" };
-  var SUBJECTS = { physics: ["физика", "по физике"], math: ["математика", "по математике"], informatics: ["информатика", "по информатике"] };
+  var SUBJECTS = { physics: ["физика", "по физике"], math: ["математика", "по математике"], informatics: ["информатика", "по информатике"], russian: ["русский язык", "по русскому языку"] };
   var PAGE_EXAM = { "ege-physics": "ege-physics", "ege-math": "ege-math", "ege-informatics": "ege-informatics",
     "oge-physics": "oge-physics", "oge-math": "oge-math", "oge-informatics": "oge-informatics" };
   function qparam(name) {
