@@ -1,7 +1,10 @@
 /* Хаб «Репетитор по экзамену»: переписывает href кнопок выбора, перенося параметры источника
    (source, utm_*, task) на посадочную. Без JS ссылки работают как обычные. ES5. */
 (function () {
-  var KEYS = /^(ege|oge)-(physics|math|informatics)$/;
+  var KEYS = /^(?:(?:ege|oge)-(?:physics|math|informatics)|ege-math-base|ege-russian)$/;
+  /* ключ -> путь посадочной и пара exam/subject (у базовой математики путь /ege-math-baza/) */
+  var PATH = { "ege-math-base": "ege-math-baza" };
+  var SUBJ = { "ege-math-base": ["ege", "math-base"], "ege-russian": ["ege", "russian"] };
   var CARRY = ["source", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "task"];
   var ONLY_MATCH = { task: 1, utm_content: 1 };
 
@@ -28,6 +31,8 @@
     var e = (q.exam || "").toLowerCase(), s = (q.subject || "").toLowerCase();
     if (KEYS.test(e)) return e;
     if (e === "inf") return "ege-informatics";
+    if (e === "ege" && s === "math" && (q.level || "").toLowerCase() === "base") return "ege-math-base";
+    if (e === "ege" && (s === "russian" || s === "math-base")) return "ege-" + s;
     if ((e === "ege" || e === "oge") && /^(physics|math|informatics)$/.test(s)) return e + "-" + s;
     return "";
   }
@@ -54,7 +59,7 @@
     for (i = 0; i < links.length; i++) {
       var a = links[i], key = a.getAttribute("data-exam-hub");
       if (!KEYS.test(key)) continue;
-      var p = key.split("-"), match = key === want;
+      var p = SUBJ[key] || key.split("-"), match = key === want;
       var qs = "exam=" + p[0] + "&subject=" + p[1];
       for (var j = 0; j < CARRY.length; j++) {
         var n = CARRY[j];
@@ -62,7 +67,7 @@
         if (ONLY_MATCH[n] && !match) continue;
         qs += "&" + n + "=" + encodeURIComponent(carried[n]);
       }
-      a.setAttribute("href", "/" + key + "/?" + qs);
+      a.setAttribute("href", "/" + (PATH[key] || key) + "/?" + qs);
       if (match) a.className += " is-suggested";
     }
   }

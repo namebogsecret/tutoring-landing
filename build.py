@@ -21,7 +21,7 @@ HOME_LASTMOD = "2026-11-28"   # index.html ведётся руками; дата
 EN_METHOD = "/en/physics-tutor-online/#kak"   # «How lessons work» на EN-странице репетитора
 
 # ── shared nav ───────────────────────────────────────────────────────────
-EXAM_LANDING_PREFIXES = ("/ege-physics/", "/oge-physics/", "/ege-math/", "/oge-math/", "/ege-informatics/", "/exam-prep-online/")
+EXAM_LANDING_PREFIXES = ("/ege-physics/", "/oge-physics/", "/ege-math/", "/ege-math-baza/", "/ege-russian/", "/oge-math/", "/ege-informatics/", "/exam-prep-online/")
 
 
 def nav(no_cta=False, lang="en", has_book=False, en_only=False, answers=False):
@@ -120,6 +120,7 @@ EN_PROGRAMMES = """        <a href="/ib-physics-tutor/" style="color:var(--muted
 def footer(lang, no_cta=False, lastmod=None, math=True, en_only=False):
     # math=False для /answers/ (страницы замеров): их HTML не должен меняться.
     math_links = ('\n        <a href="/ege-math/" style="color:var(--muted);">Подготовка к ЕГЭ по математике</a>'
+                  '\n        <a href="/ege-math-baza/" style="color:var(--muted);">Базовая математика ЕГЭ</a>'
                   '\n        <a href="/oge-math/" style="color:var(--muted);">Подготовка к ОГЭ по математике</a>'
                   '\n        <a href="/oge-physics/" style="color:var(--muted);">Подготовка к ОГЭ по физике</a>'
                   '\n        <a href="/oge-informatics/" style="color:var(--muted);">Подготовка к ОГЭ по информатике</a>'
@@ -268,7 +269,7 @@ def tutor_block(lang):
 # /answers/ сюда не добавлять: это страницы замеров.
 MAIN_PAGES = {"/ap-physics-tutor/", "/ib-physics-tutor/", "/igcse-physics-0625/", "/ege-physics/",
               "/olympiad-physics/", "/physics-tutor-online/", "/russian-tutor-abroad/",
-              "/ege-math/", "/oge-math/", "/oge-physics/", "/oge-informatics/", "/ege-informatics/",
+              "/ege-math/", "/ege-math-baza/", "/ege-russian/", "/oge-math/", "/oge-physics/", "/oge-informatics/", "/ege-informatics/",
               "/en/physics-tutor-online/"}
 
 # Пара RU/EN «репетитор по физике онлайн»: цели нажатия ≥44px (CSS .tap44 в content.css).

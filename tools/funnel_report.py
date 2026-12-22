@@ -3,7 +3,7 @@
 
 Грамматика source_site, которую пишет assets/zayavka.js (<= 64 символов):
     source_site = "tutor/" + PAGE [+ "/t" + N]
-    PAGE = data-exam секции (если из словаря EXAMS: ege-physics, ege-math, ege-informatics, oge-physics, oge-math),
+    PAGE = data-exam секции (если из словаря EXAMS: ege-physics, ege-math, ege-math-base, ege-informatics, ege-russian, oge-physics, oge-math, oge-informatics),
            иначе первый сегмент location.pathname в [a-z0-9-] (пусто -> "home")
     N    = ?task= (1..99, только цифры), иначе utm_content вида zadanie-N / task-N; мусор -> без суффикса
 Старые заявки имеют source_site == "tutor" (без страницы): page/task = None.

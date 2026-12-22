@@ -6,7 +6,9 @@
   var EXAMS = {
     "ege-physics": { exam: "ege", subject: "physics", label: "ЕГЭ физика" },
     "ege-math": { exam: "ege", subject: "math", label: "ЕГЭ математика (профиль)" },
+    "ege-math-base": { exam: "ege", subject: "math-base", label: "ЕГЭ математика (база)" },
     "ege-informatics": { exam: "ege", subject: "informatics", label: "ЕГЭ информатика" },
+    "ege-russian": { exam: "ege", subject: "russian", label: "ЕГЭ русский язык" },
     "oge-physics": { exam: "oge", subject: "physics", label: "ОГЭ физика" },
     "oge-math": { exam: "oge", subject: "math", label: "ОГЭ математика" },
     "oge-informatics": { exam: "oge", subject: "informatics", label: "ОГЭ информатика" }
@@ -77,7 +79,17 @@
     var m = /[?&]exam=([^&#]*)/.exec(location.search || ""), v = "";
     if (m) { try { v = decodeURIComponent(m[1]); } catch (e) { v = ""; } }
     if (v === "inf") v = "ege-informatics";   /* exam=inf — ссылки с python.podlevskikh.com */
+    if (v === "ege") {   /* ?exam=ege&subject=russian | math-base | math&level=base — только закрытый словарь */
+      var sj = qs("subject").toLowerCase();
+      if (sj === "math" && qs("level").toLowerCase() === "base") sj = "math-base";
+      if (sj === "russian" || sj === "math-base") v = "ege-" + sj;
+    }
     return has(EXAMS, v) ? v : "";
+  }
+  /* хаб (data-exam пусто): любой ?exam=ege|oge&subject=… из словаря; на посадочных не используется */
+  function hubExam() {
+    var e = qs("exam").toLowerCase(), sj = qs("subject").toLowerCase(), k = e + "-" + sj;
+    return (e === "ege" || e === "oge") && has(EXAMS, k) ? k : "";
   }
   function init() {
     var sec = document.getElementById("zayavka"), form = document.getElementById("zayavka-form");
@@ -86,7 +98,7 @@
     var role = document.getElementById("zv-role"), email = document.getElementById("zv-email");
     var consent = document.getElementById("zv-consent"), btn = document.getElementById("zv-send");
     var msg = document.getElementById("zv-msg"), done = document.getElementById("zv-done");
-    selExam.value = paramExam() || (has(EXAMS, page) ? page : "ege-physics");
+    selExam.value = paramExam() || (has(EXAMS, page) ? page : hubExam() || "ege-physics");
     var open = document.getElementById("zayavka-open");
     if (open) open.addEventListener("click", function () { cta("zayavka-open-" + page); });
     var busy = false;
