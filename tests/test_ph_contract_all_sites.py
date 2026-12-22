@@ -102,6 +102,12 @@ class TestPhContractLogic(unittest.TestCase):
         self.assertTrue(pc.check_link("physics", {"href": T + "?exam=ege-oge&subject=physics&task=1&source=physics", "attrs": {}})[0])
         self.assertFalse(pc.check_link("exam", {"href": T + "?exam=ege&subject=math&task=40&source=exam", "attrs": {}})[0])
 
+    def test_landing_exam_must_match_mark_exam(self):
+        bad = {"href": T + "ege-informatics/?exam=oge&subject=informatics&source=calc", "attrs": {}}
+        self.assertTrue(any("экзамен лендинга" in x for x in pc.check_link("calc", bad)[0]))
+        ok = {"href": T + "oge-informatics/?exam=oge&subject=informatics&source=calc", "attrs": {}}
+        self.assertEqual(pc.check_link("calc", ok)[0], [])
+
     def test_calc_landing_needs_exam_subject_source(self):
         bad = {"href": T + "ege-physics/?utm_source=calc.podlevskikh.com&utm_medium=next-step", "attrs": {}}
         self.assertTrue(any("лендинг" in x for x in pc.check_link("calc", bad)[0]))

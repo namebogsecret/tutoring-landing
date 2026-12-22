@@ -129,7 +129,11 @@ def check_link(site, link):
     elif "exam" in q and q["exam"] not in VALID_EXAMS:
         warns.append("entry_exam_nonstd")
     path = urllib.parse.urlsplit(href).path
-    if site == "calc" and LANDING_RE.match(path):
+    lm = LANDING_RE.match(path)
+    if lm and q.get("exam") in VALID_EXAMS and q["exam"] != lm.group(1):
+        # S9 22.12: ОГЭ-метка на ЕГЭ-лендинге (calc ОГЭ-инф → /ege-informatics/) — человек попадает не к своему экзамену
+        fails.append("экзамен лендинга %s ≠ exam=%s: %s" % (path, q["exam"], href))
+    if site == "calc" and lm:
         miss = [k for k in ("exam", "subject") if not q.get(k)]
         if norm_source(href) is None:
             miss.append("source")
