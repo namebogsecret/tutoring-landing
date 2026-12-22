@@ -106,6 +106,13 @@ class TestPrefill(unittest.TestCase):
         pg.fill("#task-intake textarea", "условие")
         self.assertTrue(self.body(pg).startswith("условие\n\n"))
 
+    def test_d_exam_prep_russian_from_exam(self):
+        """S9 22.12: ссылка из справочника «задание N» ЕГЭ по русскому (subject=russian) раньше теряла предмет."""
+        pg = self.check("/exam-prep-online/?exam=ege&subject=russian&task=8&source=exam",
+                        "Репетитор по заданию 8 ЕГЭ по русскому языку", "ЕГЭ русский язык", 8, "exam")
+        pg.fill("#task-intake textarea", "условие")
+        self.assertTrue(self.body(pg).startswith("условие\n\n"))
+
     def test_utm_content_zadanie(self):
         self.check("/ege-physics/?utm_content=zadanie-9&utm_source=physics", "Репетитор по заданию 9 ЕГЭ по физике",
                    "ЕГЭ физика", 9, "physics")
