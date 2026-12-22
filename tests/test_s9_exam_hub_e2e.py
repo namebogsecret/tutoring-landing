@@ -61,8 +61,10 @@ class TestExamHub(unittest.TestCase):
 
     def test_six_choices_no_overflow(self):
         pg, _ = self.open(HUB)
-        self.assertEqual(pg.locator("a.exam-hub-choice").count(), 6)
-        self.assertEqual(sorted(pg.eval_on_selector_all("a.exam-hub-choice", "a=>a.map(x=>x.dataset.examHub)")), sorted(KEYS))
+        # S9 22.12: к шести плиткам добавлены ЕГЭ база и ЕГЭ русский — всего 8 (контракт test_s9_exam_landings_1222)
+        self.assertEqual(pg.locator("a.exam-hub-choice").count(), 8)
+        got = pg.eval_on_selector_all("a.exam-hub-choice", "a=>a.map(x=>x.dataset.examHub)")
+        self.assertEqual(sorted(got), sorted(list(KEYS) + ["ege-math-base", "ege-russian"]))
 
     def test_no_params_href_has_exam_subject_only(self):
         pg, _ = self.open(HUB)
