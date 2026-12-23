@@ -90,8 +90,8 @@ class TestLeadAttrib(unittest.TestCase):
         pg.click("#task-mail")
         pg.wait_for_timeout(400)
 
-    def wait_leads(self, pg, hits, n=1, timeout_ms=8000):
-        """Событие уходит асинхронно; фиксированные 400 мс под нагрузкой сервера не хватало (main был красный 23.12)."""
+    def wait_leads(self, pg, hits, n=1, timeout_ms=30000):
+        """Событие уходит асинхронно; фиксированные 400 мс под нагрузкой не хватало (main красный 23.12), 8 с — тоже (gate3 23.12: загрузка страницы 7 с при LA~20). Ждём по условию до 30 с — зелёный прогон не замедляется."""
         waited = 0
         while len(self.leads(hits)) < n and waited < timeout_ms:
             pg.wait_for_timeout(100)
