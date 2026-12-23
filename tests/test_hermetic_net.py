@@ -188,5 +188,19 @@ class TestHermeticBrowser(unittest.TestCase):
         self.assertLessEqual(widths[0], 360)
 
 
+class TestGateContract(unittest.TestCase):
+    """Дефект 23.12: последовательный сьют 30-48 мин не влезал в бюджет задачи — гейт обязан идти параллельно и герметично."""
+
+    def test_dev_gate_runs_parallel_by_file(self):
+        import json
+        cmd = json.load(open(os.path.join(ROOT, ".dev-gate.json")))["gates"]["tests"][0]["cmd"]
+        self.assertRegex(cmd, r"-n \d+")
+        self.assertIn("--dist loadfile", cmd)
+
+    def test_conftest_installs_hermetic_net(self):
+        src = open(os.path.join(ROOT, "tests", "conftest.py"), encoding="utf-8").read()
+        self.assertIn("hermetic_net.install()", src)
+
+
 if __name__ == "__main__":
     unittest.main()
