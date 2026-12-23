@@ -12,6 +12,11 @@
   var SUBJECTS = { physics: ["физика", "по физике"], math: ["математика", "по математике"], informatics: ["информатика", "по информатике"] };
   var PAGE_EXAM = { "ege-physics": "ege-physics", "ege-math": "ege-math", "ege-informatics": "ege-informatics",
     "oge-physics": "oge-physics", "oge-math": "oge-math", "oge-informatics": "oge-informatics" };
+  /* Тип ошибки (err, запасной синоним mistake): закрытый список ключ → ярлык. В ответ попадает только ключ из списка. */
+  var ERRS = { calc: "вычисления/арифметика", units: "единицы измерения", formula: "не та формула/закон",
+    condition: "неверно понял условие", theory: "пробел в теории", sign: "знак/направление",
+    graph: "чтение графика/рисунка", "answer-format": "формат ответа", code: "ошибка в коде (синтаксис)",
+    logic: "логика алгоритма", time: "не хватило времени", other: "другое" };
   /* q — строка запроса ("?a=b" или "a=b") либо объект параметров; значение декодируется и обрезается по краям, кривое %-кодирование = "" */
   function qget(q, name) {
     if (q && typeof q === "object") {
@@ -58,6 +63,9 @@
     if (n < 1 || n > 40) n = 0;
     if (!Object.prototype.hasOwnProperty.call(EXAMS, e)) e = "";
     if (!Object.prototype.hasOwnProperty.call(SUBJECTS, sj)) sj = "";
+    var ek = qparam("err").toLowerCase() || qparam("mistake").toLowerCase();
+    out.err = own.call(ERRS, ek) ? ek : "";
+    out.errLabel = out.err ? ERRS[out.err] : "";
     out.uexam = e && sj ? e + "-" + sj : "";
     out.from = "";
     ["source", "utm_campaign", "utm_content"].forEach(function (k) {
@@ -77,7 +85,7 @@
   }
   /* метки сайтов-источников (значение — человекочитаемый хост для врезки) */
   var FROM = { physics: "physics.podlevskikh.com", exam: "exam.podlevskikh.com", calc: "calc.podlevskikh.com", python: "python.podlevskikh.com" };
-  var api = { parsePh: parsePh, normSource: normSource, qget: qget, EXAMS: EXAMS, SUBJECTS: SUBJECTS, PAGE_EXAM: PAGE_EXAM, FROM: FROM };
+  var api = { parsePh: parsePh, normSource: normSource, qget: qget, EXAMS: EXAMS, ERRS: ERRS, SUBJECTS: SUBJECTS, PAGE_EXAM: PAGE_EXAM, FROM: FROM };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.TpPh = api;
 })(typeof window !== "undefined" ? window : null);
