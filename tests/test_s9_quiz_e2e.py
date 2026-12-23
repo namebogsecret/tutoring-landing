@@ -135,6 +135,12 @@ class TestQuizE2E(unittest.TestCase):
         self.answer(pg, "ege-physics", [1, 1])        # меняем уже отвеченные
         pg.click('label.quiz-exam-opt:has(input[value="ege-math"])')
         self.answer(pg, "ege-math", [0])
+        for _ in range(80):        # событие асинхронное: ждём по условию, а не фиксированно (флак гейта 23.12 под -n 4)
+            ev = self.events(hits)
+            if "cta-quiz-weak-start-ege-physics" in ev and "cta-quiz-weak-start-ege-math" in ev:
+                break
+            pg.wait_for_timeout(100)
+        pg.wait_for_timeout(300)   # окно, в котором проявился бы ДУБЛЬ старта
         ev = self.events(hits)
         self.assertEqual(ev.count("cta-quiz-weak-start-ege-physics"), 1, ev)
         self.assertEqual(ev.count("cta-quiz-weak-start-ege-math"), 1, ev)
