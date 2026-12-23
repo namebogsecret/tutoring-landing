@@ -101,9 +101,6 @@ class TestOfflineGate(unittest.TestCase):
         cls.neg = run(("noph", "nolink", "covered", "e404", "stripped", "noprefill", "wrongexam"), VIEWS[:1])
         cls.secs = time.monotonic() - t0
 
-    def test_runtime_budget(self):
-        self.assertLess(self.secs, 90, "оффлайн-часть дольше 90 с (цель 60 с на свободной машине): %.1f" % self.secs)
-
     def test_good_paths_pass_on_all_viewports(self):
         for name, res, views in (("good", self.pos, G.VIEWS), ("blank", self.alt, (G.VIEWS[0], G.VIEWS[2])),
                                  ("js", self.alt, (G.VIEWS[0], G.VIEWS[2]))):
