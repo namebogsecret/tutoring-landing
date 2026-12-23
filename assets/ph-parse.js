@@ -1,7 +1,7 @@
 /* Разбор ph-параметров ссылки (physics / exam / calc / python → tutor): ЧИСТЫЙ модуль, без DOM и без обращения к location.
    Контракт: на вход строка запроса или объект, на выход только значения из закрытых списков (EXAMS, SUBJECTS, PAGE_EXAM, FROM),
    число задания 1..40 и метки [a-z0-9-]{1,60}. Любая другая строка (теги, пути, управляющие/bidi-символы, длинные значения)
-   в результат не попадает. Повторный параметр (?exam=ege&exam=oge): берётся ПЕРВЫЙ. Подключается до ai-task-paste.js; source в ответе — только ключ FROM или "". */
+   в результат не попадает. Повторный параметр (?exam=ege&exam=oge): берётся ПЕРВЫЙ. Подключается до ai-task-paste.js; source в ответе — только ключ FROM или ""; srcLabel — безопасная метка для текста. */
 (function (root) {
   "use strict";
   var own = Object.prototype.hasOwnProperty;
@@ -69,7 +69,9 @@
     if (pg) { if (!e) e = pg.split("-")[0]; if (!sj) sj = pg.split("-")[1]; }
     if (!e && uc) e = uc[1] ? "oge" : "ege";
     out.task = n; out.exam = e; out.subject = sj;
-    /* source наружу — только метка из закрытого списка FROM (иначе в текст заявки попала бы произвольная строка из ссылки) */
+    /* source — только метка из закрытого списка FROM. Прочие метки (vk, tg…) нужны лишь как текст строки «Источник:» в заявке:
+       srcLabel — та же метка (≤40 знаков), но без разметочных/служебных символов; с ними — пусто */
+    out.srcLabel = /[<>"'`&\\\/=(){}\[\];:%@]/.test(out.source) ? "" : out.source;
     if (!own.call(FROM, out.source)) out.source = "";
     return out;
   }

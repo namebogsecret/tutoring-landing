@@ -165,7 +165,7 @@ class TestPrefill(unittest.TestCase):
         pg = self.open("/ege-physics/?task=7&exam=ege&subject=physics&utm_source=%3Cimg%20src%3Dx%20onerror%3Dwindow.__x%3D1%3E")
         self.assertEqual(pg.evaluate("window.__x"), None)
         self.assertEqual(pg.locator("#task-intake img").count(), 0)
-        self.assertIn("Источник: <img src=x onerror=window.__x=1>", self.body(pg))
+        self.assertNotIn("onerror", self.body(pg))   # разметочная метка в текст заявки не попадает
 
     def test_source_param_oge_physics(self):
         self.check("/oge-physics/?exam=oge&subject=physics&task=7&source=physics",
@@ -189,7 +189,7 @@ class TestPrefill(unittest.TestCase):
         self.assertEqual(pg.evaluate("window.__y"), None)
         self.assertEqual(pg.locator("#task-intake script").count(), 0)
         self.assertEqual(pg.input_value("#task-number"), "7")
-        self.assertIn("Источник: <script>window.__y=1</script>", self.body(pg))
+        self.assertNotIn("window.__y", self.body(pg))   # разметочная метка в текст заявки не попадает
         pg = self.open("/oge-physics/?exam=oge&subject=physics&task=7&source=" + "z" * 500)
         self.assertEqual(pg.input_value("#task-number"), "7")
         self.assertIn("Источник: " + "z" * 40 + "\n", self.body(pg) + "\n")

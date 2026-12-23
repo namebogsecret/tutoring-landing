@@ -477,7 +477,7 @@
         if (lead.task) lp.push("задание " + lead.task);
         if (lead.from) lp.push(lead.from);
         lines.push("Источник: " + lp.join(" \u00b7 "));
-      } else if (pf.task && !en && pf.source) lines.push("Источник: " + pf.source);
+      } else if (pf.task && !en && pf.srcLabel) lines.push("Источник: " + pf.srcLabel);
       return lines.join("\n");
     }
     function withMeta(t) { var mm = ""; try { mm = meta(); encodeURIComponent(mm); } catch (e) {} return mm ? t + "\n\n" + mm : t; }

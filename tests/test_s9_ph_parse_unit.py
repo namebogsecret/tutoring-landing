@@ -195,6 +195,7 @@ def test_junk_in_one_key_keeps_others(R):
         r = ok(R, "junk%d-exam" % i)
         assert r["task"] == 7 and r["subject"] == "physics"
     assert ok(R, "junk0-exam")["exam"] == ""
+    assert ok(R, "junk0-source")["srcLabel"] == ""   # разметочные символы — метки нет
     assert ok(R, "junk0-source")["source"] == ""   # источник наружу только из закрытого списка FROM: разметка не проходит
 
 
@@ -249,7 +250,8 @@ def test_exam_priority(R):
 
 def test_source_vs_utm_source_non_site_label(R):
     assert ok(R, "vk-vs-exam")["source"] == "exam"   # нефирменный source уступает фирменному utm_source
-    assert ok(R, "vk-alone")["source"] == ""   # не наш сайт — источник не предзаполняется
+    assert ok(R, "vk-alone")["source"] == ""   # не наш сайт — source не из FROM
+    assert ok(R, "vk-alone")["srcLabel"] == "vk"   # но метка остаётся текстом строки «Источник:» в заявке
 
 
 def test_subject_exam_lowercased(R):

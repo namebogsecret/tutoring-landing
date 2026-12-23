@@ -45,6 +45,7 @@ def assert_whitelisted(r, q=""):
     assert isinstance(r["task"], int) and 0 <= r["task"] <= 40, (q, r)
     assert r["pgkey"] in PAGES, (q, r)
     assert re.fullmatch(r"[a-z0-9-]{0,60}", r["from"]), (q, r)
+    assert len(r["srcLabel"]) <= 80 and not re.search(r"[<>\"'`&\\/=(){}\[\];:%@]", r["srcLabel"]), (q, r)
     assert r["uexam"] in {"", "ege-physics", "ege-math", "ege-informatics", "oge-physics", "oge-math", "oge-informatics"}, (q, r)
     assert 0 <= r["utask"] <= 40
 
