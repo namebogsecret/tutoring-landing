@@ -1650,7 +1650,7 @@ def _paste_block(a):
     return (f'<div class="paste-block" id="ai-task-paste" data-slug="{a["slug"]}" hidden><h2>{title}</h2><p>{lead}</p>'
             f'<p><textarea class="paste-text" rows="6" maxlength="2000" aria-label="{label}"></textarea></p>'
             f'<p><a class="btn btn-primary btn-lg" data-tutor-src="paste-{a["slug"]}" href="{paste_block_href(a["slug"])}">{cta} →</a></p></div>\n'
-            f'      <script src="/assets/ai-task-paste.js" defer></script>\n      ')
+            f'      <script src="/assets/ph-parse.js" defer></script>\n      <script src="/assets/ai-task-paste.js" defer></script>\n      ')
 
 
 def diag_block_href(slug):

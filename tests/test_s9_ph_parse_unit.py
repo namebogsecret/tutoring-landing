@@ -11,6 +11,7 @@ import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JS = os.path.join(ROOT, "assets", "ai-task-paste.js")
+MOD = os.path.join(ROOT, "assets", "ph-parse.js")
 NODE = shutil.which("node")
 DRIVER = ("const m=require(process.argv[1]);const cases=JSON.parse(require('fs').readFileSync(0,'utf8'));"
           "process.stdout.write(JSON.stringify(cases.map(c=>{try{return {ok:m.parsePh(c.q,c.p,c.t)}}catch(e){return {err:String(e)}}})));")
@@ -194,7 +195,7 @@ def test_junk_in_one_key_keeps_others(R):
         r = ok(R, "junk%d-exam" % i)
         assert r["task"] == 7 and r["subject"] == "physics"
     assert ok(R, "junk0-exam")["exam"] == ""
-    assert ok(R, "junk0-source")["source"] == XSS   # разметка не вырезается: метка инертна, безопасность — в textContent/value
+    assert ok(R, "junk0-source")["source"] == ""   # источник наружу только из закрытого списка FROM: разметка не проходит
 
 
 @pytest.mark.parametrize("v,expect", [("0", 0), ("-1", 0), ("41", 0), ("99", 0), ("1e3", 0), ("7abc", 0), ("007", 0), ("07", 7), ("1.5", 0), ("+7", 0), ("1" * 10000, 0)])
@@ -229,8 +230,8 @@ def test_garbage_source_yields_to_valid_utm_source(R):
     assert ok(R, "garbage-source-valid-utm")["source"] == "physics"
     assert ok(R, "garbage-source-valid-utm-label")["source"] == "calc"
     assert ok(R, "valid-source-wins")["source"] == "exam"
-    assert ok(R, "garbage-both")["source"] == XSS   # нет валидного utm_source: остаётся source как есть
-    assert ok(R, "garbage-source-only")["source"] == XSS
+    assert ok(R, "garbage-both")["source"] == ""   # нет метки сайта-источника: пусто, мусор не пробрасывается
+    assert ok(R, "garbage-source-only")["source"] == ""
 
 
 def test_exam_priority(R):
@@ -247,8 +248,8 @@ def test_exam_priority(R):
 
 
 def test_source_vs_utm_source_non_site_label(R):
-    assert ok(R, "vk-vs-exam")["source"] == "exam"   # фиксируем текущее поведение: нефирменный source уступает фирменному utm_source
-    assert ok(R, "vk-alone")["source"] == "vk"
+    assert ok(R, "vk-vs-exam")["source"] == "exam"   # нефирменный source уступает фирменному utm_source
+    assert ok(R, "vk-alone")["source"] == ""   # не наш сайт — источник не предзаполняется
 
 
 def test_subject_exam_lowercased(R):
@@ -287,7 +288,7 @@ const out=cases.map(c=>{
   const mod={exports:{}};
   const loc={search:c.search,pathname:c.path};
   const form=c.noform?null:{getAttribute:n=>(c.attrs&&n in c.attrs)?c.attrs[n]:null};
-  new Function('module','location',src)(mod,loc);
+  new Function('module','location','require',src)(mod,loc,p=>require(require('path').resolve(require('path').dirname(process.argv[1]),p)));
   return mod.exports.prefill(form);
 });
 process.stdout.write(JSON.stringify(out));

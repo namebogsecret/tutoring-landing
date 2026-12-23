@@ -138,7 +138,7 @@ def _task_intake():
             '        <p class="muted" id="task-long" role="status" hidden></p>\n'
             f'        <p class="muted" id="task-addr">Адрес для заявки: <strong>{TASK_MAIL}</strong>. Если почтовая программа не открылась, скопируйте текст и отправьте его на этот адрес со своей почты: ответ придёт на неё.</p>\n'
             '      </form>\n'
-            '      <script src="/assets/ai-task-paste.js" defer></script>\n')
+            '      <script src="/assets/ph-parse.js" defer></script>\n      <script src="/assets/ai-task-paste.js" defer></script>\n')
 
 
 def render_section():
