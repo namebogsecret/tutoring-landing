@@ -16,7 +16,7 @@ except ImportError:
         sys.exit(0)
     raise
 
-PATH_RE = re.compile(r"/cta-path-(arrival|program|form)-(physics|exam|calc|python)$")
+PATH_RE = re.compile(r"/cta-path-(arrival|program|link|form)-(physics|exam|calc|python)$")
 
 
 class TestPathCounter(unittest.TestCase):
@@ -56,9 +56,18 @@ class TestPathCounter(unittest.TestCase):
         for src in ("physics-home", "physics-hub", "physics"):
             pg, hits, _ = self.open_hits("/ege-physics/?utm_source=physics.podlevskikh.com&exam=ege&source=" + src)
             self.assertEqual(self.paths(hits), ["path-arrival-physics"], src)
-            pg.click("#task-arrival a")
+            pg.click("#task-arrival-program")
             P.S.settle(pg)
             self.assertEqual(self.paths(hits), ["path-arrival-physics", "path-program-physics"], src)
+
+    def test_form_button_counts_path_link_once(self):
+        """24.12: кнопка «Разобрать это задание со мной» → #zayavka даёт path-link-<src> один раз (шаг между приходом и формой)."""
+        pg, hits, _ = self.open_hits("/ege-physics/?exam=ege&subject=physics&task=24&source=physics")
+        for _ in range(3):
+            pg.click("#task-arrival-form")
+            pg.wait_for_timeout(150)
+        self.assertEqual(self.paths(hits), ["path-arrival-physics", "path-link-physics"])
+        self.assertEqual([h for h in hits if "/cta-" in h and not PATH_RE.search(h)], [])
 
     def test_reload_does_not_double_count(self):
         pg, hits, _ = self.open_hits("/ege-physics/?exam=ege&subject=physics&task=24&source=physics")
@@ -69,9 +78,9 @@ class TestPathCounter(unittest.TestCase):
     def test_double_click_program_counts_once_and_site_js_adds_nothing(self):
         pg, hits, _ = self.open_hits("/ege-physics/?exam=ege&subject=physics&task=24&source=physics")
         for _ in range(3):
-            pg.click("#task-arrival a")
+            pg.click("#task-arrival-program")
             pg.wait_for_timeout(200)
-        pg.click("#task-arrival a", button="middle")
+        pg.click("#task-arrival-program", button="middle")
         pg.wait_for_timeout(300)
         self.assertEqual(self.paths(hits), ["path-arrival-physics", "path-program-physics"])  # средняя кнопка открыла вторую вкладку: врезка там не задвоилась
         # ни одного лишнего cta-* (в т.ч. от общего обработчика site.js) на ссылку врезки
@@ -96,7 +105,7 @@ class TestPathCounter(unittest.TestCase):
         pg = ctx.new_page()
         pg.goto(self.base + "/exam-prep-online/?exam=ege&subject=physics&task=24&source=exam")
         P.S.settle(pg)
-        pg.click("#task-arrival a")
+        pg.click("#task-arrival-program")
         pg.wait_for_url("**/ege-physics/#programma")
         P.S.settle(pg)
         pg.fill("#task-intake textarea", "условие")

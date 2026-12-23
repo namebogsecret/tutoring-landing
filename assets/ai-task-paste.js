@@ -403,8 +403,22 @@
       : pf.task
       ? "Вы с разбора " + what + " на " + FROM[pf.source] + ". Помогу с таким заданием лично: форма ниже. "
       : "Вы с " + FROM[pf.source] + (pf.exam ? " (" + EXAMS[pf.exam] + (pf.subject ? " " + SUBJECTS[pf.subject][0] : "") + ")" : "") + ". Помогу с заданиями лично: форма ниже. "));
+    /* главное действие — заявка: на странице с формой (#zayavka) первой стоит кнопка-ссылка к ней вместо слов «форма ниже»
+       (за 14 дней 10 приходов с источников → 0 шагов дальше: «форма ниже» не была действием). Программа — вторым, обычной ссылкой. */
+    if (document.getElementById("zayavka")) {
+      var t0 = box.firstChild;
+      t0.nodeValue = t0.nodeValue.replace(/форма ниже\. $/, "");
+      var f = document.createElement("a");
+      f.href = "#zayavka"; f.id = "task-arrival-form"; f.className = "cta-arrival cta-arrival-form";
+      f.textContent = pf.task ? "Разобрать это задание со мной →" : "Написать репетитору →";
+      box.appendChild(f);
+      f.addEventListener("click", function () { pathEvent("link"); });
+      f.addEventListener("auxclick", function (e) { if (e.button === 1) pathEvent("link"); });
+      box.appendChild(document.createTextNode(" "));
+    }
     if (Object.prototype.hasOwnProperty.call(PROGRAM, key)) {
       var a = document.createElement("a");
+      a.id = "task-arrival-program";
       a.href = (here === key ? "" : "/" + key + "/") + "#programma";
       a.className = "cta-arrival"; /* класс с «cta»: клик попадает в cta30:tutor (rr-funnel, cta_selectors); сессия считается один раз */
       a.textContent = "Программа подготовки по неделям";

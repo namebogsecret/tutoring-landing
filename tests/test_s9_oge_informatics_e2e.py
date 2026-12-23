@@ -76,7 +76,7 @@ class TestOgeInformatics(unittest.TestCase):
         self.assertIn("Источник: python", self.body(pg))
         self.assertIn("Задание: ОГЭ информатика, №16", self.body(pg))
         self.assertIn("Вы с разбора задания 16 ОГЭ по информатике", pg.inner_text("#task-arrival"))
-        self.assertEqual(pg.get_attribute("#task-arrival a", "href"), "/oge-informatics/#programma")
+        self.assertEqual(pg.get_attribute("#task-arrival-program", "href"), "/oge-informatics/#programma")
 
     def test_book_click_event(self):
         pg, hits = self.open(url_of(SUBJ, 14))

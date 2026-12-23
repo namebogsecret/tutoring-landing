@@ -132,7 +132,7 @@ class TestInfPython(unittest.TestCase):
         self.assertEqual(pg.eval_on_selector("#task-exam", "e=>e.options[e.selectedIndex].textContent"), "ЕГЭ информатика")
         note = pg.inner_text("#task-arrival")
         self.assertIn("Вы с python.podlevskikh.com (ЕГЭ информатика)", note)
-        self.assertEqual(pg.get_attribute("#task-arrival a", "href"), "/ege-informatics/#programma")
+        self.assertEqual(pg.get_attribute("#task-arrival-program", "href"), "/ege-informatics/#programma")
         arr = [h for h in hits if "/cta-path-arrival-python" in h]
         self.assertEqual(len(arr), 1, hits)
         pg.fill("#task-intake textarea", "условие")
