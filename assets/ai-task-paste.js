@@ -313,61 +313,18 @@
     return { body: t.slice(0, end) + "\n" + CUT, cut: true };
   }
 
-  /* Предзаполнение формы по параметрам ссылки (physics/calc/exam-сайты): exam=ege|oge, subject=physics|math|informatics,
-     task=1..40, source (приоритет) или utm_source; запасной вариант — utm_content=zadanie-N / oge-zadanie-N. Значения разбираются закрытыми
-     списками и числом, в разметку попадают только через textContent/value. Мусор игнорируется. */
-  var EXAMS = { ege: "ЕГЭ", oge: "ОГЭ" };
-  var SUBJECTS = { physics: ["физика", "по физике"], math: ["математика", "по математике"], informatics: ["информатика", "по информатике"] };
-  var PAGE_EXAM = { "ege-physics": "ege-physics", "ege-math": "ege-math", "ege-informatics": "ege-informatics",
-    "oge-physics": "oge-physics", "oge-math": "oge-math", "oge-informatics": "oge-informatics" };
-  function qparam(name) {
-    var m = new RegExp("[?&]" + name + "=([^&#]*)").exec(location.search || "");
-    if (!m) return "";
-    try { return decodeURIComponent(m[1].replace(/\+/g, " ")).trim(); } catch (e) { return ""; }
-  }
-  function normSource(v) {
-    /* одиночные суррогаты, управляющие и bidi-символы вон; обрезка по кодпоинтам, не по UTF-16 */
-    v = String(v || "").toLowerCase()
-      .replace(/[\ud800-\udbff](?![\udc00-\udfff])|(^|[^\ud800-\udbff])[\udc00-\udfff]/g, "$1")
-      .replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").trim();
-    if (!v) return "";
-    /* метки мест на сайтах-источниках (physics-home, physics-hub, calc-postuplenie…) — тот же сайт: иначе врезка и счётчик пути теряются */
-    if (/^physics([.\-_]|$)/.test(v)) return "physics";
-    if (/^exam([.\-_]|$)/.test(v)) return "exam";
-    if (/^(calc|calculators)([.\-_]|$)|^calc/.test(v)) return "calc";
-    if (/^python([.\-_]|$)/.test(v)) return "python";
-    return Array.from(v).slice(0, 40).join("");
-  }
-  /* Посадочная «задание N» (/oge-physics/zadanie-N/): форма несёт data-exam (ключ PAGE_EXAM) и data-task (номер
-     по умолчанию, если в ссылке нет task и utm_content). Значения атрибутов тоже проходят закрытый список и число. */
+  /* Предзаполнение формы по ссылке: разбор вынесен в assets/ph-parse.js (чистый модуль, window.TpPh): закрытые списки EXAMS/SUBJECTS/
+     PAGE_EXAM/FROM, число 1..40, без DOM. Здесь только чтение адреса и формы. */
+  var Ph = (typeof window !== "undefined" && window.TpPh) || (typeof require === "function" ? require("./ph-parse.js") : null);
+  var EXAMS = Ph ? Ph.EXAMS : {}, SUBJECTS = Ph ? Ph.SUBJECTS : {}, PAGE_EXAM = Ph ? Ph.PAGE_EXAM : {}, FROM = Ph ? Ph.FROM : {};
+  var normSource = Ph ? Ph.normSource : function () { return ""; };
+  var parsePh = Ph ? Ph.parsePh : function () { return { exam: "", subject: "", task: 0, source: "" }; };
   function prefill(form) {
-    var out = { exam: "", subject: "", task: 0, source: normSource(qparam("source")) || normSource(qparam("utm_source")) };
-    var e = qparam("exam").toLowerCase(), sj = qparam("subject").toLowerCase(), t = qparam("task");
-    var uc = /^(oge-)?zadanie-(\d{1,2})$/.exec(qparam("utm_content").toLowerCase());
     var fe = form && form.getAttribute("data-exam") || "", ft = form && form.getAttribute("data-task") || "";
     if (!Object.prototype.hasOwnProperty.call(PAGE_EXAM, fe)) fe = "";
-    if (!/^\d{1,2}$/.test(ft)) ft = "";
-    if (e === "inf") { e = "ege"; sj = "informatics"; }   /* exam=inf — ссылки с python.podlevskikh.com: ЕГЭ информатика */
-    if (!/^\d{1,2}$/.test(t)) t = uc ? uc[2] : "";
-    var n = t ? parseInt(t, 10) : 0;
-    out.utask = n >= 1 && n <= 40 ? n : 0;   /* номер только из ссылки (без номера страницы) — для атрибуции заявки */
-    if ((n < 1 || n > 40) && ft) n = parseInt(ft, 10);   /* мусор или 0 в ссылке — номер страницы */
-    if (n < 1 || n > 40) n = 0;
-    if (!Object.prototype.hasOwnProperty.call(EXAMS, e)) e = "";
-    if (!Object.prototype.hasOwnProperty.call(SUBJECTS, sj)) sj = "";
-    out.uexam = e && sj ? e + "-" + sj : "";
-    out.from = "";
-    ["source", "utm_campaign", "utm_content"].forEach(function (k) {
-      if (!out.from) { var c = qparam(k).toLowerCase(); if (/^[a-z0-9-]{1,60}$/.test(c)) out.from = c; }
-    });
-    /* экзамен: параметр exam > экзамен страницы > экзамен из utm_content (только для страниц без своего) */
     var ps = pathSlug(location.pathname);
-    var pg = Object.prototype.hasOwnProperty.call(PAGE_EXAM, ps) ? PAGE_EXAM[ps] : PAGE_EXAM[fe];
-    out.pgkey = pg || "";
-    if (pg) { if (!e) e = pg.split("-")[0]; if (!sj) sj = pg.split("-")[1]; }
-    if (!e && uc) e = uc[1] ? "oge" : "ege";
-    out.task = n; out.exam = e; out.subject = sj;
-    return out;
+    /* адрес страницы приоритетнее data-exam */
+    return parsePh(location.search || "", Object.prototype.hasOwnProperty.call(PAGE_EXAM, ps) ? ps : fe, ft);
   }
 
   function initPaste(box) {
@@ -429,7 +386,6 @@
 
   /* Врезка «вы с разбора задания N» для пришедших с physics/exam/calc: только textContent, ссылка строится из закрытого
      списка страниц (никакой строки из адреса в href не попадает). Без task или с чужим source — врезки нет. */
-  var FROM = { physics: "physics.podlevskikh.com", exam: "exam.podlevskikh.com", calc: "calc.podlevskikh.com", python: "python.podlevskikh.com" };
   var PROGRAM = { "ege-physics": 1, "ege-math": 1, "ege-informatics": 1, "oge-physics": 1, "oge-math": 1,
     "oge-informatics": 1 };
   function arrivalNote(pf) {
@@ -521,7 +477,7 @@
         if (lead.task) lp.push("задание " + lead.task);
         if (lead.from) lp.push(lead.from);
         lines.push("Источник: " + lp.join(" \u00b7 "));
-      } else if (pf.task && !en && pf.source) lines.push("Источник: " + pf.source);
+      } else if (pf.task && !en && pf.srcLabel) lines.push("Источник: " + pf.srcLabel);
       return lines.join("\n");
     }
     function withMeta(t) { var mm = ""; try { mm = meta(); encodeURIComponent(mm); } catch (e) {} return mm ? t + "\n\n" + mm : t; }
@@ -600,5 +556,9 @@
     var f = document.getElementById("task-intake");
     if (f) initIntake(f);
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+  }
+  /* для node-юнит-тестов (tests/test_s9_ph_parse_unit.py): в браузере module не определён */
+  if (typeof module !== "undefined" && module.exports) module.exports = { parsePh: parsePh, normSource: normSource };
 })();
