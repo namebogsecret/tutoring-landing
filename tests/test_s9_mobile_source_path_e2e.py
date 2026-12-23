@@ -92,6 +92,68 @@ class TestPure(unittest.TestCase):
         self.assertEqual(G.expected_prefill(T + "/x/?exam=zzz&task=99")["exam"], "")
 
 
+class TestLinkSelection(unittest.TestCase):
+    HEAD = T + "/ege-physics/?source=exam&utm_source=exam.podlevskikh.com"
+    EXAM = T + "/ege-physics/?exam=ege&subject=physics&source=exam"
+    TASK = T + "/ege-physics/?exam=ege&subject=physics&task=24&source=exam"
+    UTM = T + "/ege-physics/?utm_source=exam.podlevskikh.com"
+
+    def test_specificity(self):
+        self.assertEqual(G.link_specificity(self.TASK), "task")
+        self.assertEqual(G.link_specificity(self.EXAM), "exam")
+        self.assertEqual(G.link_specificity(self.HEAD), "utm")
+        self.assertEqual(G.link_specificity(T + "/x/?utm_content=zadanie-5&source=calc"), "task")
+
+    def test_task_button_beats_header(self):
+        c = [{"i": 0, "href": self.HEAD}, {"i": 1, "href": self.EXAM}, {"i": 2, "href": self.TASK}]
+        self.assertEqual(G.order_by_specificity(c)[0]["href"], self.TASK)
+
+    def test_only_utm_stays_utm_and_ties_keep_dom_order(self):
+        c = [{"i": 0, "href": self.UTM}, {"i": 1, "href": self.HEAD}]
+        self.assertEqual([x["i"] for x in G.order_by_specificity(c)], [0, 1])
+        self.assertEqual(G.link_specificity(G.order_by_specificity(c)[0]["href"]), "utm")
+
+    def test_judge_fails_on_task_mismatch(self):
+        facts = {"intake": {"visible": True, "taskNumber": "7", "taskExam": "ege-physics", "h3": "Задание 24"},
+                 "lead": {"lead_task": "24", "lead_exam": "ege-physics", "lead_src": "exam"}}
+        p = G.judge_prefill(self.TASK, facts)
+        self.assertTrue(any("номер задания в форме '7', в ph 24" in x for x in p), p)
+        facts["intake"]["taskNumber"] = "24"
+        self.assertEqual(G.judge_prefill(self.TASK, facts), [])
+
+    def test_judge_fails_when_task_field_absent(self):
+        facts = {"intake": None, "zayavka": {"visible": True, "exam": "ege-physics", "options": []}, "lead": {}}
+        self.assertTrue(any("поля номера задания" in x for x in G.judge_prefill(self.TASK, facts)))
+
+
+FIX2 = {
+    "hdrtask": page(btn("%s/ege-physics/?source=exam&utm_source=exam.podlevskikh.com" % T) + btn(GOOD)),
+    "utmonly": page(btn("%s/ege-physics/?source=exam&utm_source=exam.podlevskikh.com" % T)),
+}
+FIXTURES.update({H + k: v for k, v in FIX2.items()})
+
+
+class TestChosenLinkInGate(unittest.TestCase):
+    def test_picks_task_link_and_reports(self):
+        res = run(("hdrtask", "utmonly"), VIEWS[:1])
+        e = {x["page"]: x for x in res["checked"]}
+        a = e[H + "hdrtask"]
+        self.assertEqual(a["chosen_link_specificity"], "task")
+        self.assertEqual(str(a["prefilled_task"]), "24")
+        self.assertEqual(G.P.qs(a["href"]).get("task"), "24")
+        self.assertEqual(problems(res, "hdrtask"), [])
+        self.assertEqual(e[H + "utmonly"]["chosen_link_specificity"], "utm")
+        self.assertIsNone(e[H + "utmonly"]["prefilled_task"])
+
+    def test_task_mismatch_is_fail(self):
+        # tutor-фикстура без предзаполнения номера: ph task=24, поле не заполнено -> FAIL
+        fx = dict(FIXTURES)
+        fx[H + "np2"] = page(btn("%s/ege-physics-np/?%s" % (T, PH)))
+        res = G.run_gate([("exam", H + "np2")], VIEWS[:1], "local", fx, TUTOR_FX, render_wait=0.6)
+        self.assertEqual(res["verdict"], "FAIL")
+        self.assertEqual(res["checked"][0]["chosen_link_specificity"], "task")
+
+
 class TestOfflineGate(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

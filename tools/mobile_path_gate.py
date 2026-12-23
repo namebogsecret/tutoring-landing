@@ -107,6 +107,25 @@ def expected_prefill(href):
     return {"src": P.norm_source(href) or "", "exam": exam, "subject": subj, "task": task}
 
 
+SPEC_RANK = {"task": 0, "exam": 1, "utm": 2}
+
+
+def link_specificity(href):
+    """Насколько ссылка конкретна: task (есть номер задания) > exam (есть экзамен/предмет) > utm (остальной ph). Разбор - expected_prefill."""
+    q = P.qs(href)
+    e = expected_prefill(href)
+    if e["task"]:
+        return "task"
+    if e["exam"] or e["subject"] or q.get("exam") or q.get("subject"):
+        return "exam"
+    return "utm"
+
+
+def order_by_specificity(cands):
+    """ph-ссылки от самой специфичной к менее; при равенстве порядок DOM (sorted стабилен)."""
+    return sorted(cands, key=lambda c: SPEC_RANK[link_specificity(c["href"])])
+
+
 def judge_prefill(href, facts):
     """facts - то, что собрал браузер со страницы tutor (FORM_JS). -> список текстов проблем."""
     exp, probs = expected_prefill(href), []
@@ -114,6 +133,8 @@ def judge_prefill(href, facts):
     if not ((it and it.get("visible")) or (zv and zv.get("visible"))):
         return ["на странице tutor нет видимой формы заявки (#task-intake / #zayavka-form)"]
     key = "%s-%s" % (exp["exam"], exp["subject"]) if exp["exam"] and exp["subject"] else ""
+    if exp["task"] and not (it and it.get("visible")):
+        probs.append("в ph есть task=%d, но поля номера задания (#task-intake/#task-number) в форме нет" % exp["task"])
     if it and not it.get("visible") and (exp["task"] or exp["src"]):
         probs.append("форма #task-intake осталась скрытой: скрипт предзаполнения (ph-parse/ai-task-paste) не сработал")
     if it and it.get("visible"):
@@ -254,7 +275,8 @@ def check_one(browser, run, site, url, view):
     """Один (страница, viewport). -> (entry, gaps, infra)."""
     vname = "%dx%d" % view
     gaps, infra = [], []
-    entry = {"site": site, "page": url, "view": vname, "href": "", "arrived": "", "ok": False}
+    entry = {"site": site, "page": url, "view": vname, "href": "", "arrived": "", "ok": False,
+             "chosen_link_specificity": "", "prefilled_task": None}
     ctx = browser.new_context(viewport={"width": view[0], "height": view[1]}, user_agent=UA, is_mobile=True,
                               has_touch=True, device_scale_factor=2)
     try:
@@ -283,7 +305,7 @@ def check_one(browser, run, site, url, view):
             if any(has_ph(c["href"]) for c in cands) or time.monotonic() >= deadline:
                 break
             pg.wait_for_timeout(400)
-        ph = [c for c in cands if has_ph(c["href"])]
+        ph = order_by_specificity([c for c in cands if has_ph(c["href"])])
         if not cands:
             gaps.append(_gap(site, url, vname, "на странице нет ни одной ссылки на tutor.podlevskikh.com"))
             return entry, gaps, infra
@@ -304,13 +326,14 @@ def check_one(browser, run, site, url, view):
                 break
             pg.wait_for_timeout(400)
             cands = pg.evaluate(CAND_JS)
-            ph = [c for c in cands if has_ph(c["href"])] or ph
+            ph = order_by_specificity([c for c in cands if has_ph(c["href"])]) or ph
         if not target:
             gaps.append(_gap(site, url, vname, "кнопка репетитора не видна/не нажимается на мобильном: ph-ссылок %d, первая: %s (%s)" % (
                 len(ph), why[0] if why else "?", ph[0]["href"][:100])))
             return entry, gaps, infra
         c, r = target
         entry["href"] = c["href"]
+        entry["chosen_link_specificity"] = link_specificity(c["href"])
         before = len(pages)
         pg.touchscreen.tap(r["x"], r["y"])
         arrived = None
@@ -348,6 +371,8 @@ def check_one(browser, run, site, url, view):
             gaps.append(_gap(site, url, vname, "tutor ответил HTTP %s по %s" % (status, arrived.url[:120])))
         else:
             facts = arrived.evaluate(FORM_JS)
+            tn = (facts.get("intake") or {}).get("taskNumber")
+            entry["prefilled_task"] = tn if tn not in (None, "") else None
             # (в) предзаполнение
             gaps += [_gap(site, url, vname, "%s [tutor: %s]" % (p, urllib.parse.urlsplit(arrived.url).path)) for p in judge_prefill(c["href"], facts)]
             # (г) достижимость на мобильном
