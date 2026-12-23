@@ -142,8 +142,9 @@ class TestJsMapping(unittest.TestCase):
     JS = rd("assets", "ai-task-paste.js")
 
     def test_exam_inf_maps_to_ege_informatics(self):
-        self.assertIn('e === "inf"', self.JS)
-        self.assertIn('e = "ege"; sj = "informatics"', self.JS)
+        ph = rd("assets", "ph-parse.js")   # разбор ph вынесен в модуль
+        self.assertIn('e === "inf"', ph)
+        self.assertIn('e = "ege"; sj = "informatics"', ph)
         z = rd("assets", "zayavka.js")
         self.assertIn('v === "inf"', z)
         self.assertIn('v = "ege-informatics"', z)

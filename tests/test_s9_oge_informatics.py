@@ -147,7 +147,7 @@ class TestHub(unittest.TestCase):
         js = rd("assets", "zayavka.js")
         self.assertIn('"oge-informatics": { exam: "oge", subject: "informatics", label: "ОГЭ информатика" }', js)
         pj = rd("assets", "ai-task-paste.js")
-        self.assertRegex(pj, r'PAGE_EXAM = \{[^}]*"oge-informatics": "oge-informatics"')
+        self.assertRegex(rd("assets", "ph-parse.js"), r'PAGE_EXAM = \{[^}]*"oge-informatics": "oge-informatics"')
         self.assertRegex(pj, r'PROGRAM = \{[^}]*"oge-informatics": 1')
         self.assertRegex(pj, r'\n\s*"oge-informatics",?\n')
 
