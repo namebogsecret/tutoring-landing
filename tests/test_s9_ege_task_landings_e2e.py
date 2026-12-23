@@ -81,7 +81,11 @@ class TestEgeTaskLandings(unittest.TestCase):
             for y in list(range(0, h, 500)) + [h]:
                 pg.evaluate("window.scrollTo({top: %d, behavior: 'instant'})" % y)
                 pg.wait_for_timeout(80)
-            pg.wait_for_timeout(500)
+            # IntersectionObserver под нагрузкой (-n 4, load 18) не успевал за фикс. 500 мс (gate3 23.12) — ждём по условию
+            try:
+                pg.wait_for_function("[...document.querySelectorAll('.reveal')].every(e=>e.classList.contains('in'))", timeout=8000)
+            except Exception:
+                pass  # ассерт ниже покажет, какие блоки не раскрылись
             self.assertEqual(pg.evaluate("[...document.querySelectorAll('.reveal')].filter(e=>!e.classList.contains('in')).map(e=>e.className)"), [])
 
     def test_book_click_event(self):
