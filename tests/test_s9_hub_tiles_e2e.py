@@ -4,6 +4,7 @@
 Chromium обязателен (venv ~/.venv/playwright); под системным python3 (deploy.sh) — SKIP с кодом 0."""
 import os
 import sys
+import time
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -56,9 +57,13 @@ class TestHubTiles(unittest.TestCase):
             n = nums[0]
             pg, hits = self.open("/%s/" % subj)
             pg.eval_on_selector('a.task-tile[data-hub-tile="%s-%d"]' % (subj, n), "e=>e.scrollIntoView({block:'center'})")
-            with pg.expect_navigation():
+            # переход проверяем по commit, не по load: под нагрузкой гейта (LA 20+) load целевой страницы > 30 с (флак 23.12)
+            with pg.expect_navigation(wait_until="commit", timeout=60000):
                 pg.click('a.task-tile[data-hub-tile="%s-%d"]' % (subj, n))
             self.assertTrue(pg.url.endswith(url_of(subj, n)), pg.url)
+            end = time.monotonic() + 8
+            while time.monotonic() < end and not [h for h in hits if "/cta-hub-tile-" in h]:
+                pg.wait_for_timeout(100)
             ev = [h for h in hits if "/cta-hub-tile-" in h]
             self.assertEqual(len(ev), 1, (subj, hits))
             self.assertIn("cta-hub-tile-%s-%d" % (subj, n), ev[0])
