@@ -11,6 +11,22 @@ Run:  python3 build.py        → regenerates every content page + sitemap.xml
 The homepage (index.html) is hand-maintained and NOT touched here.
 """
 import json, os, re
+
+
+def write_atomic(path, text):
+    """Пишет файл атомарно (tmp + os.replace) и не трогает его, если содержимое то же.
+    Параллельные читатели (тесты под xdist, nginx) никогда не видят полузаписанный файл."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            if f.read() == text:
+                return False
+    except FileNotFoundError:
+        pass
+    tmp = "%s.tmp-%d" % (path, os.getpid())
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(tmp, path)
+    return True
 from pages_registry import NETWORK_SITES
 
 BASE = "https://tutor.podlevskikh.com"
@@ -432,7 +448,7 @@ def build_page(p):
     out_dir = os.path.join(HERE, p["url"].strip("/"))
     os.makedirs(out_dir, exist_ok=True)
     out = os.path.join(out_dir, "index.html")
-    open(out, "w", encoding="utf-8").write(doc)
+    write_atomic(out, doc)
     return p["url"]
 
 # ── page registry ────────────────────────────────────────────────────────
@@ -564,7 +580,7 @@ def build_source_slugs():
                     lambda m: f"{m[1]}  var SLUGS = [{rows}\n  ];{m[2]}", js, flags=re.S)
     if n != 1:
         raise SystemExit("ai-task-paste.js: не найдены маркеры SLUGS:begin/end")
-    open(path, "w", encoding="utf-8").write(js)
+    write_atomic(path, js)
 
 
 if __name__ == "__main__":
