@@ -330,3 +330,11 @@ html[data-font="grotesk"] .subhero h1 em { font-style: normal; }
   .quiz-exam-grid { display: grid; grid-template-columns: 1fr; }
   .quiz-link { width: 100%; }
 }
+.thanks-quiz { margin: 2em 0; }
+.thanks-quiz[hidden], .thanks-quiz [hidden] { display: none; }
+.tq-list { padding-left: 1.2em; }
+.tq-q { margin: 1em 0; }
+.tq-q fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.tq-q legend { padding: 0; margin-bottom: .4em; }
+.tq-opt { display: inline-block; min-height: 44px; line-height: 44px; margin-right: 1em; }
+.tq-go, .tq-cta { min-height: 44px; }

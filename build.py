@@ -293,7 +293,9 @@ def build_page(p):
         body = body.replace("{{ZADANIYA}}", hub_block(p["url"]))
     if "{{THANKS_EXAMS}}" in body:   # страница /spasibo/ (thanks_page.py)
         from thanks_page import exam_blocks, program_links
+        from thanks_page import quiz_blocks
         body = body.replace("{{THANKS_EXAMS}}", exam_blocks()).replace("{{THANKS_PROGRAMS}}", program_links())
+        body = body.replace("{{THANKS_QUIZ}}", quiz_blocks())
     if "{{QUIZ_WEAK}}" in body:   # интерактив страницы /diagnostika-zadaniy/ (quiz_weak.py)
         from quiz_weak import quiz_block
         body = body.replace("{{QUIZ_WEAK}}", quiz_block())
