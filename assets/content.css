@@ -338,3 +338,7 @@ html[data-font="grotesk"] .subhero h1 em { font-style: normal; }
 .tq-q legend { padding: 0; margin-bottom: .4em; }
 .tq-opt { display: inline-block; min-height: 44px; line-height: 44px; margin-right: 1em; }
 .tq-go, .tq-cta { min-height: 44px; }
+.tq-q legend { display: block; width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.tq-opt { display: inline-block; white-space: normal; }
+.thanks-quiz .btn { max-width: 100%; white-space: normal; text-align: center; line-height: 1.3; padding-top: 10px; padding-bottom: 10px; }
+.tq-list { margin-left: 0; }

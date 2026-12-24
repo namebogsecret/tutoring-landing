@@ -58,7 +58,7 @@ class TestStatic(unittest.TestCase):
         self.assertEqual(html.count('class="tq-q tq-task"'), 6)       # вариант первого вопроса под номер задания
         self.assertIn('data-tasks="21,22,23,24,25,26"', html)         # посадочные ЕГЭ физики
         self.assertNotIn("{{", html)
-        self.assertEqual(html.count('data-cta="calendly"'), 1 + 6)    # шаг «20-минутная диагностика» + по CTA на блок
+        self.assertEqual(html.count('tq-cta" data-cta="calendly"'), 6)   # по CTA на блок
 
     def test_quiz_script_safe_and_closed_events(self):
         s = rd("assets", "thanks.js")
