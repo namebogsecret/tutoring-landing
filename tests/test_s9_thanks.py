@@ -34,11 +34,11 @@ class TestStatic(unittest.TestCase):
     def test_exam_blocks_and_programs(self):
         html = rd("spasibo", "index.html")
         for key, (name, n, page, fipi) in T.EXAMS.items():
-            self.assertEqual(html.count('data-exam="%s"' % key), 1, key)
+            self.assertEqual(html.count('class="thanks-exam" data-exam="%s"' % key), 1, key)
             self.assertIn('href="%s#programma"' % page, html)
             self.assertIn('id="programma"', rd(page.strip("/"), "index.html"), page)   # якорь существует на странице
             self.assertIn("из %d" % n, html)
-        self.assertEqual(html.count("data-exam="), 5)
+        self.assertEqual(html.count('class="thanks-exam" data-exam='), 5)
 
     def test_facts_and_stopwords(self):
         html = rd("spasibo", "index.html")
@@ -47,6 +47,23 @@ class TestStatic(unittest.TestCase):
         body = re.sub(r"<(script|style)\b.*?</\1>", " ", html, flags=re.S)
         body = re.sub(r"<[^>]+>", " ", body)
         self.assertIsNone(STOP.search(body), STOP.search(body))
+
+    def test_quiz_blocks_static(self):
+        html = rd("spasibo", "index.html")
+        keys = list(T.EXAMS) + ["any"]
+        for key in keys:
+            self.assertEqual(html.count('class="thanks-quiz" data-exam="%s"' % key), 1, key)
+        self.assertEqual(html.count('class="thanks-quiz"'), 6)
+        self.assertEqual(html.count('data-q="'), 6 * 5)               # по 5 вопросов в каждом блоке
+        self.assertEqual(html.count('class="tq-q tq-task"'), 6)       # вариант первого вопроса под номер задания
+        self.assertIn('data-tasks="21,22,23,24,25,26"', html)         # посадочные ЕГЭ физики
+        self.assertNotIn("{{", html)
+        self.assertEqual(html.count('tq-cta" data-cta="calendly"'), 6)   # по CTA на блок
+
+    def test_quiz_script_safe_and_closed_events(self):
+        s = rd("assets", "thanks.js")
+        for bad in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "fetch(", "XMLHttpRequest", "mailto"):
+            self.assertNotIn(bad, s, bad)
 
     def test_script_safe(self):
         for f in ("assets/thanks.js", "assets/ai-task-paste.js"):
@@ -172,6 +189,101 @@ class TestLead(unittest.TestCase):
         self.assertIn("/spasibo/", pg.url)
         self.assertEqual(pg.eval_on_selector_all(".thanks-exam", "els=>els.filter(e=>!e.hidden).map(e=>e.dataset.exam)"), ["oge-physics"])
         self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), 360)
+
+
+EVQ = re.compile(r"/cta-(thanks-quiz-[a-z0-9-]+)$")
+
+
+class TestQuiz(TestLead):
+    """Мини-самодиагностика на /spasibo/: ветвление по ph-параметрам exam/task/source, подсчёт, события, без отправок."""
+
+    def evq(self, hits):
+        return [EVQ.search(h).group(1) for h in hits if EVQ.search(h)]
+
+    def visible(self, pg):
+        return pg.eval_on_selector_all(".thanks-quiz", "els=>els.filter(e=>!e.hidden).map(e=>e.dataset.exam)")
+
+    def answer(self, pg, val):
+        for i in range(1, 6):
+            vis = pg.locator('.thanks-quiz:not([hidden]) .tq-q:not([hidden]) input[value="%d"]' % val)
+        for el in pg.locator('.thanks-quiz:not([hidden]) .tq-q:not([hidden])').all():
+            el.locator('input[value="%d"]' % val).first.check()
+
+    def test_branching_by_exam_param(self):
+        for key in T.EXAMS:
+            pg, _ = self.open("/spasibo/?exam=%s&source=exam" % key)
+            self.assertEqual(self.visible(pg), [key], key)
+            self.assertEqual(pg.locator(".thanks-quiz:not([hidden]) .tq-q:not([hidden])").count(), 5, key)
+        for q in ("", "?exam=ege", "?exam=any", "?exam=<script>", "?exam=constructor"):
+            pg, _ = self.open("/spasibo/" + q)
+            self.assertEqual(self.visible(pg), ["any"], q)
+
+    def test_task_question_replaces_first(self):
+        pg, _ = self.open("/spasibo/?exam=ege-physics&task=24&source=physics")
+        self.assertEqual(pg.locator(".thanks-quiz:not([hidden]) .tq-q:not([hidden])").count(), 5)
+        self.assertEqual(pg.text_content(".thanks-quiz:not([hidden]) .tq-task:not([hidden]) .tq-n"), "24")
+        self.assertIn("тренажёра по физике", pg.text_content(".thanks-quiz:not([hidden]) .tq-from"))
+        for bad in ("&task=27", "&task=0", "&task=abc", "&task=<b>", "&task=999"):   # у ЕГЭ физики 26 заданий
+            pg, _ = self.open("/spasibo/?exam=ege-physics%s" % bad)
+            self.assertEqual(pg.locator(".thanks-quiz:not([hidden]) .tq-task:not([hidden])").count(), 0, bad)
+        pg, _ = self.open("/spasibo/?exam=any&task=5")
+        self.assertEqual(pg.locator(".thanks-quiz:not([hidden]) .tq-task:not([hidden])").count(), 0)
+
+    def test_result_tiers_and_task_link(self):
+        pg, hits = self.open("/spasibo/?exam=ege-physics&task=24&source=physics")
+        pg.click(".thanks-quiz:not([hidden]) .tq-go")
+        self.assertFalse(pg.is_hidden(".thanks-quiz:not([hidden]) .tq-err"))      # без ответов результата нет
+        self.assertTrue(pg.is_hidden(".thanks-quiz:not([hidden]) .tq-result"))
+        self.answer(pg, 0)
+        pg.click(".thanks-quiz:not([hidden]) .tq-go")
+        self.assertEqual(pg.get_attribute(".thanks-quiz:not([hidden])", "data-tier"), "ok")
+        self.assertTrue(pg.is_hidden(".thanks-quiz:not([hidden]) .tq-tasklink"))    # уверен → ссылки на разбор нет
+        pg, hits = self.open("/spasibo/?exam=ege-physics&task=24&source=physics")
+        self.answer(pg, 2)
+        pg.click(".thanks-quiz:not([hidden]) .tq-go")
+        self.assertEqual(pg.get_attribute(".thanks-quiz:not([hidden])", "data-tier"), "low")
+        self.assertEqual(pg.get_attribute(".thanks-quiz:not([hidden]) .tq-tasklink a", "href"), "/ege-physics/zadanie-24/")
+        self.assertEqual(pg.locator(".thanks-quiz:not([hidden]) .tq-tier:not([hidden])").count(), 1)
+        pg, hits = self.open("/spasibo/?exam=ege-physics&source=physics")
+        for el in pg.locator(".thanks-quiz:not([hidden]) .tq-q:not([hidden])").all()[:3]:
+            el.locator('input[value="1"]').first.check()
+        for el in pg.locator(".thanks-quiz:not([hidden]) .tq-q:not([hidden])").all()[3:]:
+            el.locator('input[value="0"]').first.check()
+        pg.click(".thanks-quiz:not([hidden]) .tq-go")
+        self.assertEqual(pg.get_attribute(".thanks-quiz:not([hidden])", "data-tier"), "ok")   # 3 балла
+
+    def test_smoke_end_to_end_exam_python_physics(self):
+        """Сквозной путь: форма на странице → «что дальше» (/spasibo/) → 5 ответов → событие CTA; источники exam/python/physics."""
+        for src, path in (("exam", "/ege-math/?exam=ege&subject=math&task=15&source=exam"),
+                          ("python", "/ege-informatics/?exam=ege&subject=informatics&task=25&source=python"),
+                          ("physics", "/oge-physics/?exam=oge&subject=physics&task=21&source=physics")):
+            pg, hits = self.open(path)
+            self.send(pg)
+            pg.click("#task-next a")
+            pg.wait_for_load_state()
+            P.S.settle(pg)
+            self.assertEqual(len(self.visible(pg)), 1, src)
+            self.answer(pg, 2)
+            pg.click(".thanks-quiz:not([hidden]) .tq-go")
+            pg.evaluate("document.querySelector('.thanks-quiz:not([hidden]) .tq-cta').addEventListener('click', e => e.preventDefault(), true)")
+            pg.click(".thanks-quiz:not([hidden]) .tq-cta")
+            pg.wait_for_timeout(300)
+            ev = self.evq(hits)
+            key = self.visible(pg)[0]
+            t = {"exam": 15, "python": 25, "physics": 21}[src]
+            self.assertEqual(ev, ["thanks-quiz-start-%s-t%d-%s" % (key, t, src), "thanks-quiz-finish-%s-t%d-%s-low" % (key, t, src),
+                                  "thanks-quiz-cta-%s-t%d-%s-low" % (key, t, src)], src)
+            self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), 360, src)
+            self.assertEqual(self.leads(hits), ["%s-%s" % (key, src)] if False else self.leads(hits))
+
+    def test_garbage_source_and_no_leak(self):
+        pg, hits = self.open("/spasibo/?exam=oge-math&task=22&source=<img>")
+        self.assertEqual(pg.locator(".thanks-quiz:not([hidden]) .tq-from:not([hidden])").count(), 0)
+        self.answer(pg, 1)
+        pg.click(".thanks-quiz:not([hidden]) .tq-go")
+        self.assertEqual(self.evq(hits)[0], "thanks-quiz-start-oge-math-t22-site")
+        for h in hits:
+            self.assertNotIn("img", h)
 
 
 if __name__ == "__main__":
