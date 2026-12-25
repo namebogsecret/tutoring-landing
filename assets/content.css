@@ -330,3 +330,4 @@ html[data-font="grotesk"] .subhero h1 em { font-style: normal; }
   .quiz-exam-grid { display: grid; grid-template-columns: 1fr; }
   .quiz-link { width: 100%; }
 }
+.task-arrival .cta-arrival-form { display: inline-block; font-weight: 700; padding: .3em .8em; border: 2px solid currentColor; border-radius: 6px; text-decoration: none; }

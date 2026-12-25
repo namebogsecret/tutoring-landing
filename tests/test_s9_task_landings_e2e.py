@@ -83,7 +83,7 @@ class TestTaskLandings(unittest.TestCase):
                 self.assertIn("Задание: %s, №%d" % (LABEL[subj][0], n), body)
                 note = pg.inner_text("#task-arrival")
                 self.assertIn("Вы с разбора задания %d %s" % (n, LABEL[subj][1]), note)
-                self.assertEqual(pg.get_attribute("#task-arrival a", "href"), "/%s/#programma" % subj)
+                self.assertEqual(pg.get_attribute("#task-arrival-program", "href"), "/%s/#programma" % subj)
 
     def test_source_without_task_param_uses_page_number(self):
         pg, _ = self.open(url_of("oge-physics", 20) + "?source=physics")
