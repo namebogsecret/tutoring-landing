@@ -97,13 +97,13 @@ def quiz_blocks():
             f'        <p class="tq-intro">Ответы считаются только в вашем браузере и никуда не отправляются.</p>\n'
             f'        <p class="tq-from" hidden></p>\n'
             f'        <form class="tq-form" onsubmit="return false"><ol class="tq-list">\n          ' + "\n          ".join(li) +
-            f'\n        </ol><button type="button" class="btn btn-primary tq-go">Показать результат</button>'
-            f'<p class="tq-err" hidden>Ответьте на все пять вопросов.</p></form>\n'
-            f'        <div class="tq-result" hidden aria-live="polite" tabindex="-1">\n'
+            '\n        </ol><button type="button" class="btn btn-primary tq-go">Показать результат</button>'
+            '<p class="tq-err" hidden>Ответьте на все пять вопросов.</p></form>\n'
+            '        <div class="tq-result" hidden aria-live="polite" tabindex="-1">\n'
             + "".join(f'          <p class="tq-tier" data-tier="{t}" hidden>{txt}</p>\n' for t, txt in TIERS.items()) +
-            f'          <p class="tq-tasklink" hidden><a href="#">Разбор задания</a></p>\n'
-            f'          <p><a class="btn btn-primary tq-cta" data-cta="calendly" href="#">Обсудить результат на 20-минутной диагностике</a></p>\n'
-            f'        </div>\n      </section>')
+            '          <p class="tq-tasklink" hidden><a href="#">Разбор задания</a></p>\n'
+            '          <p><a class="btn btn-primary tq-cta" data-cta="calendly" href="#">Обсудить результат на 20-минутной диагностике</a></p>\n'
+            '        </div>\n      </section>')
     return "\n      ".join(out)
 
 

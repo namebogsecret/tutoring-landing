@@ -204,8 +204,6 @@ class TestQuiz(TestLead):
         return pg.eval_on_selector_all(".thanks-quiz", "els=>els.filter(e=>!e.hidden).map(e=>e.dataset.exam)")
 
     def answer(self, pg, val):
-        for i in range(1, 6):
-            vis = pg.locator('.thanks-quiz:not([hidden]) .tq-q:not([hidden]) input[value="%d"]' % val)
         for el in pg.locator('.thanks-quiz:not([hidden]) .tq-q:not([hidden])').all():
             el.locator('input[value="%d"]' % val).first.check()
 
