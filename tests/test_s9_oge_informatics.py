@@ -153,7 +153,7 @@ class TestHub(unittest.TestCase):
 
     def test_sitemap_llms_links(self):
         sm, llms = rd("sitemap.xml"), rd("llms.txt")
-        self.assertRegex(sm, r"<loc>%s</loc>\s*<lastmod>2026-12-19</lastmod>" % re.escape(BASE + HUB))
+        self.assertRegex(sm, r"<loc>%s</loc>\s*<lastmod>2026-12-25</lastmod>" % re.escape(BASE + HUB))
         self.assertIn("](%s)" % (BASE + HUB), llms)
         for page in (("index.html",), ("ege-informatics", "index.html"), ("oge-physics", "index.html"),
                      ("oge-math", "index.html")):

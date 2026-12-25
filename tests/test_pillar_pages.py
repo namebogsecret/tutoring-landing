@@ -20,8 +20,8 @@ PAGES = {"/ege-physics/": "ru", "/igcse-physics-0625/": "en",
          "/ap-physics-tutor/": "en", "/ib-physics-tutor/": "en",
          "/ege-math/": "ru", "/oge-math/": "ru"}
 MATH = ("/ege-math/", "/oge-math/")
-LASTMOD = "2026-11-28"  # 28.11: страницы по математике и ссылки на них в футере
-LASTMOD_BY = {"/oge-math/": "2026-12-16"}  # 16.12: блок «Разбор по заданиям» (посадочные задание N)
+LASTMOD = "2026-12-25"  # 25.12: заявка с первого экрана (first_screen.py) на всех страницах экзаменов
+LASTMOD_BY = {}
 
 # Запретные слова/паттерны (регистронезависимо, кроме помеченных (?-i:)).
 FORBIDDEN = [
