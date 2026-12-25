@@ -316,9 +316,20 @@
   /* Предзаполнение формы по ссылке: разбор вынесен в assets/ph-parse.js (чистый модуль, window.TpPh): закрытые списки EXAMS/SUBJECTS/
      PAGE_EXAM/FROM, число 1..40, без DOM. Здесь только чтение адреса и формы. */
   var Ph = (typeof window !== "undefined" && window.TpPh) || (typeof require === "function" ? require("./ph-parse.js") : null);
-  var EXAMS = Ph ? Ph.EXAMS : {}, SUBJECTS = Ph ? Ph.SUBJECTS : {}, PAGE_EXAM = Ph ? Ph.PAGE_EXAM : {}, FROM = Ph ? Ph.FROM : {};
+  var EXAMS = Ph ? Ph.EXAMS : {}, SUBJECTS = Ph ? Ph.SUBJECTS : {}, PAGE_EXAM = Ph ? Ph.PAGE_EXAM : {}, ERRS = Ph && Ph.ERRS ? Ph.ERRS : {}, FROM = Ph ? Ph.FROM : {};
   var normSource = Ph ? Ph.normSource : function () { return ""; };
   var parsePh = Ph ? Ph.parsePh : function () { return { exam: "", subject: "", task: 0, source: "" }; };
+  /* хит «пришли с типом ошибки»: prefill-err-<ключ> и prefill-err-<ключ>-<экзамен>[-<предмет>]; имена только из закрытых списков, раз на загрузку */
+  var errHitDone = false;
+  function errHit(k, pf) {
+    if (errHitDone || !window.pdlCta || !Object.prototype.hasOwnProperty.call(ERRS, k)) return;
+    errHitDone = true;
+    window.pdlCta("prefill-err-" + k);
+    if (Object.prototype.hasOwnProperty.call(EXAMS, pf.exam)) {
+      var sj = Object.prototype.hasOwnProperty.call(SUBJECTS, pf.subject) ? "-" + pf.subject : "";
+      window.pdlCta("prefill-err-" + k + "-" + pf.exam + sj);
+    }
+  }
   function prefill(form) {
     var fe = form && form.getAttribute("data-exam") || "", ft = form && form.getAttribute("data-task") || "";
     if (!Object.prototype.hasOwnProperty.call(PAGE_EXAM, fe)) fe = "";
@@ -403,8 +414,22 @@
       : pf.task
       ? "Вы с разбора " + what + " на " + FROM[pf.source] + ". Помогу с таким заданием лично: форма ниже. "
       : "Вы с " + FROM[pf.source] + (pf.exam ? " (" + EXAMS[pf.exam] + (pf.subject ? " " + SUBJECTS[pf.subject][0] : "") + ")" : "") + ". Помогу с заданиями лично: форма ниже. "));
+    /* главное действие — заявка: на странице с формой (#zayavka) первой стоит кнопка-ссылка к ней вместо слов «форма ниже»
+       (за 14 дней 10 приходов с источников → 0 шагов дальше: «форма ниже» не была действием). Программа — вторым, обычной ссылкой. */
+    if (document.getElementById("zayavka")) {
+      var t0 = box.firstChild;
+      t0.nodeValue = t0.nodeValue.replace(/форма ниже\. $/, "");
+      var f = document.createElement("a");
+      f.href = "#zayavka"; f.id = "task-arrival-form"; f.className = "cta-arrival cta-arrival-form";
+      f.textContent = pf.task ? "Разобрать это задание со мной →" : "Написать репетитору →";
+      box.appendChild(f);
+      f.addEventListener("click", function () { pathEvent("link"); });
+      f.addEventListener("auxclick", function (e) { if (e.button === 1) pathEvent("link"); });
+      box.appendChild(document.createTextNode(" "));
+    }
     if (Object.prototype.hasOwnProperty.call(PROGRAM, key)) {
       var a = document.createElement("a");
+      a.id = "task-arrival-program";
       a.href = (here === key ? "" : "/" + key + "/") + "#programma";
       a.className = "cta-arrival"; /* класс с «cta»: клик попадает в cta30:tutor (rr-funnel, cta_selectors); сессия считается один раз */
       a.textContent = "Программа подготовки по неделям";
@@ -451,6 +476,16 @@
     try { pf = prefill(form); } catch (e) { pf = { task: 0, source: "", exam: "", subject: "" }; }
     try { lead = leadAttrib(pf); } catch (e) {}
     try { leadFields(form, lead); leadForm = form; } catch (e) {}
+    /* тип ошибки из ссылки (закрытый список ERRS в ph-parse.js): скрытое поле err и один хит на загрузку страницы */
+    var errKey = Object.prototype.hasOwnProperty.call(ERRS, pf.err) ? pf.err : "";
+    if (errKey) {
+      try {
+        var ef = form.querySelector('input[name="err"]');
+        if (!ef) { ef = document.createElement("input"); ef.type = "hidden"; ef.name = "err"; form.appendChild(ef); }
+        ef.value = errKey;
+      } catch (e) {}
+      try { errHit(errKey, pf); } catch (e) {}
+    }
     if (!en) { try { pathSrc = lead.src === "site" ? "" : lead.src; arrivalNote(pf); } catch (e) {} }
     /* посадочная «Python»: событие формы различимо — inf-python (внутренний вход) / inf-python-from-<сайт> (внешняя ссылка) */
     if (pathSlug(location.pathname) === "inf-python")
@@ -478,6 +513,7 @@
         if (lead.from) lp.push(lead.from);
         lines.push("Источник: " + lp.join(" \u00b7 "));
       } else if (pf.task && !en && pf.srcLabel) lines.push("Источник: " + pf.srcLabel);
+      if (!en && errKey) lines.push("Тип ошибки: " + ERRS[errKey]);
       return lines.join("\n");
     }
     function withMeta(t) { var mm = ""; try { mm = meta(); encodeURIComponent(mm); } catch (e) {} return mm ? t + "\n\n" + mm : t; }
