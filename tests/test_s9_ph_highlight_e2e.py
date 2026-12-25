@@ -129,8 +129,9 @@ class TestPhHighlightE2E(unittest.TestCase):
         pg.click("#task-arrival-program")
         pg.wait_for_timeout(500)
         self.assertTrue(pg.url.endswith("#ph-week"), pg.url)
-        self.assertTrue(pg.evaluate("(function(){var r=document.getElementById('ph-week').getBoundingClientRect();"
-                                    "return r.bottom>0&&r.top<innerHeight})()"))
+        # прокрутка плавная: ждём результат по условию, а не паузой
+        pg.wait_for_function("(function(){var r=document.getElementById('ph-week').getBoundingClientRect();"
+                             "return r.bottom>0&&r.top<innerHeight})()", timeout=10000)
 
     def neg(self, path, name):
         ctx, hits, _ = self.ctx(MOBILE)

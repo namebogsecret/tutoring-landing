@@ -205,8 +205,9 @@ class TestArrivalNote(TestPrefill):
     def test_note_on_landing_links_to_own_program(self):
         pg = self.open("/ege-physics/?exam=ege&subject=physics&task=24&source=physics")
         self.assertIn("Вы с разбора задания 24 ЕГЭ по физике на physics.podlevskikh.com", pg.inner_text("#task-arrival"))
-        self.assertEqual(pg.get_attribute("#task-arrival-program", "href"), "#programma")
-        self.assertEqual(pg.inner_text("#task-arrival-program"), "Программа подготовки по неделям")
+        # номер задания известен: ph-highlight.js ведёт сразу к неделе программы с этим заданием
+        self.assertEqual(pg.get_attribute("#task-arrival-program", "href"), "#ph-week")
+        self.assertEqual(pg.inner_text("#task-arrival-program"), "Неделя программы с заданием 24")
 
     def test_note_has_primary_form_button_on_landing(self):
         """24.12: за 14 дней 10 приходов → 0 шагов дальше; «форма ниже» заменено кнопкой-ссылкой к #zayavka (первой), Программа — второй."""
@@ -235,7 +236,7 @@ class TestArrivalNote(TestPrefill):
         self.assertIn("Вы с разбора задания 8 ЕГЭ по информатике на python.podlevskikh.com", pg.inner_text("#task-arrival"))
         # cta30:tutor считает сессии с кликом по селектору с «cta» (rr-funnel cta_selectors): ссылка обязана нести класс
         self.assertEqual(pg.get_attribute("#task-arrival-program", "class"), "cta-arrival")
-        self.assertEqual(pg.get_attribute("#task-arrival-program", "href"), "#programma")
+        self.assertEqual(pg.get_attribute("#task-arrival-program", "href"), "#ph-week")
 
     def test_note_without_program_for_unknown_pair(self):
         # 19.12: у пары oge-informatics появилась программа (/oge-informatics/#programma), поэтому «пара без программы»
