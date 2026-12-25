@@ -81,7 +81,9 @@ class TestPhHighlightE2E(unittest.TestCase):
             self.assertEqual(tiles.count(), 1, (name, slug, "подсвечена только плитка N"))
         else:
             self.assertEqual(tiles.count(), 0, (name, slug))
-        cta = pg.locator("#task-arrival a.cta-arrival")
+        # первой во врезке стоит кнопка к форме (cta14), второй — ссылка на неделю программы
+        self.assertEqual(pg.locator("#task-arrival a.cta-arrival").first.get_attribute("href"), "#zayavka", (name, slug))
+        cta = pg.locator("#task-arrival-program")
         self.assertEqual(cta.count(), 1, (name, slug))
         self.assertTrue(cta.first.get_attribute("href").endswith("#ph-week"), (name, cta.first.get_attribute("href")))
         self.assertIn(str(n), cta.first.inner_text(), (name, slug))
@@ -124,7 +126,7 @@ class TestPhHighlightE2E(unittest.TestCase):
     def test_ph_week_link_scrolls_to_highlighted_week(self):
         ctx, hits, _ = self.ctx(MOBILE)
         pg = self.razbor(ctx, hits, "ege-physics", 23, "mobile")
-        pg.click("#task-arrival a.cta-arrival")
+        pg.click("#task-arrival-program")
         pg.wait_for_timeout(500)
         self.assertTrue(pg.url.endswith("#ph-week"), pg.url)
         self.assertTrue(pg.evaluate("(function(){var r=document.getElementById('ph-week').getBoundingClientRect();"
