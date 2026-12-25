@@ -11,7 +11,13 @@ SRC=$(pwd)
 
 python3 build.py
 [ -z "$(git status --porcelain)" ] || { echo "✗ build.py изменил файлы — закоммить пересборку"; git status --short; exit 1; }
-for t in tests/test_*.py; do python3 "$t" >/dev/null || { echo "✗ тест $t"; exit 1; }; done
+# Полный набор уже зелёный в dev-gate ровно на этом SHA и чистом дереве → не гоняем его второй раз
+# (последовательно это 40+ мин). Любой другой ответ (--status ≠ 0, гейта нет) → прогон здесь.
+if "$HOME/.claude/bin/dev-gate.sh" --repo "$SRC" --status >/dev/null 2>&1; then
+  echo "✓ тесты: зелёный dev-gate на $(git rev-parse --short HEAD)"
+else
+  for t in tests/test_*.py; do python3 "$t" >/dev/null || { echo "✗ тест $t"; exit 1; }; done
+fi
 
 SHA=$(git rev-parse --short HEAD)
 WT=$(mktemp -d)
