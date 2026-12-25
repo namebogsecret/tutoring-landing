@@ -87,7 +87,7 @@ PAGES = [
 # ═══════════════════════ PILLAR 1 — IB Physics (EN) ═══════════════════════
 {
   "url": "/ib-physics-tutor/", "lang": "en", "body": "src/ib-physics-tutor.html",
-  "no_cta": True, "lastmod": "2026-11-28",
+  "no_cta": True, "lastmod": "2026-12-25",
   "title": "IB Physics Tutor Online (SL & HL) — Syllabus 2025, 1:1",
   "desc": "Online one-to-one IB Physics SL and HL tutor: five themes, Paper 1A/1B and 2, the scientific investigation and AO1-AO3. MSU physicist, Praxis 200/200.",
   "og_title": "IB Physics Tutor (SL/HL) Online — Vladimir Podlevskikh",
@@ -113,7 +113,7 @@ PAGES = [
 # ═══════════════════════ PILLAR 2 — AP Physics C (EN) ═══════════════════════
 {
   "url": "/ap-physics-tutor/", "lang": "en", "body": "src/ap-physics-tutor.html",
-  "no_cta": True, "lastmod": "2026-11-28",
+  "no_cta": True, "lastmod": "2026-12-25",
   "title": "AP Physics C Tutor Online — Mechanics and E&M, 1:1",
   "desc": "Online 1:1 AP Physics C tutor: Mechanics and Electricity & Magnetism, 42 multiple-choice and 4 free-response questions, calculus. MSU physicist, Praxis 200/200.",
   "og_title": "AP Physics C Tutor (Mechanics, E&M) Online — Vladimir Podlevskikh",
@@ -192,7 +192,7 @@ PAGES = [
 # Цифры формата — из спецификаций КИМ 2027 (doc.fipi.ru, ссылки на страницах).
 {
   "url": "/ege-math/", "lang": "ru", "body": "src/ege-math.html",
-  "no_cta": True, "lastmod": "2026-11-28",
+  "no_cta": True, "lastmod": "2026-12-25",
   "title": "ЕГЭ по математике 2027: база и профиль, репетитор онлайн",
   "desc": "Подготовка к ЕГЭ по математике 2027 онлайн 1:1: база (21 задание) и профиль (19 заданий, 32 балла). Выпускник физфака МГУ, Praxis Mathematics 200/200.",
   "og_title": "Подготовка к ЕГЭ по математике 2027: база и профиль — Владимир Подлевских",
@@ -219,7 +219,7 @@ PAGES = [
 
 {
   "url": "/oge-math/", "lang": "ru", "body": "src/oge-math.html",
-  "no_cta": True, "lastmod": "2026-12-16",
+  "no_cta": True, "lastmod": "2026-12-25",
   "title": "ОГЭ по математике 2027: репетитор онлайн, выпускник МГУ",
   "desc": "Подготовка к ОГЭ по математике 2027 онлайн 1:1: 25 заданий, 31 первичный балл, 235 минут. Выпускник физфака МГУ, Praxis Mathematics 200/200.",
   "og_title": "Подготовка к ОГЭ по математике 2027 онлайн — Владимир Подлевских",
@@ -246,7 +246,7 @@ PAGES = [
 
 {
   "url": "/oge-physics/", "lang": "ru", "body": "src/oge-physics.html",
-  "no_cta": True, "lastmod": "2026-12-16",
+  "no_cta": True, "lastmod": "2026-12-25",
   "title": "ОГЭ по физике 2027 онлайн: репетитор, физик МГУ, 22 задания",
   "desc": "Репетитор по физике для ОГЭ 2027 онлайн 1:1: 22 задания, 39 баллов, 180 минут, калькулятор и линейка. Недельный план подготовки. Физик МГУ, Praxis 200/200.",
   "og_title": "Подготовка к ОГЭ по физике 2027 онлайн — Владимир Подлевских",
@@ -275,7 +275,7 @@ PAGES = [
 
 {
   "url": "/oge-informatics/", "lang": "ru", "body": "src/oge-informatics.html",
-  "no_cta": True, "lastmod": "2026-12-19",
+  "no_cta": True, "lastmod": "2026-12-25",
   "title": "ОГЭ по информатике 2027: репетитор онлайн, выпускник МГУ",
   "desc": "Репетитор ОГЭ по информатике онлайн 1:1: 16 заданий, 21 первичный балл, 150 минут, задания 13–16 на компьютере. Выпускник физфака МГУ, 23 года преподавания.",
   "og_title": "Подготовка к ОГЭ по информатике 2027 онлайн — Владимир Подлевских",
@@ -325,7 +325,7 @@ PAGES = [
 # ═══════════════ PILLAR 4 — Подготовка к ЕГЭ по физике (RU) ═══════════════
 {
   "url": "/ege-physics/", "lang": "ru", "body": "src/ege-physics.html",
-  "no_cta": True, "lastmod": "2026-11-28",
+  "no_cta": True, "lastmod": "2026-12-25",
   "title": "ЕГЭ по физике 2027 онлайн: репетитор, физик МГУ, из любой страны",
   "desc": "Репетитор по физике для ЕГЭ 2027: онлайн 1:1 из любой страны, русский или английский. Структура КИМ (26 заданий, 45 баллов), ДВИ. Физик МГУ, Praxis 200/200.",
   "og_title": "Подготовка к ЕГЭ по физике 2027 онлайн — Владимир Подлевских",
@@ -356,7 +356,7 @@ PAGES = [
 # Цифры формата — из демоверсии/спецификации КИМ ЕГЭ 2027 (exam-topics razbor/ege-inf-2027.json, сверено 30.11.2026).
 {
   "url": "/ege-informatics/", "lang": "ru", "body": "src/ege-informatics.html",
-  "no_cta": True, "lastmod": "2026-12-03",
+  "no_cta": True, "lastmod": "2026-12-25",
   "title": "Репетитор по информатике, ЕГЭ 2027: 27 заданий, онлайн 1:1",
   "desc": "Репетитор по информатике для ЕГЭ 2027 онлайн 1:1: 27 заданий, 29 баллов, 235 минут, экзамен на компьютере. Разбор на Python. Выпускник физфака МГУ.",
   "og_title": "Репетитор по информатике для ЕГЭ 2027 онлайн — Владимир Подлевских",
@@ -388,7 +388,7 @@ PAGES = [
 # ═══════════════ PILLAR 5 — Cambridge IGCSE Physics 0625 (EN) ═══════════════
 {
   "url": "/igcse-physics-0625/", "lang": "en", "body": "src/igcse-physics-0625.html",
-  "no_cta": True, "lastmod": "2026-11-28",
+  "no_cta": True, "lastmod": "2026-12-25",
   "title": "IGCSE Physics 0625 Tutor Online — Russian or English, 1:1",
   "desc": "Russian-speaking Cambridge IGCSE Physics 0625 tutor, online 1:1 (репетитор на русском или English): Core vs Extended, Paper 1-6. MSU physicist, Praxis 200/200.",
   "og_title": "IGCSE Physics 0625 Tutor Online — Vladimir Podlevskikh",

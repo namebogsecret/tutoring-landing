@@ -3,6 +3,7 @@
   <div class="wrap">
     <p class="eyebrow reveal">ЕГЭ по математике · КИМ 2027</p>
     <h1 class="reveal">Подготовка к ЕГЭ по математике онлайн: <em>база и профиль</em>.</h1>
+    {{FIRST_SCREEN}}
     <p class="lead reveal">Vladimir Podlevskikh (Владимир Подлевских) — выпускник физического факультета МГУ, Praxis Mathematics 200/200 — готовит к ЕГЭ по математике базового и профильного уровней. Занятия идут онлайн, один на один, на русском или английском языке.</p>
     <p class="reveal"><a class="btn btn-primary btn-lg tap44" id="zayavka-open" href="#zayavka">Оставить заявку →</a></p>
     <div class="subhero-meta reveal">
@@ -18,7 +19,7 @@
 <section class="section zayavka-sec" id="zayavka" data-exam="ege-math">
   <div class="wrap">
     <h2>Заявка репетитору</h2>
-    <p>Выберите экзамен, скажите, кто вы, и оставьте email. Я напишу вам и договорюсь о первом занятии (или напишите на <strong>vladimir@podlevskikh.com</strong>).</p>
+    <p>Выберите экзамен, скажите, кто вы, и оставьте контакт: Telegram, телефон или email. Я напишу вам и договорюсь о первом занятии (или напишите на <strong>vladimir@podlevskikh.com</strong>).</p>
     <form class="zayavka-form" id="zayavka-form" novalidate hidden>
       <p><label for="zv-exam">Экзамен</label>
         <select id="zv-exam" name="exam">
@@ -33,9 +34,9 @@
             <option value="ученик">ученик</option>
             <option value="родитель">родитель</option>
         </select></p>
-      <p><label for="zv-email">Email</label>
-        <input id="zv-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" placeholder="name@example.com" /></p>
-      <p class="zv-consent"><label><input id="zv-consent" name="consent" type="checkbox" /> Согласен(на), чтобы мой email хранился для ответа по заявке; рассылок нет</label></p>
+      <p><label for="zv-email">Telegram, телефон или email</label>
+        <input id="zv-email" name="contact" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="200" placeholder="@имя, +7… или name@example.com" /></p>
+      <p class="zv-consent"><label><input id="zv-consent" name="consent" type="checkbox" /> Согласен(на), чтобы мой контакт хранился для ответа по заявке; рассылок нет</label></p>
       <p><button type="submit" class="btn btn-primary btn-lg tap44" id="zv-send">Отправить заявку</button></p>
       <p class="muted" id="zv-msg" role="status" aria-live="polite" hidden></p>
     </form>

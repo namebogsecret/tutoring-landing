@@ -16,7 +16,7 @@ from pages_registry import NETWORK_SITES
 BASE = "https://tutor.podlevskikh.com"
 HERE = os.path.dirname(os.path.abspath(__file__))
 TODAY = "2026-11-07"
-HOME_LASTMOD = "2026-11-28"   # index.html ведётся руками; дата его последней правки
+HOME_LASTMOD = "2026-12-25"   # index.html ведётся руками; дата его последней правки
 
 EN_METHOD = "/en/physics-tutor-online/#kak"   # «How lessons work» на EN-странице репетитора
 
@@ -291,6 +291,9 @@ def build_page(p):
     if "{{ZADANIYA}}" in body:   # блок «Разбор по заданиям» на хабах ОГЭ и ЕГЭ (task_pages.py)
         from task_pages import hub_block
         body = body.replace("{{ZADANIYA}}", hub_block(p["url"]))
+    if "{{FIRST_SCREEN}}" in body:   # заявка с первого экрана, сразу после h1 (first_screen.py)
+        from first_screen import first_screen
+        body = body.replace("{{FIRST_SCREEN}}", first_screen(p["url"].strip("/"), p["lang"]))
     if "{{THANKS_EXAMS}}" in body:   # страница /spasibo/ (thanks_page.py)
         from thanks_page import exam_blocks, program_links
         from thanks_page import quiz_blocks
