@@ -126,7 +126,7 @@ class TestPhHighlightE2E(unittest.TestCase):
     def test_ph_week_link_scrolls_to_highlighted_week(self):
         ctx, hits, _ = self.ctx(MOBILE)
         pg = self.razbor(ctx, hits, "ege-physics", 23, "mobile")
-        pg.click("#task-arrival a.cta-arrival")
+        pg.click("#task-arrival-program")
         pg.wait_for_timeout(500)
         self.assertTrue(pg.url.endswith("#ph-week"), pg.url)
         self.assertTrue(pg.evaluate("(function(){var r=document.getElementById('ph-week').getBoundingClientRect();"
