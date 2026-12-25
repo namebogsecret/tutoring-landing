@@ -100,6 +100,12 @@ class TestExamHub(unittest.TestCase):
         self.assertEqual(s.get("utm_campaign"), ["s9"])
         self.assertNotIn("task", s)
         self.assertNotIn("foo", s)
+        # событие уходит асинхронно (beacon перед навигацией): ждём по условию, не фиксированной паузой —
+        # под -n 4 и нагрузкой хит не успевал за settle (флак gate1 23.12)
+        waited = 0
+        while not any("/cta-exam-hub-" in h for h in hits) and waited < 8000:
+            pg.wait_for_timeout(100)
+            waited += 100
         ev = [h for h in hits if "/cta-exam-hub-" in h]
         self.assertEqual(len(ev), 1, hits)
         self.assertIn("cta-exam-hub-oge-math", ev[0])

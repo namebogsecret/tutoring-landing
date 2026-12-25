@@ -90,13 +90,21 @@ class TestLeadAttrib(unittest.TestCase):
         pg.click("#task-mail")
         pg.wait_for_timeout(400)
 
+    def wait_leads(self, pg, hits, n=1, timeout_ms=8000):
+        """Событие уходит асинхронно; фиксированные 400 мс под нагрузкой сервера не хватало (main был красный 23.12)."""
+        waited = 0
+        while len(self.leads(hits)) < n and waited < timeout_ms:
+            pg.wait_for_timeout(100)
+            waited += 100
+        return self.leads(hits)
+
     def test_each_source_site(self):
         for path, src, exam, task, frm, event, line in CASES:
             ctx, hits = self.ctx()
             pg, _ = self.open(ctx, path)
             self.assertEqual(self.fields(pg), {"lead_src": src, "lead_exam": exam, "lead_task": task, "lead_from": frm}, path)
             self.send(pg)
-            self.assertEqual(self.leads(hits), [event], path)
+            self.assertEqual(self.wait_leads(pg, hits), [event], path)
             self.assertIn(line, self.body(pg), path)
             ext = pg.evaluate("window.__ext")
             self.assertEqual(len(ext), 1, path)
@@ -116,7 +124,7 @@ class TestLeadAttrib(unittest.TestCase):
         self.assertTrue(any("/cta-book-task-intake-copy-" in h for h in hits))
         self.assertIn("physics.podlevskikh.com", pg.evaluate("navigator.clipboard.readText()"))
         self.send(pg)
-        self.assertEqual(len(self.leads(hits)), 1)
+        self.assertEqual(len(self.wait_leads(pg, hits)), 1)
 
     def test_first_touch_survives_other_tutor_page(self):
         ctx, hits = self.ctx()
@@ -125,7 +133,7 @@ class TestLeadAttrib(unittest.TestCase):
         self.assertEqual(self.fields(pg), {"lead_src": "physics", "lead_exam": "ege-physics", "lead_task": "24",
                                            "lead_from": "physics-common-mistake"})
         self.send(pg)
-        self.assertEqual(self.leads(hits), ["lead-physics-ege-physics-z24"])
+        self.assertEqual(self.wait_leads(pg, hits), ["lead-physics-ege-physics-z24"])
         self.assertIn("Источник: physics.podlevskikh.com", self.body(pg))
 
     def test_fresh_params_beat_stored(self):
@@ -143,7 +151,7 @@ class TestLeadAttrib(unittest.TestCase):
         pg, _ = self.open(ctx, "/ege-math/")
         self.assertEqual(self.fields(pg), {"lead_src": "site", "lead_exam": "ege-math", "lead_task": "", "lead_from": ""})
         self.send(pg)
-        self.assertEqual(self.leads(hits), ["lead-site-ege-math"])
+        self.assertEqual(self.wait_leads(pg, hits), ["lead-site-ege-math"])
         self.assertNotIn("Источник", self.body(pg))
 
     def test_no_source_is_site(self):
@@ -151,7 +159,7 @@ class TestLeadAttrib(unittest.TestCase):
         pg, _ = self.open(ctx, "/exam-prep-online/")
         self.assertEqual(self.fields(pg), {"lead_src": "site", "lead_exam": "any", "lead_task": "", "lead_from": ""})
         self.send(pg)
-        self.assertEqual(self.leads(hits), ["lead-site-any"])
+        self.assertEqual(self.wait_leads(pg, hits), ["lead-site-any"])
 
     def test_garbage_is_cut(self):
         bad = "%3Cscript%3Ewindow.__z%3D1%3C%2Fscript%3E"
@@ -167,7 +175,7 @@ class TestLeadAttrib(unittest.TestCase):
             self.assertEqual(f["lead_exam"], "ege-physics", q)
             self.assertIsNone(pg.evaluate("window.__z"), q)
             self.send(pg)
-            ev = self.leads(hits)
+            ev = self.wait_leads(pg, hits)
             self.assertEqual(len(ev), 1, q)
             self.assertRegex(ev[0], r"^lead-[a-z0-9-]+$")
             self.assertEqual(errs, [], q)

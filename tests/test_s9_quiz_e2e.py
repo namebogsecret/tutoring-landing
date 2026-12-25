@@ -135,6 +135,12 @@ class TestQuizE2E(unittest.TestCase):
         self.answer(pg, "ege-physics", [1, 1])        # меняем уже отвеченные
         pg.click('label.quiz-exam-opt:has(input[value="ege-math"])')
         self.answer(pg, "ege-math", [0])
+        for _ in range(80):        # событие асинхронное: ждём по условию, а не фиксированно (флак гейта 23.12 под -n 4)
+            ev = self.events(hits)
+            if "cta-quiz-weak-start-ege-physics" in ev and "cta-quiz-weak-start-ege-math" in ev:
+                break
+            pg.wait_for_timeout(100)
+        pg.wait_for_timeout(300)   # окно, в котором проявился бы ДУБЛЬ старта
         ev = self.events(hits)
         self.assertEqual(ev.count("cta-quiz-weak-start-ege-physics"), 1, ev)
         self.assertEqual(ev.count("cta-quiz-weak-start-ege-math"), 1, ev)
@@ -166,7 +172,12 @@ class TestQuizE2E(unittest.TestCase):
             pg.wait_for_url(lambda u: "source=quiz" in u and "/diagnostika" not in u, wait_until="domcontentloaded", timeout=90000)
             pg.wait_for_selector("#task-number", state="attached", timeout=90000)
             P.S.settle(pg)
-            self.assertIn("cta-to-tutor-quiz-%s-%d" % (code, n), self.events(hits))
+            want = "cta-to-tutor-quiz-%s-%d" % (code, n)
+            for _ in range(80):    # событие клика асинхронное — ждём по условию (флак gate4 23.12 под -n 4)
+                if want in self.events(hits):
+                    break
+                pg.wait_for_timeout(100)
+            self.assertIn(want, self.events(hits))
             self.assertEqual(pg.errs, [], code)
             self.assertEqual(pg.input_value("#task-number"), str(n), code)
             self.assertEqual(pg.eval_on_selector("#task-exam", "e=>e.options[e.selectedIndex].textContent"), LABEL[code], code)

@@ -35,6 +35,9 @@ _cache = {}
 
 
 def _static(url):
+    if url not in _cache and "hermetic_net" in sys.modules and sys.modules["hermetic_net"].ACTIVE:
+        got = sys.modules["hermetic_net"].cached(url)      # тесты: из дискового кэша, сеть максимум раз на URL
+        _cache[url] = got[0] if got else b""
     if url not in _cache:
         with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=20) as r:
             _cache[url] = r.read()
@@ -55,7 +58,7 @@ def context(browser, base, hits, init=""):
             hits.append(p[0] if p else u.path)
             return rt.fulfill(status=200, body="", headers={"Access-Control-Allow-Origin": "*"})
         if u.hostname in (host, "fonts.googleapis.com", "fonts.gstatic.com"):
-            return rt.continue_()
+            return rt.fallback()        # под pytest шрифты отдаёт tools/hermetic_net.py из кэша, иначе — сеть как есть
         return rt.abort()
 
     ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=base)

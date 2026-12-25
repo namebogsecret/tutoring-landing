@@ -54,7 +54,7 @@ class TestE2EPath(unittest.TestCase):
                     hits.append(p[0] if p else u.path)
                     return rt.fulfill(status=200, body="", headers={"Access-Control-Allow-Origin": "*"})
                 if u.hostname in (host, "fonts.googleapis.com", "fonts.gstatic.com"):
-                    return rt.continue_()
+                    return rt.fallback()   # шрифты — через tools/hermetic_net.py (кэш), не в сеть
                 return rt.abort()
             ctx.route("**/*", route)
             ctx.add_init_script(S.STUB)
