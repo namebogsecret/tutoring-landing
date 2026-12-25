@@ -74,7 +74,7 @@
   /* Вставка из мессенджера: невидимые символы прочь, типографские пробелы и дефисы в ASCII (как _PASTE сервера);
      у email — без знака препинания в конце (автоточка клавиатуры) */
   function cleanContact(v) {
-    v = v.replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g, "").replace(/[\u2000-\u200a\u202f]/g, " ")
+    v = v.replace(/[\u200b-\u200f\u202a-\u202e\ufeff]|(?!\u205f)[\u205f-\u206f]/g, "").replace(/[\u2000-\u200a\u202f]/g, " ")
       .replace(/[\u2010-\u2015\u2212]/g, "-").replace(/^\s+|\s+$/g, "");
     return v.indexOf("@") > 0 ? v.replace(/[.,;]+$/, "") : v;
   }
