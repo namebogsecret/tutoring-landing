@@ -41,7 +41,7 @@
   }
 
   function relink(n) {
-    var a = root.document.querySelector("#task-arrival a.cta-arrival");
+    var a = root.document.getElementById("task-arrival-program");
     var href = a && a.getAttribute("href");
     if (!a || !href || !/#programma$/.test(href) || !root.document.getElementById("ph-week")) return false;
     a.setAttribute("href", "#ph-week");

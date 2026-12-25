@@ -81,7 +81,9 @@ class TestPhHighlightE2E(unittest.TestCase):
             self.assertEqual(tiles.count(), 1, (name, slug, "подсвечена только плитка N"))
         else:
             self.assertEqual(tiles.count(), 0, (name, slug))
-        cta = pg.locator("#task-arrival a.cta-arrival")
+        # первой во врезке стоит кнопка к форме (cta14), второй — ссылка на неделю программы
+        self.assertEqual(pg.locator("#task-arrival a.cta-arrival").first.get_attribute("href"), "#zayavka", (name, slug))
+        cta = pg.locator("#task-arrival-program")
         self.assertEqual(cta.count(), 1, (name, slug))
         self.assertTrue(cta.first.get_attribute("href").endswith("#ph-week"), (name, cta.first.get_attribute("href")))
         self.assertIn(str(n), cta.first.inner_text(), (name, slug))
