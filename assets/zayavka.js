@@ -71,15 +71,25 @@
   /* хвост событий мессенджеров первого экрана (site.js и встроенная аналитика index.html): -from-<src>[-z<N>] */
   function zTail() { var n = taskNo(); return n >= 1 && n <= 40 ? "-z" + n : ""; }
   window.pdlPathTail = function () { var pa = pathAttr(); return pa ? "-from-" + pa.src + zTail() : ""; };
+  /* Вставка из мессенджера: невидимые символы прочь, типографские пробелы и дефисы в ASCII (как _PASTE сервера);
+     у email — без знака препинания в конце (автоточка клавиатуры) */
+  function cleanContact(v) {
+    v = v.replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g, "").replace(/[\u2000-\u200a\u202f]/g, " ")
+      .replace(/[\u2010-\u2015\u2212]/g, "-").replace(/^\s+|\s+$/g, "");
+    return v.indexOf("@") > 0 ? v.replace(/[.,;]+$/, "") : v;
+  }
   /* Вид контакта по правилам сервера (exam-base, parse_contact): "email" | "tg" | "tel" | "" (не распознан) */
   function contactKind(v) {
-    if (v.indexOf("@") > 0) return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? "email" : "";
+    if (v.indexOf("@") > 0) {
+      return /^[a-z0-9!#$%&'*+\/=?^_`{|}~.\-]{1,64}@(?:[a-z0-9](?:[a-z0-9\-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(v) &&
+        !/^\.|\.\.|\.@/.test(v) ? "email" : "";
+    }
     if (!v || v.length > 100 || /[\u0000-\u001f\u007f-\u009f\ud800-\udfff]/.test(v)) return "";
     if (/^(?:@|tg:)?[a-z][a-z0-9_]{3,31}$/i.test(v)) return "tg";
     if (/^(?:https?:\/\/)?(?:t|telegram)\.me\/[a-z][a-z0-9_]{3,31}\/?(?:\?.*)?$/i.test(v)) {
       return /\.me\/joinchat(?:[\/?]|$)/i.test(v) ? "" : "tg";
     }
-    v = v.replace(/^tel:(?=\+)/i, "");
+    if (/^tel:\+[1-9][0-9]{9,14}$/i.test(v)) return "tel";
     if (!/^\+?[0-9 \u00a0().\-]+$/.test(v)) return "";
     var d = v.replace(/[^0-9]/g, "");
     if (v.charAt(0) === "+") return /^[1-9][0-9]{9,14}$/.test(d) ? "tel" : "";
@@ -141,7 +151,7 @@
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       if (busy) return;
-      var w = o.who(), sec = o.sec, addr = (o.field.value || "").replace(/^\s+|\s+$/g, ""), kind = contactKind(addr);
+      var w = o.who(), sec = o.sec, addr = cleanContact(o.field.value || ""), kind = contactKind(addr);
       if (!kind) { say(o.T.bad); o.field.focus(); return; }
       if (!o.consent.checked) { say(o.T.consent); return; }
       var body = kind === "email" ? { email: addr, consent: true, source_site: sourceSite(sec) }

@@ -32,9 +32,9 @@ def first_screen(slug, lang=None):
       <form id="zq-form" novalidate>
         <label class="fs-label" for="zq-contact">{t['label']}</label>
         <input id="zq-contact" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="100" />
+        <div class="fs-msg" id="zq-msg" role="status" aria-live="polite" hidden></div>
         <label class="fs-consent" for="zq-consent"><input id="zq-consent" type="checkbox" /> <span>{t['consent']}</span></label>
         <button type="submit" class="btn btn-primary" id="zq-send" disabled>{t['send']}</button>
-        <div class="fs-msg" id="zq-msg" role="status" aria-live="polite" hidden></div>
       </form>
       <div class="fs-done" id="zq-done" role="status" hidden></div>
       <div class="fs-or">{t['or']}</div>

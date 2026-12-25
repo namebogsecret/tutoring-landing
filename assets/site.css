@@ -461,6 +461,8 @@ html[data-font="grotesk"] .book h2 em { font-style: normal; }
 .fs-lead .fs-done { padding: 8px 0; color: var(--ink); font-size: 17px; font-weight: 600; }
 .fs-lead .fs-or { margin: 10px 0 6px; color: var(--muted); font-size: 13.5px; }
 .fs-lead .fs-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hero-copy { min-width: 0; }
+.hero-actions .btn { max-width: 100%; white-space: normal; }
 .fs-lead + .lead, .fs-lead + .task-arrival { margin-top: 22px; }
 
 /* =========================================================================
