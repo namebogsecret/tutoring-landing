@@ -1,4 +1,5 @@
-/* Заявка репетитору (#zayavka): POST на хранилище заявок, ES5, без зависимостей. */
+/* Заявка репетитору: форма #zayavka и быстрая форма первого экрана #fs-lead (first_screen.py). POST на хранилище
+   заявок, ES5, без зависимостей. Контакт человека уходит только в тело POST: ни в события, ни в URL, ни в localStorage. */
 (function () {
   "use strict";
   var LEAD_URL = "https://exam.podlevskikh.com/lead";
@@ -10,6 +11,29 @@
     "oge-physics": { exam: "oge", subject: "physics", label: "ОГЭ физика" },
     "oge-math": { exam: "oge", subject: "math", label: "ОГЭ математика" },
     "oge-informatics": { exam: "oge", subject: "informatics", label: "ОГЭ информатика" }
+  };
+  /* страницы без записи в EXAMS, где стоит быстрая форма; на главной экзамен неизвестен и не отправляется */
+  var QUICK = {
+    "home": {},
+    "ib-physics-tutor": { exam: "ib", subject: "physics", label: "IB Physics" },
+    "ap-physics-tutor": { exam: "ap", subject: "physics", label: "AP Physics" },
+    "igcse-physics-0625": { exam: "igcse", subject: "physics", label: "IGCSE Physics" }
+  };
+  var RU = {
+    bad: "Укажите @имя в Telegram, телефон с кодом страны (+7\u2026) или email.",
+    consent: "Нужно согласие на хранение контакта, иначе я не смогу ответить на заявку.",
+    fail: "Не удалось отправить заявку. Напишите мне в Telegram или WhatsApp: кнопки ниже.",
+    tg: "Заявка принята. Я напишу вам в Telegram.",
+    tel: "Заявка принята. Я напишу или позвоню по этому номеру.",
+    email: "Заявка принята. Я напишу на этот email."
+  };
+  var EN = {
+    bad: "Enter your Telegram @name, a phone number with the country code (+44\u2026) or an email.",
+    consent: "Please agree to your contact being stored, otherwise I cannot reply to the request.",
+    fail: "The request was not sent. Message me on Telegram or WhatsApp: the buttons are below.",
+    tg: "Request received. I will message you on Telegram.",
+    tel: "Request received. I will message or call you on this number.",
+    email: "Request received. I will write to this email."
   };
   function cta(name) { try { if (typeof window.pdlCta === "function") window.pdlCta(name); } catch (e) {} }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
@@ -31,19 +55,49 @@
       return { src: m[0], exam: has(EXAMS, m[2]) ? m[2] : "", task: n >= 1 && n <= 40 ? n : 0 };
     } catch (e) { return null; }
   }
-  function taskNo() {
+  function urlTask() {
     var v = qs("task"), m;
     if (!/^[0-9]{1,2}$/.test(v)) {
       m = /^(?:zadanie|task)-([0-9]{1,2})$/.exec(qs("utm_content"));
       v = m ? m[1] : "";
     }
     var n = v ? parseInt(v, 10) : 0;
-    if (!(n >= 1 && n <= 99)) { var pa = pathAttr(); n = pa ? pa.task : 0; }
     return n >= 1 && n <= 99 ? n : 0;
   }
+  function taskNo() {
+    var n = urlTask(), pa = n ? null : pathAttr();
+    return pa ? pa.task : n;
+  }
+  /* хвост событий мессенджеров первого экрана (site.js и встроенная аналитика index.html): -from-<src>[-z<N>] */
+  function zTail() { var n = taskNo(); return n >= 1 && n <= 40 ? "-z" + n : ""; }
+  window.pdlPathTail = function () { var pa = pathAttr(); return pa ? "-from-" + pa.src + zTail() : ""; };
+  /* Вставка из мессенджера: невидимые символы прочь, типографские пробелы и дефисы в ASCII (как _PASTE сервера);
+     у email — без знака препинания в конце (автоточка клавиатуры) */
+  function cleanContact(v) {
+    v = v.replace(/[\u200b-\u200f\u202a-\u202e\ufeff]|(?!\u205f)[\u205f-\u206f]/g, "").replace(/[\u2000-\u200a\u202f]/g, " ")
+      .replace(/[\u2010-\u2015\u2212]/g, "-").replace(/^\s+|\s+$/g, "");
+    return v.indexOf("@") > 0 ? v.replace(/[.,;]+$/, "") : v;
+  }
+  /* Вид контакта по правилам сервера (exam-base, parse_contact): "email" | "tg" | "tel" | "" (не распознан) */
+  function contactKind(v) {
+    if (v.indexOf("@") > 0) {
+      return /^[a-z0-9!#$%&'*+\/=?^_`{|}~.\-]{1,64}@(?:[a-z0-9](?:[a-z0-9\-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(v) &&
+        !/^\.|\.\.|\.@/.test(v) ? "email" : "";
+    }
+    if (!v || v.length > 100 || /[\u0000-\u001f\u007f-\u009f\ud800-\udfff]/.test(v)) return "";
+    if (/^(?:@|tg:)?[a-z][a-z0-9_]{3,31}$/i.test(v)) return "tg";
+    if (/^(?:https?:\/\/)?(?:t|telegram)\.me\/[a-z][a-z0-9_]{3,31}\/?(?:\?.*)?$/i.test(v)) {
+      return /\.me\/joinchat(?:[\/?]|$)/i.test(v) ? "" : "tg";
+    }
+    if (/^tel:\+[1-9][0-9]{9,14}$/i.test(v)) return "tel";
+    if (!/^\+?[0-9 \u00a0().\-]+$/.test(v)) return "";
+    var d = v.replace(/[^0-9]/g, "");
+    if (v.charAt(0) === "+") return /^[1-9][0-9]{9,14}$/.test(d) ? "tel" : "";
+    return /^00[1-9][0-9]{9,14}$/.test(d) || /^[78][0-9]{10}$/.test(d) ? "tel" : "";
+  }
   function sourceSite(sec) {
-    var page = sec.getAttribute("data-exam") || "";
-    if (!has(EXAMS, page)) {
+    var page = sec.getAttribute("data-exam") || sec.getAttribute("data-page") || "";
+    if (!has(EXAMS, page) && !has(QUICK, page)) {
       page = ((location.pathname || "").split("/")[1] || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
       if (!page) page = "home";
     }
@@ -79,17 +133,10 @@
     if (v === "inf") v = "ege-informatics";   /* exam=inf — ссылки с python.podlevskikh.com */
     return has(EXAMS, v) ? v : "";
   }
-  function init() {
-    var sec = document.getElementById("zayavka"), form = document.getElementById("zayavka-form");
-    if (!sec || !form) return;
-    var page = sec.getAttribute("data-exam"), selExam = document.getElementById("zv-exam");
-    var role = document.getElementById("zv-role"), email = document.getElementById("zv-email");
-    var consent = document.getElementById("zv-consent"), btn = document.getElementById("zv-send");
-    var msg = document.getElementById("zv-msg"), done = document.getElementById("zv-done");
-    selExam.value = paramExam() || (has(EXAMS, page) ? page : "ege-physics");
-    var open = document.getElementById("zayavka-open");
-    if (open) open.addEventListener("click", function () { cta("zayavka-open-" + page); });
-    var busy = false;
+  /* Одна отправка на обе формы. o: sec, form, field, consent, btn, msg, done, T (тексты), okText(вид),
+     who() -> {slug, exam, subject, role, label}, ok/err (префиксы событий), mailto (адрес в сообщении об ошибке). */
+  function wire(o) {
+    var form = o.form, btn = o.btn, msg = o.msg, busy = false;
     function say(t, mailto, subj) {
       msg.textContent = t;
       if (mailto) {
@@ -104,35 +151,86 @@
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       if (busy) return;
-      var slug = selExam.value, ex = has(EXAMS, slug) ? EXAMS[slug] : EXAMS["ege-physics"];
-      var addr = (email.value || "").replace(/^\s+|\s+$/g, "");
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr)) { say("Проверьте email: он должен быть вида name@example.com."); email.focus(); return; }
-      if (!consent.checked) { say("Нужно согласие на хранение email, иначе я не смогу ответить на заявку."); return; }
-      var body = { email: addr, consent: true, source_site: sourceSite(sec), exam: ex.exam, subject: ex.subject,
-        role: role.value === "родитель" ? "родитель" : "ученик" };
+      var w = o.who(), sec = o.sec, addr = cleanContact(o.field.value || ""), kind = contactKind(addr);
+      if (!kind) { say(o.T.bad); o.field.focus(); return; }
+      if (!o.consent.checked) { say(o.T.consent); return; }
+      var body = kind === "email" ? { email: addr, consent: true, source_site: sourceSite(sec) }
+        : { contact: addr, consent: true, source_site: sourceSite(sec) };
+      if (w.exam) { body.exam = w.exam; body.subject = w.subject; }
+      if (w.role) body.role = w.role;
       var u = utm(); for (var k in u) if (has(u, k)) body[k] = u[k];
       busy = true; btn.disabled = true; msg.hidden = true;
       function fail() {
         busy = false; btn.disabled = false;
-        cta("zayavka-error-" + slug);
-        say("Не удалось отправить заявку.", true, ex.label);
+        cta(o.err + w.slug);
+        say(o.T.fail, o.mailto, w.label);
       }
       try {
         fetch(LEAD_URL, { method: "POST", mode: "cors", credentials: "omit",
           headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
           .then(function (r) {
             if (!r || !r.ok) { fail(); return; }
-            cta("zayavka-send-" + slug);
-            /* заявка с пути сайта-источника — в тот же счётчик, что и форма задания: lead-<src>-<экзамен>[-z<N>] */
-            var pa = pathAttr(), n = taskNo();
-            if (pa) cta("lead-" + pa.src + "-" + slug + (n >= 1 && n <= 40 ? "-z" + n : ""));
+            cta(o.ok + w.slug);
+            /* заявка с пути сайта-источника — в тот же счётчик, что и форма задания: lead-<src>-<страница>[-z<N>] */
+            var pa = pathAttr();
+            if (pa) cta("lead-" + pa.src + "-" + w.slug + zTail());
             form.hidden = true;
-            done.textContent = "Заявка принята. Я напишу на этот email, чтобы договориться о первом занятии.";
-            done.hidden = false;
+            o.done.textContent = o.okText(kind);
+            o.done.hidden = false;
           }, fail);
       } catch (e) { fail(); }
     });
+  }
+  function initZayavka() {
+    var sec = document.getElementById("zayavka"), form = document.getElementById("zayavka-form");
+    if (!sec || !form) return;
+    var page = sec.getAttribute("data-exam"), selExam = document.getElementById("zv-exam");
+    var role = document.getElementById("zv-role");
+    selExam.value = paramExam() || (has(EXAMS, page) ? page : "ege-physics");
+    var open = document.getElementById("zayavka-open");
+    if (open) open.addEventListener("click", function () { cta("zayavka-open-" + page); });
+    wire({
+      sec: sec, form: form, field: document.getElementById("zv-email"), consent: document.getElementById("zv-consent"),
+      btn: document.getElementById("zv-send"), msg: document.getElementById("zv-msg"), done: document.getElementById("zv-done"),
+      T: { bad: RU.bad, consent: RU.consent, fail: "Не удалось отправить заявку." }, mailto: true,
+      ok: "zayavka-send-", err: "zayavka-error-",
+      okText: function (kind) {
+        return kind === "email" ? "Заявка принята. Я напишу на этот email, чтобы договориться о первом занятии." : RU[kind];
+      },
+      who: function () {
+        var slug = selExam.value, ex = has(EXAMS, slug) ? EXAMS[slug] : EXAMS["ege-physics"];
+        return { slug: slug, exam: ex.exam, subject: ex.subject, label: ex.label, role: role.value === "родитель" ? "родитель" : "ученик" };
+      }
+    });
     form.hidden = false;
   }
+  function initQuick() {
+    var sec = document.getElementById("fs-lead"), form = document.getElementById("zq-form");
+    if (!sec || !form) return;
+    var page = sec.getAttribute("data-page") || "";
+    if (!has(EXAMS, page) && !has(QUICK, page)) return;
+    var T = has(EXAMS, page) ? RU : EN, btn = document.getElementById("zq-send"), asked = paramExam();
+    var ex = asked ? EXAMS[asked] : has(EXAMS, page) ? EXAMS[page] : QUICK[page];
+    wire({
+      sec: sec, form: form, field: document.getElementById("zq-contact"), consent: document.getElementById("zq-consent"),
+      btn: btn, msg: document.getElementById("zq-msg"), done: document.getElementById("zq-done"),
+      T: T, mailto: false, ok: "quick-send-", err: "quick-error-",
+      okText: function (kind) { return T[kind]; },
+      who: function () { return { slug: page, exam: ex.exam, subject: ex.subject, role: "", label: ex.label }; }
+    });
+    btn.disabled = false;
+    /* готовое приветствие в мессенджер: экзамен из закрытого списка и номер задания, ничего другого из адреса */
+    if (ex.label) {
+      /* номер из атрибуции пути — только если она про этот же экзамен */
+      var pa = pathAttr(), n = urlTask() || (pa && pa.exam && pa.exam === (asked || page) ? pa.task : 0), ru = T === RU || !!asked;
+      var hi = ru ? "Здравствуйте! " + ex.label + (n ? ", задание " + n : "") + "." : "Hello! " + ex.label + (n ? ", question " + n : "") + ".";
+      var ids = ["zq-tg", "zq-wa"];
+      for (var i = 0; i < ids.length; i++) {
+        var a = document.getElementById(ids[i]);
+        if (a) a.href = a.href.split("?")[0] + "?text=" + encodeURIComponent(hi);
+      }
+    }
+  }
+  function init() { initQuick(); initZayavka(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

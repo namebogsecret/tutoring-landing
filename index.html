@@ -328,8 +328,23 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
     <div class="hero-copy">
       <span class="hero-flag"><span class="star">★</span> Perfect 200/200 ×2 — US&nbsp;Praxis Physics &amp; Maths</span>
       <h1>Physics &amp; Maths, taught to <em>the exam</em> — by an MSU physicist.</h1>
+      <div class="fs-lead" id="fs-lead" data-page="home">
+      <form id="zq-form" novalidate>
+        <label class="fs-label" for="zq-contact">Telegram, phone or email</label>
+        <input id="zq-contact" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="100" />
+        <div class="fs-msg" id="zq-msg" role="status" aria-live="polite" hidden></div>
+        <label class="fs-consent" for="zq-consent"><input id="zq-consent" type="checkbox" /> <span>I agree that my contact is stored to reply to this request; no mailings</span></label>
+        <button type="submit" class="btn btn-primary" id="zq-send" disabled>Send request</button>
+      </form>
+      <div class="fs-done" id="zq-done" role="status" hidden></div>
+      <div class="fs-or">Or message me now:</div>
+      <div class="fs-links">
+        <a class="btn btn-ghost" id="zq-tg" href="https://t.me/VladimirPodlevskikh" target="_blank" rel="noopener">Telegram</a>
+        <a class="btn btn-ghost" id="zq-wa" href="https://wa.me/37455873402" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </div>
+      <div lang="ru" class="hero-ru-entry" style="margin:12px 0 14px"><a class="btn btn-primary btn-lg tap44 cta-inf-python-entry" data-inf-entry="home" style="white-space:normal;max-width:100%;text-align:center" href="/ege-informatics/python/?exam=inf">💻&nbsp; Репетитор по информатике (Python)</a></div>
       <p class="hero-sub">Structured online preparation for <b>IB, AP, SAT, A-Level &amp; IGCSE</b> — built around your exam date, the official syllabus and the grade you need. For international families, delivered in fluent English.</p>
-      <p lang="ru" class="hero-ru-entry" style="margin:0 0 14px"><a class="btn btn-primary btn-lg tap44 cta-inf-python-entry" data-inf-entry="home" style="white-space:normal;max-width:100%;text-align:center" href="/ege-informatics/python/?exam=inf">💻&nbsp; Репетитор по информатике (Python)</a></p>
       <div class="hero-actions">
         <a class="btn btn-primary btn-lg" href="#book">Book a free 20-min diagnostic</a>
         <a class="btn btn-primary btn-lg" href="#book">Book a trial lesson</a>
@@ -665,7 +680,7 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
       <a id="f-preply" href="#" target="_blank" rel="noopener">Preply</a>
       <a id="f-yt" href="#" target="_blank" rel="noopener">Sample lessons</a>
     </div>
-    <div class="loc">Online worldwide (GMT+2/+3) · Last updated: <time datetime="2026-11">November 2026</time></div>
+    <div class="loc">Online worldwide (GMT+2/+3) · Last updated: <time datetime="2026-12">December 2026</time></div>
   </div>
 </footer>
 <div class="net-band" style="background:#1C2536;border-top:1px solid rgba(255,255,255,.1);padding:36px 16px 28px;text-align:center;font-family:'Manrope',-apple-system,Segoe UI,Roboto,sans-serif"><div style="font-weight:700;color:#A9B0C0;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px">Проекты сети</div><nav style="display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;max-width:860px;margin:0 auto"><a style="color:#D9B477;text-decoration:none;font-size:14.5px;white-space:nowrap;font-weight:500" href="https://physics.podlevskikh.com/">Физика — теория и практика</a><a style="color:#D9B477;text-decoration:none;font-size:14.5px;white-space:nowrap;font-weight:500" href="https://calc.podlevskikh.com/">Баллы ЕГЭ/ОГЭ</a><a style="color:#D9B477;text-decoration:none;font-size:14.5px;white-space:nowrap;font-weight:500" href="https://calculators.podlevskikh.com/">Калькуляторы</a><a style="color:#D9B477;text-decoration:none;font-size:14.5px;white-space:nowrap;font-weight:500" href="https://olymp.podlevskikh.com/">Олимпиады физ-мат</a><a style="color:#D9B477;text-decoration:none;font-size:14.5px;white-space:nowrap;font-weight:500" href="https://exam.podlevskikh.com/">Экспресс-тест по экзаменам</a><a style="color:#D9B477;text-decoration:none;font-size:14.5px;white-space:nowrap;font-weight:500" href="https://graph.podlevskikh.com/">Графический калькулятор</a><a style="color:#D9B477;text-decoration:none;font-size:14.5px;white-space:nowrap;font-weight:500" href="https://python.podlevskikh.com/">Python Learning Game</a><a style="color:#D9B477;text-decoration:none;font-size:14.5px;white-space:nowrap;font-weight:500" href="https://praxis.podlevskikh.com/">Praxis 5266</a><a style="color:#D9B477;text-decoration:none;font-size:14.5px;white-space:nowrap;font-weight:500" href="https://rocket.podlevskikh.com/">RocketSim</a><a style="color:#D9B477;text-decoration:none;font-size:14.5px;white-space:nowrap;font-weight:500" href="https://space.podlevskikh.com/">Interstellar</a><a style="color:#D9B477;text-decoration:none;font-size:14.5px;white-space:nowrap;font-weight:500" href="https://podlevskikh.com/">Главный сайт</a></nav></div>
@@ -685,7 +700,12 @@ var s=rd();if(s===null){s=det();wr(s)}return s}catch(e){return ""}})();
 document.addEventListener("click",function(ev){try{
   var a=ev.target.closest("a"); if(!a||!a.href) return;
   var href=a.href, name=null;
-  if(/t\.me\/podlevskikh_consult_bot/.test(href)) name="telegram-consult";
+  if(a.id==="zq-tg"||a.id==="zq-wa"){ /* мессенджеры первого экрана (#fs-lead): одно событие messenger-<канал>-<страница>[-from-<src>[-z<N>]] вместо telegram-personal и out-wa.me */
+    var fb=a.closest("[data-page]"),fp=fb?fb.getAttribute("data-page"):"";
+    if(/^[a-z0-9-]+$/.test(fp)) name="messenger-"+(a.id==="zq-tg"?"telegram-":"whatsapp-")+fp+(typeof window.pdlPathTail==="function"?window.pdlPathTail():"");
+  }
+  if(name){}
+  else if(/t\.me\/podlevskikh_consult_bot/.test(href)) name="telegram-consult";
   else if(/t\.me\/VladimirPodlevskikh/.test(href)) name="telegram-personal";
   else if(/calendly\.com/.test(href)) name="calendly";
   else if(a.hasAttribute("data-inf-entry") && /^(home|hub|ege-inf)$/.test(a.getAttribute("data-inf-entry"))) name="inf-python-entry-"+a.getAttribute("data-inf-entry"); /* вход «Репетитор по информатике (Python)»: cta-inf-python-entry-<home|hub|ege-inf> */
@@ -698,7 +718,14 @@ document.addEventListener("click",function(ev){try{
   if(name&&__pdlSrc){u+="&r="+encodeURIComponent(__pdlSrc)}
   if(navigator.sendBeacon){navigator.sendBeacon(u)}else{(new Image()).src=u}
 }catch(e){}},true);
+/* событие из других скриптов (заявка с первого экрана, assets/zayavka.js): как window.pdlCta в assets/site.js */
+window.pdlCta=function(name){try{
+  var u="https://stats.podlevskikh.com/count?p="+encodeURIComponent(location.host+"/cta-"+name)+"&e=true";
+  if(__pdlSrc){u+="&r="+encodeURIComponent(__pdlSrc)}
+  if(navigator.sendBeacon){navigator.sendBeacon(u)}else{(new Image()).src=u}
+}catch(e){}};
 </script>
+<script src="/assets/zayavka.js" defer></script>
 
 <script>
   // wire all CTAs from the CONFIG block

@@ -75,7 +75,12 @@ document.addEventListener("click",function(ev){try{
   var a=ev.target.closest("a"); if(!a||!a.href) return;
   if(a.hasAttribute("data-sb-cta")) return; /* блоки StartBlock (напр. «записаться на разбор») считают себя сами — без дубля cta-calendly */
   var href=a.href, name=null;
-  if(/t\.me\/podlevskikh_consult_bot/.test(href)) name="telegram-consult";
+  if(a.id==="zq-tg"||a.id==="zq-wa"){ /* мессенджеры первого экрана (#fs-lead): одно событие messenger-<канал>-<страница>[-from-<src>[-z<N>]] вместо telegram-personal и out-wa.me */
+    var fb=a.closest("[data-page]"),fp=fb?fb.getAttribute("data-page"):"";
+    if(/^[a-z0-9-]+$/.test(fp)) name="messenger-"+(a.id==="zq-tg"?"telegram-":"whatsapp-")+fp+(typeof window.pdlPathTail==="function"?window.pdlPathTail():"");
+  }
+  if(name){}
+  else if(/t\.me\/podlevskikh_consult_bot/.test(href)) name="telegram-consult";
   else if(/t\.me\/VladimirPodlevskikh/.test(href)) name="telegram-personal";
   else if(/calendly\.com/.test(href)) name="calendly";
   else if(a.hasAttribute("data-inf-entry") && /^(home|hub|ege-inf)$/.test(a.getAttribute("data-inf-entry"))) name="inf-python-entry-"+a.getAttribute("data-inf-entry"); /* вход «Репетитор по информатике (Python)» (главная, хаб, /ege-informatics/): cta-inf-python-entry-<home|hub|ege-inf>; класс cta-inf-python-entry — для cta30:tutor */

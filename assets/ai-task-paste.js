@@ -437,7 +437,9 @@
       a.addEventListener("click", function () { pathEvent("program"); });
       a.addEventListener("auxclick", function (e) { if (e.button === 1) pathEvent("program"); });
     }
-    h1.parentNode.insertBefore(box, h1.nextSibling);
+    /* заявка первого экрана (#fs-lead) стоит сразу после h1: врезка идёт под ней, чтобы поле и кнопки не съезжали со страницы */
+    var fs = document.getElementById("fs-lead"), after = fs && fs.parentNode === h1.parentNode ? fs : h1;
+    after.parentNode.insertBefore(box, after.nextSibling);
     pathEvent("arrival");
   }
 
