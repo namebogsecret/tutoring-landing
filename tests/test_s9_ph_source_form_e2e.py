@@ -120,6 +120,12 @@ class Form(unittest.TestCase):
                     body = self.send("#zq-send", "#zq-contact", "#zq-consent", "#zq-done")
                     self.check_body(body, src, exam, subject, what)
 
+    def test_ege_table_row_one_line(self):
+        self.open("/exam-prep-online/")
+        link = 'td a[href="/ege-physics/"]'
+        self.assertEqual(self.pg.eval_on_selector(link, "a => a.getClientRects().length"), 1)
+        self.assertLessEqual(self.pg.evaluate("document.documentElement.scrollWidth"), 360)
+
     def test_without_ph_unchanged(self):
         for page in PAGES:
             for q in ("", "?source=evil", "?exam=xx&subject=yy"):
