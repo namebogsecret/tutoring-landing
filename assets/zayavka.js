@@ -321,6 +321,9 @@
     };
     msgr();
     selExam.addEventListener("change", msgr);
+    /* после «назад» браузер восстанавливает select без change: перед переходом сверяем текст с выбором */
+    var box = document.getElementById("zv-msgr");
+    if (box) box.addEventListener("click", msgr);
     wire({
       track: track,
       sec: sec, form: form, field: document.getElementById("zv-email"), consent: document.getElementById("zv-consent"),

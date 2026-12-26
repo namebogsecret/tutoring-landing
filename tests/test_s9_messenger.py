@@ -200,6 +200,14 @@ if F is not None:
             for sel, ch in CHANNELS:
                 self.assertEqual(self.click(pg, hits, sel), ["messenger-%s-zayavka-oge-physics" % ch])
 
+        def test_silently_restored_select_is_in_sync_on_click(self):
+            """Возврат «назад» без bfcache: браузер восстанавливает select без change — текст догоняет его при клике."""
+            for sel, ch in CHANNELS:
+                pg, hits, _ = self.go("/ege-math/?task=13")
+                pg.evaluate("document.getElementById('zv-exam').value = 'oge-physics'")
+                self.assertEqual(self.click(pg, hits, sel), ["messenger-%s-zayavka-oge-physics" % ch])
+                self.assertEqual(self.texts(pg), "Здравствуйте! ОГЭ физика.")
+
         def test_task_number_of_attribution_belongs_to_its_exam(self):
             pg = self.go("/ege-physics/?exam=ege&subject=physics&task=23&source=physics")[0]
             self.assertEqual(self.texts(pg), "Здравствуйте! ЕГЭ физика, задание 23.")
