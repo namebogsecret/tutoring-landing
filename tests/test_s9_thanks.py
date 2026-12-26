@@ -112,6 +112,10 @@ class TestLead(unittest.TestCase):
         return [LEAD.search(h).group(1) for h in hits if LEAD.search(h)]
 
     def send(self, pg, how="mail"):
+        # плавная прокрутка и .reveal (translateY .7s) под нагрузкой уводили кнопку из-под клика: клик настоящий,
+        # но по неподвижной странице
+        pg.add_style_tag(content="html{scroll-behavior:auto!important}"
+                                 ".reveal{opacity:1!important;transform:none!important;transition:none!important}")
         pg.fill("#task-intake textarea", "условие задачи про маятник")
         pg.evaluate("document.getElementById('task-mail').addEventListener('click', e => e.preventDefault(), true)")
         pg.click("#task-mail" if how == "mail" else "#task-copy")
