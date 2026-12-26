@@ -7,8 +7,12 @@
 | `exam` | `ege`, `oge`; `inf` = ЕГЭ информатика (ссылки с python) |
 | `subject` | `physics`, `math`, `informatics` |
 | `task` | 1..40 (запасной вариант `utm_content=zadanie-N` / `oge-zadanie-N`) |
-| `source` (или `utm_source`) | `physics`, `exam`, `calc`, `python` |
+| `source` (или `utm_source`) | `physics`, `exam`, `calc`, `python`, `activities`, `praxis`, `vuzy` (и хост `<метка>.podlevskikh.com`) |
 | `err` (синоним `mistake`) | тип ошибки, ключ из `ERRS`, регистр и пробелы по краям не важны |
+
+Форма заявки (`assets/zayavka.js`): `exam`+`subject` выбирают экзамен; без них учитывается `utm_content=ege-physics` и т.п.;
+источник без `utm_source` уходит в тело как `utm_source=<хост>`, `utm_medium=ph`. На `/physics-tutor-online/` и
+`/repetitor-po-ekzamenu/` форма появляется только при ph (экзамен, предмет или источник).
 
 Повторный параметр: берётся первый. Всё вне закрытых списков игнорируется.
 

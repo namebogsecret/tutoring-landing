@@ -39,6 +39,8 @@
     if (/^exam([.\-_]|$)/.test(v)) return "exam";
     if (/^(calc|calculators)([.\-_]|$)|^calc/.test(v)) return "calc";
     if (/^python([.\-_]|$)/.test(v)) return "python";
+    var m = /^(activities|praxis|vuzy)([.\-_]|$)/.exec(v);   /* activities.podlevskikh.com, vuzy, praxis… */
+    if (m) return m[1];
     return Array.from(v).slice(0, 40).join("");
   }
   /* Посадочная «задание N» (/oge-physics/zadanie-N/): форма несёт data-exam (ключ PAGE_EXAM) и data-task (номер
@@ -84,7 +86,8 @@
     return out;
   }
   /* метки сайтов-источников (значение — человекочитаемый хост для врезки) */
-  var FROM = { physics: "physics.podlevskikh.com", exam: "exam.podlevskikh.com", calc: "calc.podlevskikh.com", python: "python.podlevskikh.com" };
+  var FROM = { physics: "physics.podlevskikh.com", exam: "exam.podlevskikh.com", calc: "calc.podlevskikh.com", python: "python.podlevskikh.com",
+    activities: "activities.podlevskikh.com", praxis: "praxis.podlevskikh.com", vuzy: "vuzy.podlevskikh.com" };
   var api = { parsePh: parsePh, normSource: normSource, qget: qget, EXAMS: EXAMS, ERRS: ERRS, SUBJECTS: SUBJECTS, PAGE_EXAM: PAGE_EXAM, FROM: FROM };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.TpPh = api;

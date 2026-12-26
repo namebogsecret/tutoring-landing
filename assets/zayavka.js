@@ -46,8 +46,16 @@
   /* Атрибуция пути на 30 минут (tpPathSrc «src|время|exam|task|from», пишет ai-task-paste.js при приходе по ссылке
      сайта-источника): человек ушёл с хаба на посадочную и вернулся без параметров — заявка всё равно несёт источник.
      Все значения из хранилища проходят закрытые списки и число. */
-  var FROM = { physics: "physics.podlevskikh.com", exam: "exam.podlevskikh.com", calc: "calc.podlevskikh.com", python: "python.podlevskikh.com" };
+  /* разбор ph-ссылки и список источников — assets/ph-parse.js (подключён на странице; к DOMContentLoaded уже выполнен) */
+  var FROM = {}, NONE = { exam: "", subject: "", source: "" };
+  function ph() {
+    var P = window.TpPh;
+    if (!P) return NONE;
+    FROM = P.FROM;
+    return P.parsePh(location.search || "");
+  }
   function pathAttr() {
+    ph();
     try {
       var m = String(localStorage.getItem("tpPathSrc") || "").split("|"), t = parseInt(m[1], 10);
       if (m.length < 2 || !has(FROM, m[0]) || !(t > 0) || Date.now() - t >= 30 * 60 * 1000) return null;
@@ -114,6 +122,9 @@
         if (v && !/[\u0000-\u001f\u007f-\u009f\ud800-\udfff]/.test(v)) out[k] = v;
       }
     }
+    /* только source=<сайт> (без utm_source): источник всё равно уходит в заявку */
+    var src = ph().source;
+    if (!out.utm_source && src) { out.utm_source = FROM[src]; if (!out.utm_medium) out.utm_medium = "ph"; }
     /* нет utm_source, но пришли с соседнего сайта *.podlevskikh.com: источник = его хост */
     if (!out.utm_source && !out.utm_medium) {
       var h = /^https?:\/\/([a-z0-9.-]+)(?::[0-9]+)?(?:[\/?#]|$)/i.exec(document.referrer || "");
@@ -131,7 +142,28 @@
     var m = /[?&]exam=([^&#]*)/.exec(location.search || ""), v = "";
     if (m) { try { v = decodeURIComponent(m[1]); } catch (e) { v = ""; } }
     if (v === "inf") v = "ege-informatics";   /* exam=inf — ссылки с python.podlevskikh.com */
+    if (has(EXAMS, v)) return v;
+    var p = ph(), key = p.exam + "-" + p.subject;
+    if (has(EXAMS, key)) return key;
+    if (p.exam || p.subject) return "";
+    v = qs("utm_content");
     return has(EXAMS, v) ? v : "";
+  }
+  /* заголовок над формой по ph; без экзамена и предмета — "" (значения только из закрытых списков) */
+  function phTitle() {
+    var key = paramExam(), p = ph(), P = window.TpPh;
+    if (key) return "Заявка: " + EXAMS[key].label;
+    if (p.exam) return "Заявка: подготовка к " + P.EXAMS[p.exam];
+    return p.subject ? "Заявка: репетитор " + P.SUBJECTS[p.subject][1] : "";
+  }
+  /* выбрать экзамен; если такой строки в списке страницы нет — добавить */
+  function choose(sel, value, label) {
+    sel.value = value;
+    if (sel.value === value && sel.selectedIndex >= 0) return;
+    var o = document.createElement("option");
+    o.value = value; o.textContent = label;
+    sel.appendChild(o);
+    sel.value = value;
   }
   /* Одна отправка на обе формы. o: sec, form, field, consent, btn, msg, done, T (тексты), okText(вид),
      who() -> {slug, exam, subject, role, label}, ok/err (префиксы событий), mailto (адрес в сообщении об ошибке). */
@@ -156,7 +188,8 @@
       if (!o.consent.checked) { say(o.T.consent); return; }
       var body = kind === "email" ? { email: addr, consent: true, source_site: sourceSite(sec) }
         : { contact: addr, consent: true, source_site: sourceSite(sec) };
-      if (w.exam) { body.exam = w.exam; body.subject = w.subject; }
+      if (w.exam) body.exam = w.exam;
+      if (w.subject) body.subject = w.subject;
       if (w.role) body.role = w.role;
       var u = utm(); for (var k in u) if (has(u, k)) body[k] = u[k];
       busy = true; btn.disabled = true; msg.hidden = true;
@@ -186,7 +219,18 @@
     if (!sec || !form) return;
     var page = sec.getAttribute("data-exam"), selExam = document.getElementById("zv-exam");
     var role = document.getElementById("zv-role");
-    selExam.value = paramExam() || (has(EXAMS, page) ? page : "ege-physics");
+    var asked = paramExam(), p = ph(), phOnly = sec.hasAttribute("data-ph-only"), title = phOnly ? phTitle() : "";
+    /* посадочная без своей формы: блок виден только пришедшим по ph-ссылке */
+    if (phOnly && !title && !p.source) return;
+    if (asked) choose(selExam, asked, EXAMS[asked].label);
+    else if (phOnly) choose(selExam, "", "Экзамен не выбран");
+    else selExam.value = has(EXAMS, page) ? page : "ege-physics";
+    if (phOnly) {
+      page = sec.getAttribute("data-page");
+      var h = sec.querySelector("h2");
+      if (h && title) h.textContent = title;
+      sec.hidden = false;
+    }
     var open = document.getElementById("zayavka-open");
     if (open) open.addEventListener("click", function () { cta("zayavka-open-" + page); });
     wire({
@@ -199,6 +243,7 @@
       },
       who: function () {
         var slug = selExam.value, ex = has(EXAMS, slug) ? EXAMS[slug] : EXAMS["ege-physics"];
+        if (phOnly && !has(EXAMS, slug)) { slug = "any"; ex = { exam: p.exam, subject: p.subject, label: "репетитор" }; }
         return { slug: slug, exam: ex.exam, subject: ex.subject, label: ex.label, role: role.value === "родитель" ? "родитель" : "ученик" };
       }
     });
@@ -211,6 +256,13 @@
     if (!has(EXAMS, page) && !has(QUICK, page)) return;
     var T = has(EXAMS, page) ? RU : EN, btn = document.getElementById("zq-send"), asked = paramExam();
     var ex = asked ? EXAMS[asked] : has(EXAMS, page) ? EXAMS[page] : QUICK[page];
+    var p = ph(), title = page === "home" ? phTitle() : "";
+    if (!asked && page === "home" && (p.exam || p.subject)) ex = { exam: p.exam, subject: p.subject };
+    if (title) {
+      var h = document.createElement("h2");
+      h.className = "fs-title"; h.lang = "ru"; h.textContent = title;
+      sec.insertBefore(h, sec.firstChild);
+    }
     wire({
       sec: sec, form: form, field: document.getElementById("zq-contact"), consent: document.getElementById("zq-consent"),
       btn: btn, msg: document.getElementById("zq-msg"), done: document.getElementById("zq-done"),
@@ -232,5 +284,6 @@
     }
   }
   function init() { initQuick(); initZayavka(); }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+  /* "interactive": ph-parse.js (defer ниже по странице) ещё не выполнен — ждём DOMContentLoaded */
+  if (document.readyState === "complete") init(); else document.addEventListener("DOMContentLoaded", init);
 })();

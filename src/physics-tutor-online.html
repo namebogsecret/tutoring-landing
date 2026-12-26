@@ -5,6 +5,33 @@
     <script>(function(){var a=document.getElementById("en-switch");function s(){a.setAttribute("href","/en/physics-tutor-online/"+location.search+location.hash)}s();window.addEventListener("hashchange",s);a.addEventListener("click",s)})();</script>
     <p class="eyebrow reveal">Онлайн-репетитор</p>
     <h1 class="reveal">Репетитор по физике онлайн — <em>физик МГУ</em>, 23 года, 350+ учеников.</h1>
+    <div class="zayavka-sec ph-zayavka" id="zayavka" data-page="physics-tutor-online" data-ph-only hidden>
+    <h2>Заявка репетитору</h2>
+    <form class="zayavka-form" id="zayavka-form" novalidate hidden>
+      <p><label for="zv-exam">Экзамен</label>
+        <select id="zv-exam" name="exam">
+            <option value="ege-physics">ЕГЭ физика</option>
+            <option value="ege-math">ЕГЭ математика (профиль)</option>
+            <option value="ege-informatics">ЕГЭ информатика</option>
+            <option value="oge-physics">ОГЭ физика</option>
+            <option value="oge-math">ОГЭ математика</option>
+            <option value="oge-informatics">ОГЭ информатика</option>
+        </select></p>
+      <p><label for="zv-role">Кто вы</label>
+        <select id="zv-role" name="role">
+            <option value="ученик">ученик</option>
+            <option value="родитель">родитель</option>
+        </select></p>
+      <p><label for="zv-email">Telegram, телефон или email</label>
+        <input id="zv-email" name="contact" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="200" placeholder="@имя или name@example.com" /></p>
+      <p class="zv-consent"><label><input id="zv-consent" name="consent" type="checkbox" /> Согласен(на), чтобы мой контакт хранился для ответа по заявке; рассылок нет</label></p>
+      <p><button type="submit" class="btn btn-primary btn-lg tap44" id="zv-send">Отправить заявку</button></p>
+      <p class="muted" id="zv-msg" role="status" aria-live="polite" hidden></p>
+    </form>
+    <p class="muted" id="zv-done" role="status" hidden></p>
+    <script src="/assets/ph-parse.js" defer></script>
+    <script src="/assets/zayavka.js" defer></script>
+    </div>
     <p class="lead reveal">Индивидуальные занятия по физике к результату, а не «по часам»: ЕГЭ, ОГЭ, ДВИ, олимпиады, а также IB, AP и A-Level. Личный план до экзамена, авторский банк задач и прогноз балла для родителей.</p>
     <div class="subhero-actions reveal">
       <a class="btn btn-primary btn-lg" data-cta="calendly" href="#">Бесплатная диагностика, 20 минут</a>
