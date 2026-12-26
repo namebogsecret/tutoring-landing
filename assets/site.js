@@ -79,10 +79,6 @@ document.addEventListener("click",function(ev){try{
     var fb=a.closest("[data-page]"),fp=fb?fb.getAttribute("data-page"):"";
     if(/^[a-z0-9-]+$/.test(fp)) name="messenger-"+(a.id==="zq-tg"?"telegram-":"whatsapp-")+fp+(typeof window.pdlPathTail==="function"?window.pdlPathTail():"");
   }
-  if(a.id==="zv-tg"||a.id==="zv-wa"){ /* мессенджеры у формы заявки (#zv-msgr): messenger-<канал>-zayavka-<выбранный экзамен|all>[-from-<src>[-z<N>]]; текст ссылки в событие не идёт */
-    var sel=document.getElementById("zv-exam"),k=sel?sel.value:"";
-    name="messenger-"+(a.id==="zv-tg"?"telegram":"whatsapp")+"-zayavka-"+(/^(ege|oge)-(physics|math|informatics)$/.test(k)?k:"all")+(typeof window.pdlPathTail==="function"?window.pdlPathTail():"");
-  }
   if(name){}
   else if(/t\.me\/podlevskikh_consult_bot/.test(href)) name="telegram-consult";
   else if(/t\.me\/VladimirPodlevskikh/.test(href)) name="telegram-personal";
