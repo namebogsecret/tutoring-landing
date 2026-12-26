@@ -463,6 +463,10 @@ html[data-font="grotesk"] .book h2 em { font-style: normal; }
 .fs-lead .fs-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .hero-copy { min-width: 0; }
 .hero-actions .btn { max-width: 100%; white-space: normal; }
+.fs-lead .fs-title { margin: 0 0 10px; font-size: 19px; line-height: 1.25; }
+.ph-zayavka[hidden] { display: none; }
+.ph-zayavka { max-width: 480px; margin: 18px 0; }
+.ph-zayavka h2 { margin: 0 0 10px; font-size: 22px; }
 .fs-lead + .lead, .fs-lead + .task-arrival { margin-top: 22px; }
 
 /* =========================================================================

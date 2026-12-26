@@ -7,7 +7,7 @@
   var q = location.search || "";
   function param(name, re) { var m = new RegExp("[?&]" + name + "=(" + re + ")(&|#|$)").exec(q); return m ? m[1] : ""; }
   var ex = param("exam", "[a-z-]{1,20}"), src = param("source", "[a-z]{1,12}"), task = parseInt(param("task", "[0-9]{1,2}"), 10) || 0;
-  if (!/^(physics|exam|calc|python)$/.test(src)) src = "site";
+  if (!/^(physics|exam|calc|python|activities|praxis|vuzy)$/.test(src)) src = "site";
   var hit = null;
   Array.prototype.forEach.call(document.querySelectorAll(".thanks-exam[data-exam]"), function (el) {
     if (el.getAttribute("data-exam") === ex) hit = el;
@@ -34,7 +34,7 @@
     tq.hidden = false; first.hidden = true;
     tq.querySelector(".tq-n").textContent = String(task);
   }
-  var FROM = { physics: "тренажёра по физике", exam: "сайта экзаменов", calc: "калькуляторов", python: "курса Python" };
+  var FROM = { physics: "тренажёра по физике", exam: "сайта экзаменов", calc: "калькуляторов", python: "курса Python", activities: "каталога кружков", praxis: "тренажёра Praxis", vuzy: "справочника вузов" };
   var from = quiz.querySelector(".tq-from");
   if (from && FROM[src]) { from.textContent = "Вы пришли из " + FROM[src] + ": вопросы те же, результат поможет выбрать, с чего начать."; from.hidden = false; }
   var tag = quizKey + "-" + (taskOk ? "t" + task : "all") + "-" + src;
