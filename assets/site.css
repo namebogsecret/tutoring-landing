@@ -467,7 +467,9 @@ html[data-font="grotesk"] .book h2 em { font-style: normal; }
 .ph-zayavka[hidden] { display: none; }
 .ph-zayavka { max-width: 480px; margin: 18px 0; }
 .ph-zayavka h2 { margin: 0 0 10px; font-size: 22px; }
-.zv-msgr { max-width: 480px; margin: 18px 0; }
+.zv-msgr { max-width: 480px; margin: 14px 0; }
+/* телефон: по якорю #zayavka форма и оба мессенджера помещаются в один экран 360×800 */
+@media (max-width: 600px) { .section.zayavka-sec { padding-top: 24px; } }
 .zv-msgr-t { margin: 0 0 10px; }
 .zv-msgr-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .zv-msgr-links .btn { justify-content: center; min-height: 48px; padding: 10px 16px; }

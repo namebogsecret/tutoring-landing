@@ -24,7 +24,7 @@ PAGES = RU + ("physics-tutor-online", "repetitor-po-ekzamenu")
 PH_ONLY = ("physics-tutor-online", "repetitor-po-ekzamenu")   # data-ph-only: своего экзамена нет
 LABEL = {"ege-physics": "ЕГЭ физика", "ege-math": "ЕГЭ математика (профиль)", "ege-informatics": "ЕГЭ информатика",
          "oge-physics": "ОГЭ физика", "oge-math": "ОГЭ математика", "oge-informatics": "ОГЭ информатика"}
-LEAD_TEXT = "Не хотите оставлять контакт в форме? Напишите мне сами, начало сообщения уже готово:"
+LEAD_TEXT = "Или напишите мне сами, сообщение уже начато:"
 CHANNELS = (("#zv-tg", "telegram"), ("#zv-wa", "whatsapp"))
 
 
@@ -199,6 +199,17 @@ if F is not None:
             self.assertEqual(self.texts(pg), "Здравствуйте! ОГЭ физика.")
             for sel, ch in CHANNELS:
                 self.assertEqual(self.click(pg, hits, sel), ["messenger-%s-zayavka-oge-physics" % ch])
+
+        def test_buttons_visible_on_anchor_arrival(self):
+            """360x800, приход на #zayavka: обе кнопки целиком на экране вместе с формой, без прокрутки."""
+            for page in ("ege-math", "ege-physics", "oge-informatics"):
+                with self.subTest(page=page):
+                    pg = self.go("/%s/#zayavka" % page)[0]
+                    pg.wait_for_timeout(1200)
+                    for sel, _ in CHANNELS:
+                        b = pg.locator(sel).bounding_box()
+                        self.assertGreaterEqual(b["y"], 0)
+                        self.assertLessEqual(b["y"] + b["height"], 800, sel)
 
         def test_silently_restored_select_is_in_sync_on_click(self):
             """Возврат «назад» без bfcache: браузер восстанавливает select без change — текст догоняет его при клике."""
