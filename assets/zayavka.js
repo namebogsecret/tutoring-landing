@@ -210,6 +210,24 @@
     if (p.exam) return "Заявка: подготовка к " + P.EXAMS[p.exam];
     return p.subject ? "Заявка: репетитор " + P.SUBJECTS[p.subject][1] : "";
   }
+  /* приветствие по одной половине ph (только экзамен или только предмет); без них "" */
+  function phHello() {
+    var p = ph(), P = window.TpPh;
+    if (p.exam) return "Здравствуйте! Подготовка к " + P.EXAMS[p.exam] + ".";
+    return p.subject ? "Здравствуйте! Нужен репетитор " + P.SUBJECTS[p.subject][1] + "." : "";
+  }
+  /* номер задания для приветствия про экзамен key: из адреса или из атрибуции пути, если она про этот же экзамен */
+  function helloTask(key) {
+    var pa = pathAttr();
+    return urlTask() || (pa && pa.exam && pa.exam === key ? pa.task : 0);
+  }
+  /* готовый текст в ссылки мессенджеров; из страницы и адреса — только значения закрытых списков */
+  function greet(ids, hi) {
+    for (var i = 0; i < ids.length; i++) {
+      var a = document.getElementById(ids[i]);
+      if (a) a.href = a.href.split("?")[0] + "?text=" + encodeURIComponent(hi);
+    }
+  }
   /* выбрать экзамен; если такой строки в списке страницы нет — добавить */
   function choose(sel, value, label) {
     sel.value = value;
@@ -293,6 +311,19 @@
     var open = document.getElementById("zayavka-open");
     if (open) open.addEventListener("click", function () { cta("zayavka-open-" + page); });
     var track = tracker("zayavka", function () { return selExam.value; });
+    /* мессенджеры под формой (#zv-msgr): текст следует за выбранным экзаменом; номер задания — только пока выбран начальный */
+    var first = selExam.value, n = helloTask(first);
+    var msgr = function () {
+      var k = selExam.value;
+      greet(["zv-tg", "zv-wa"], has(EXAMS, k)
+        ? "Здравствуйте! " + EXAMS[k].label + (n && k === first ? ", задание " + n : "") + "."
+        : phHello() || "Здравствуйте! Ищу репетитора.");
+    };
+    msgr();
+    selExam.addEventListener("change", msgr);
+    /* после «назад» браузер восстанавливает select без change: перед переходом сверяем текст с выбором */
+    var box = document.getElementById("zv-msgr");
+    if (box) box.addEventListener("click", msgr);
     wire({
       track: track,
       sec: sec, form: form, field: document.getElementById("zv-email"), consent: document.getElementById("zv-consent"),
@@ -347,16 +378,11 @@
     btn.disabled = false;
     watch(form, track);
     /* готовое приветствие в мессенджер: экзамен из закрытого списка и номер задания, ничего другого из адреса */
+    var links = ["zq-tg", "zq-wa"];
     if (ex.label) {
-      /* номер из атрибуции пути — только если она про этот же экзамен */
-      var pa = pathAttr(), n = urlTask() || (pa && pa.exam && pa.exam === (asked || page) ? pa.task : 0), ru = T === RU || !!asked;
-      var hi = ru ? "Здравствуйте! " + ex.label + (n ? ", задание " + n : "") + "." : "Hello! " + ex.label + (n ? ", question " + n : "") + ".";
-      var ids = ["zq-tg", "zq-wa"];
-      for (var i = 0; i < ids.length; i++) {
-        var a = document.getElementById(ids[i]);
-        if (a) a.href = a.href.split("?")[0] + "?text=" + encodeURIComponent(hi);
-      }
-    }
+      var n = helloTask(asked || page), ru = T === RU || !!asked;
+      greet(links, ru ? "Здравствуйте! " + ex.label + (n ? ", задание " + n : "") + "." : "Hello! " + ex.label + (n ? ", question " + n : "") + ".");
+    } else if (page === "home") greet(links, phHello() || "Hello! I am looking for a tutor.");
   }
   function init() { initQuick(); initZayavka(); }
   /* "interactive": ph-parse.js (defer ниже по странице) ещё не выполнен — ждём DOMContentLoaded */
