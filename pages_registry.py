@@ -136,6 +136,16 @@ PAGES = [
   ],
 },
 
+# ═══ Praxis 5266 / 5165 — посадочная для praxis.podlevskikh.com ═══
+{
+  "url": "/en/praxis/", "lang": "en", "body": "src/en-praxis.html", "lastmod": "2026-12-26",
+  "title": "Praxis Physics 5266 and Mathematics 5165 Tutor, 1:1 Online",
+  "desc": "Online one-to-one preparation for Praxis Physics (5266) and Praxis Mathematics (5165) with an MSU physicist who scored 200/200 on both.",
+  "crumbs": [("Home", "/"), ("Praxis preparation", None)],
+  "jsonld": [service("Praxis exam preparation",
+                     "Online one-to-one preparation for Praxis Physics (5266) and Praxis Mathematics (5165).")],
+},
+
 # ═══ Physics tutor online (EN twin of /physics-tutor-online/) ═══
 {
   "url": "/en/physics-tutor-online/", "lang": "en", "body": "src/en-physics-tutor-online.html", "lastmod": "2026-11-29",

@@ -5,7 +5,7 @@
 Поведение — assets/zayavka.js, вид — assets/site.css (раздел FIRST SCREEN)."""
 
 RU_PAGES = ("ege-physics", "ege-math", "ege-informatics", "oge-physics", "oge-math", "oge-informatics")
-EN_PAGES = ("home", "ib-physics-tutor", "ap-physics-tutor", "igcse-physics-0625")
+EN_PAGES = ("home", "en-praxis", "ib-physics-tutor", "ap-physics-tutor", "igcse-physics-0625")
 
 TEXT = {
     "ru": {

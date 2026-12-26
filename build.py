@@ -269,12 +269,12 @@ def tutor_block(lang):
 MAIN_PAGES = {"/ap-physics-tutor/", "/ib-physics-tutor/", "/igcse-physics-0625/", "/ege-physics/",
               "/olympiad-physics/", "/physics-tutor-online/", "/russian-tutor-abroad/",
               "/ege-math/", "/oge-math/", "/oge-physics/", "/oge-informatics/", "/ege-informatics/",
-              "/en/physics-tutor-online/"}
+              "/en/physics-tutor-online/", "/en/praxis/"}
 
 # Пара RU/EN «репетитор по физике онлайн»: цели нажатия ≥44px (CSS .tap44 в content.css).
-TAP44_PAGES = {"/physics-tutor-online/", "/en/physics-tutor-online/"}
+TAP44_PAGES = {"/physics-tutor-online/", "/en/physics-tutor-online/", "/en/praxis/"}
 # Английские страницы без русской обвязки (шапка/подвал/без блока страницы репетитора).
-EN_ONLY_PAGES = {"/en/physics-tutor-online/"}
+EN_ONLY_PAGES = {"/en/physics-tutor-online/", "/en/praxis/"}
 
 # Пара tap44: заход по /…#book — после догрузки шрифтов/виджетов страница «уезжает», доводим один раз
 # (если посетитель сам ещё не листал).
@@ -293,7 +293,7 @@ def build_page(p):
         body = body.replace("{{ZADANIYA}}", hub_block(p["url"]))
     if "{{FIRST_SCREEN}}" in body:   # заявка с первого экрана, сразу после h1 (first_screen.py)
         from first_screen import first_screen
-        body = body.replace("{{FIRST_SCREEN}}", first_screen(p["url"].strip("/"), p["lang"]))
+        body = body.replace("{{FIRST_SCREEN}}", first_screen(p["url"].strip("/").replace("/", "-"), p["lang"]))
     if "{{THANKS_EXAMS}}" in body:   # страница /spasibo/ (thanks_page.py)
         from thanks_page import exam_blocks, program_links
         from thanks_page import quiz_blocks
