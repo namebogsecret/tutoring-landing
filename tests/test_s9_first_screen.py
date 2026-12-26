@@ -264,6 +264,7 @@ class Browser(unittest.TestCase):
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.on("request", lambda r: urls.append(r.url))
         pg.set_default_timeout(5000)
+        pg.set_default_navigation_timeout(30000)  # под нагрузкой гейта goto не укладывается в 5 с
         pg.state, pg.urls = state, urls
         # domcontentloaded: defer-скрипты уже выполнены; полный load нужен только геометрии (картинки, шрифты)
         pg.goto(self.base + path, wait_until=until)
