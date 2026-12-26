@@ -34,8 +34,7 @@
         el.removeAttribute('target');
         el.removeAttribute('rel');
       } else if (CONTACT[key]) {
-        /* zayavka.js мог отработать раньше и уже подставить готовый ?text= — не стираем */
-        if ((el.getAttribute('href') || '').indexOf(CONTACT[key] + '?text=') !== 0) el.href = CONTACT[key];
+        el.href = CONTACT[key];
         if (key !== 'book' && /^https?:/.test(CONTACT[key])) { el.target = '_blank'; el.rel = 'noopener'; }
       }
     });

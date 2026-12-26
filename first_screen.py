@@ -51,7 +51,7 @@ def messenger():
     return """<div class="zv-msgr" id="zv-msgr">
       <p class="zv-msgr-t">Или напишите мне сами, сообщение уже начато:</p>
       <div class="zv-msgr-links">
-        <a class="btn btn-ghost tap44" id="zv-tg" data-cta="telegram" href="https://t.me/VladimirPodlevskikh" target="_blank" rel="noopener">Telegram</a>
-        <a class="btn btn-ghost tap44" id="zv-wa" data-cta="whatsapp" href="https://wa.me/37455873402" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn btn-ghost tap44" id="zv-tg" href="https://t.me/VladimirPodlevskikh" target="_blank" rel="noopener">Telegram</a>
+        <a class="btn btn-ghost tap44" id="zv-wa" href="https://wa.me/37455873402" target="_blank" rel="noopener">WhatsApp</a>
       </div>
     </div>"""

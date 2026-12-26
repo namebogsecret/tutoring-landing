@@ -88,11 +88,12 @@ class TestMessengerStatic(unittest.TestCase):
                 self.assertIn("zv-msgr-links", html)
                 a = anchors(html)
                 self.assertEqual(sorted(a, key=str), ["zv-tg", "zv-wa"])
-                for i, cta, label, href in (("zv-tg", "telegram", "Telegram", contact("telegram")),
-                                            ("zv-wa", "whatsapp", "WhatsApp", contact("whatsapp"))):
+                for i, label, href in (("zv-tg", "Telegram", contact("telegram")),
+                                       ("zv-wa", "WhatsApp", contact("whatsapp"))):
                     attrs, text = a[i]
-                    self.assertEqual((attrs.get("href"), attrs.get("data-cta"), attrs.get("target"), text),
-                                     (href, cta, "_blank", label), i)
+                    self.assertEqual((attrs.get("href"), attrs.get("target"), text),
+                                     (href, "_blank", label), i)
+                    self.assertNotIn("data-cta", attrs, "на страницах экзаменов data-cta запрещён (test_pillar_pages)")
                     self.assertIn("noopener", attrs.get("rel", "").split())
                     self.assertLessEqual({"btn", "btn-ghost", "tap44"}, set(attrs.get("class", "").split()))
 
