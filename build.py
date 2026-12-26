@@ -294,6 +294,9 @@ def build_page(p):
     if "{{FIRST_SCREEN}}" in body:   # заявка с первого экрана, сразу после h1 (first_screen.py)
         from first_screen import first_screen
         body = body.replace("{{FIRST_SCREEN}}", first_screen(p["url"].strip("/").replace("/", "-"), p["lang"]))
+    if "{{ZV_MESSENGER}}" in body:   # мессенджеры под формой заявки #zayavka (first_screen.py)
+        from first_screen import messenger
+        body = body.replace("{{ZV_MESSENGER}}", messenger())
     if "{{THANKS_EXAMS}}" in body:   # страница /spasibo/ (thanks_page.py)
         from thanks_page import exam_blocks, program_links
         from thanks_page import quiz_blocks

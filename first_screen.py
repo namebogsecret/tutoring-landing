@@ -43,3 +43,15 @@ def first_screen(slug, lang=None):
         <a class="btn btn-ghost" id="zq-wa" href="https://wa.me/37455873402" target="_blank" rel="noopener">WhatsApp</a>
       </div>
     </div>"""
+
+
+def messenger():
+    """Мессенджеры под формой заявки (#zayavka, плейсхолдер {{ZV_MESSENGER}}): вне формы, видны после отправки и без JS.
+    Готовый ?text= подставляет assets/zayavka.js."""
+    return """<div class="zv-msgr" id="zv-msgr">
+      <p class="zv-msgr-t">Не хотите оставлять контакт в форме? Напишите мне сами, начало сообщения уже готово:</p>
+      <div class="zv-msgr-links">
+        <a class="btn btn-ghost tap44" id="zv-tg" data-cta="telegram" href="https://t.me/VladimirPodlevskikh" target="_blank" rel="noopener">Telegram</a>
+        <a class="btn btn-ghost tap44" id="zv-wa" data-cta="whatsapp" href="https://wa.me/37455873402" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </div>"""

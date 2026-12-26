@@ -34,7 +34,8 @@
         el.removeAttribute('target');
         el.removeAttribute('rel');
       } else if (CONTACT[key]) {
-        el.href = CONTACT[key];
+        /* zayavka.js мог отработать раньше и уже подставить готовый ?text= — не стираем */
+        if ((el.getAttribute('href') || '').indexOf(CONTACT[key] + '?text=') !== 0) el.href = CONTACT[key];
         if (key !== 'book' && /^https?:/.test(CONTACT[key])) { el.target = '_blank'; el.rel = 'noopener'; }
       }
     });
@@ -78,6 +79,10 @@ document.addEventListener("click",function(ev){try{
   if(a.id==="zq-tg"||a.id==="zq-wa"){ /* мессенджеры первого экрана (#fs-lead): одно событие messenger-<канал>-<страница>[-from-<src>[-z<N>]] вместо telegram-personal и out-wa.me */
     var fb=a.closest("[data-page]"),fp=fb?fb.getAttribute("data-page"):"";
     if(/^[a-z0-9-]+$/.test(fp)) name="messenger-"+(a.id==="zq-tg"?"telegram-":"whatsapp-")+fp+(typeof window.pdlPathTail==="function"?window.pdlPathTail():"");
+  }
+  if(a.id==="zv-tg"||a.id==="zv-wa"){ /* мессенджеры у формы заявки (#zv-msgr): messenger-<канал>-zayavka-<выбранный экзамен|all>[-from-<src>[-z<N>]]; текст ссылки в событие не идёт */
+    var sel=document.getElementById("zv-exam"),k=sel?sel.value:"";
+    name="messenger-"+(a.id==="zv-tg"?"telegram":"whatsapp")+"-zayavka-"+(/^(ege|oge)-(physics|math|informatics)$/.test(k)?k:"all")+(typeof window.pdlPathTail==="function"?window.pdlPathTail():"");
   }
   if(name){}
   else if(/t\.me\/podlevskikh_consult_bot/.test(href)) name="telegram-consult";
