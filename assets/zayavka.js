@@ -15,6 +15,7 @@
   /* страницы без записи в EXAMS, где стоит быстрая форма; на главной экзамен неизвестен и не отправляется */
   var QUICK = {
     "home": {},
+    "en-praxis": {},
     "ib-physics-tutor": { exam: "ib", subject: "physics", label: "IB Physics" },
     "ap-physics-tutor": { exam: "ap", subject: "physics", label: "AP Physics" },
     "igcse-physics-0625": { exam: "igcse", subject: "physics", label: "IGCSE Physics" }
@@ -310,6 +311,15 @@
     form.hidden = false;
     watch(form, track);
   }
+  /* /en/praxis/: экзамен из ?exam=5266|5165 (без него — по subject, иначе 5266); человек ничего не выбирает */
+  function praxisExam() {
+    var code = qs("exam"), math = code === "5165" || (code !== "5266" && qs("subject") === "math");
+    var ex = math ? { exam: "praxis-5165", subject: "math", label: "Praxis Mathematics (5165)" }
+      : { exam: "praxis-5266", subject: "physics", label: "Praxis Physics (5266)" };
+    var els = document.querySelectorAll("[data-px-exam]");
+    for (var i = 0; i < els.length; i++) els[i].textContent = ex.label;
+    return ex;
+  }
   function initQuick() {
     var sec = document.getElementById("fs-lead"), form = document.getElementById("zq-form");
     if (!sec || !form) return;
@@ -317,6 +327,7 @@
     if (!has(EXAMS, page) && !has(QUICK, page)) return;
     var T = has(EXAMS, page) ? RU : EN, btn = document.getElementById("zq-send"), asked = paramExam();
     var ex = asked ? EXAMS[asked] : has(EXAMS, page) ? EXAMS[page] : QUICK[page];
+    if (page === "en-praxis") ex = praxisExam();
     var p = ph(), title = page === "home" ? phTitle() : "";
     if (!asked && page === "home" && (p.exam || p.subject)) ex = { exam: p.exam, subject: p.subject };
     if (title) {
