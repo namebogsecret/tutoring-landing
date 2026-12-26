@@ -143,7 +143,10 @@
     return out;
   }
   /* главная и блок data-ph-only: своего экзамена у страницы нет, его можно вывести из ссылки */
-  function wide() { return !!document.querySelector('#fs-lead[data-page="home"], #zayavka[data-ph-only]'); }
+  function wide() {
+    var f = document.getElementById("fs-lead"), z = document.getElementById("zayavka");
+    return !!((f && f.getAttribute("data-page") === "home") || (z && z.hasAttribute && z.hasAttribute("data-ph-only")));
+  }
   function paramExam() {
     var m = /[?&]exam=([^&#]*)/.exec(location.search || ""), v = "";
     if (m) { try { v = decodeURIComponent(m[1]); } catch (e) { v = ""; } }
@@ -227,7 +230,7 @@
     if (!sec || !form) return;
     var page = sec.getAttribute("data-exam"), selExam = document.getElementById("zv-exam");
     var role = document.getElementById("zv-role");
-    var asked = paramExam(), p = ph(), phOnly = sec.hasAttribute("data-ph-only"), title = phOnly ? phTitle() : "";
+    var asked = paramExam(), p = ph(), phOnly = !!(sec.hasAttribute && sec.hasAttribute("data-ph-only")), title = phOnly ? phTitle() : "";
     /* посадочная без своей формы: блок виден только пришедшим по ph-ссылке */
     if (phOnly && !title && !p.source) return;
     if (asked) choose(selExam, asked, EXAMS[asked].label);

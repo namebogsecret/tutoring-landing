@@ -53,11 +53,15 @@ FIX = {
     "e404": page(btn("%s/ege-physiks/?%s" % (T, PH))),
     "stripped": page(btn("%s/redir/?%s" % (T, PH))),
     "noprefill": page(btn("%s/ege-physics-np/?%s" % (T, PH))),
-    "wrongexam": page(btn("%s/ege-physics/?exam=oge&subject=physics&task=7&source=exam" % T)),
+    # форма сама следует ph, поэтому «неверный экзамен» имитируем посадочной, которая после загрузки сбивает выбор
+    "wrongexam": page(btn("%s/ege-physics-wrong/?exam=oge&subject=physics&task=7&source=exam" % T)),
 }
+wrongprefill = open(os.path.join(ROOT, "ege-physics", "index.html"), encoding="utf-8").read().replace(
+    "</body>", "<script>addEventListener('load',function(){document.getElementById('zv-exam').value='ege-physics'})</script></body>")
 TUTOR_FX = {
     "/redir/": (301, {"Location": T + "/ege-physics/"}, ""),   # редирект, съедающий query
     "/ege-physics-np/": (200, {"Content-Type": "text/html; charset=utf-8"}, noprefill),
+    "/ege-physics-wrong/": (200, {"Content-Type": "text/html; charset=utf-8"}, wrongprefill),
 }
 FIXTURES = {H + k: v for k, v in FIX.items()}
 
