@@ -10,7 +10,8 @@
 | `source` (или `utm_source`) | `physics`, `exam`, `calc`, `python`, `activities`, `praxis`, `vuzy` (и хост `<метка>.podlevskikh.com`) |
 | `err` (синоним `mistake`) | тип ошибки, ключ из `ERRS`, регистр и пробелы по краям не важны |
 
-Форма заявки (`assets/zayavka.js`): `exam`+`subject` выбирают экзамен; без них учитывается `utm_content=ege-physics` и т.п.;
+Форма заявки (`assets/zayavka.js`): `exam`+`subject` выбирают экзамен; без них на главной и на ph-блоке учитывается `utm_content=ege-physics` и т.п.
+(на страницах со своим экзаменом его меняет только явный `exam=`);
 источник без `utm_source` уходит в тело как `utm_source=<хост>`, `utm_medium=ph`. На `/physics-tutor-online/` и
 `/repetitor-po-ekzamenu/` форма появляется только при ph (экзамен, предмет или источник).
 

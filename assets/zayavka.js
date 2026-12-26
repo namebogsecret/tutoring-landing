@@ -60,6 +60,10 @@
       var m = String(localStorage.getItem("tpPathSrc") || "").split("|"), t = parseInt(m[1], 10);
       if (m.length < 2 || !has(FROM, m[0]) || !(t > 0) || Date.now() - t >= 30 * 60 * 1000) return null;
       var n = /^[0-9]{1,2}$/.test(m[3] || "") ? parseInt(m[3], 10) : 0;
+      /* свой ph-источник или экзамен/предмет в адресе, не совпадающие с записью: она не про этот заход */
+      var p = ph(), key = paramExam(), rec = has(EXAMS, m[2]) ? EXAMS[m[2]] : {};
+      var e = key ? EXAMS[key].exam : qs("exam") || wide() ? p.exam : "", s = key ? EXAMS[key].subject : p.subject;
+      if ((p.source && p.source !== m[0]) || (e && e !== rec.exam) || (s && s !== rec.subject)) return null;
       return { src: m[0], exam: has(EXAMS, m[2]) ? m[2] : "", task: n >= 1 && n <= 40 ? n : 0 };
     } catch (e) { return null; }
   }
@@ -138,14 +142,18 @@
     }
     return out;
   }
+  /* главная и блок data-ph-only: своего экзамена у страницы нет, его можно вывести из ссылки */
+  function wide() { return !!document.querySelector('#fs-lead[data-page="home"], #zayavka[data-ph-only]'); }
   function paramExam() {
     var m = /[?&]exam=([^&#]*)/.exec(location.search || ""), v = "";
     if (m) { try { v = decodeURIComponent(m[1]); } catch (e) { v = ""; } }
     if (v === "inf") v = "ege-informatics";   /* exam=inf — ссылки с python.podlevskikh.com */
     if (has(EXAMS, v)) return v;
+    /* на странице со своим экзаменом догадки по subject/source/utm_content его не заменяют: нужен явный exam= */
+    if (!qs("exam") && !wide()) return "";
     var p = ph(), key = p.exam + "-" + p.subject;
     if (has(EXAMS, key)) return key;
-    if (p.exam || p.subject) return "";
+    if (p.exam || p.subject || !wide()) return "";
     v = qs("utm_content");
     return has(EXAMS, v) ? v : "";
   }
@@ -223,7 +231,11 @@
     /* посадочная без своей формы: блок виден только пришедшим по ph-ссылке */
     if (phOnly && !title && !p.source) return;
     if (asked) choose(selExam, asked, EXAMS[asked].label);
-    else if (phOnly) choose(selExam, "", "Экзамен не выбран");
+    else if (phOnly) {
+      var P = window.TpPh, sj = p.subject ? P.SUBJECTS[p.subject][0] : "";
+      choose(selExam, "", p.exam ? P.EXAMS[p.exam] + " — предмет обсудим"
+        : sj ? sj.charAt(0).toUpperCase() + sj.slice(1) + " — экзамен обсудим" : "Экзамен не выбран");
+    }
     else selExam.value = has(EXAMS, page) ? page : "ege-physics";
     if (phOnly) {
       page = sec.getAttribute("data-page");

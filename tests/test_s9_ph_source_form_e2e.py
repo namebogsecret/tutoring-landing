@@ -120,6 +120,45 @@ class Form(unittest.TestCase):
                     body = self.send("#zq-send", "#zq-contact", "#zq-consent", "#zq-done")
                     self.check_body(body, src, exam, subject, what)
 
+    def path_lead(self, query, page=PAGES[0]):
+        self.open(page)
+        self.pg.evaluate("localStorage.setItem('tpPathSrc', 'physics|'+(Date.now()-60000)+'|ege-physics|24|x')")
+        self.pg.goto("http://127.0.0.1:%d%s%s" % (self.srv.server_port, page, query), wait_until="load")
+        self.pg.evaluate("window.hits=[];window.pdlCta=n=>window.hits.push(n)")
+        body = self.send("#zv-send", "#zv-email", "#zv-consent", "#zv-done")
+        return body["source_site"], [h for h in self.pg.evaluate("window.hits") if str(h).startswith("lead-")]
+
+    def test_foreign_path_record_ignored(self):
+        """F1: запись пути не про этот заход — ни номера задания, ни её источника."""
+        page = "tutor/physics-tutor-online"
+        for q in ("?source=vuzy&subject=math", "?source=vuzy", "?subject=math", "?exam=oge"):
+            self.assertEqual(self.path_lead(q), (page, []), q)
+        self.assertEqual(self.path_lead("?source=physics&exam=ege&subject=physics"),
+                         (page + "/t24", ["lead-physics-ege-physics-z24"]))
+        self.assertEqual(self.path_lead("", "/ege-physics/"), ("tutor/ege-physics/t24", ["lead-physics-ege-physics-z24"]))
+
+    def test_page_exam_not_replaced_by_guess(self):
+        """F3: на странице со своим экзаменом utm_content и выведенная пара его не меняют."""
+        for path, exam, subject in (
+                ("/oge-physics/?subject=physics&source=physics&utm_content=zadanie-5", "oge", "physics"),
+                ("/ege-math/?utm_content=ege-physics", "ege", "math"),
+                ("/ib-physics-tutor/?utm_content=ege-physics", "ib", "physics")):
+            self.open(path)
+            body = self.send("#zq-send", "#zq-contact", "#zq-consent", "#zq-done")
+            self.assertEqual((body.get("exam"), body.get("subject")), (exam, subject), path)
+            if self.pg.locator("#zv-exam").count():
+                self.assertEqual(self.pg.input_value("#zv-exam"), "%s-%s" % (exam, subject), path)
+        self.open("/ege-math/?exam=oge&subject=physics")
+        self.assertEqual(self.pg.input_value("#zv-exam"), "oge-physics")
+
+    def test_empty_option_label(self):
+        """F4: подпись пустой опции согласована с заголовком, value пустой."""
+        for q, label in (("exam=oge", "ОГЭ — предмет обсудим"), ("subject=physics", "Физика — экзамен обсудим"),
+                         ("", "Экзамен не выбран")):
+            self.open(PAGES[0] + "?source=vuzy&" + q)
+            self.assertEqual(self.pg.eval_on_selector("#zv-exam", "s => [s.value, s.selectedOptions[0].text]"),
+                             ["", label], q)
+
     def test_ege_table_row_one_line(self):
         self.open("/exam-prep-online/")
         link = 'td a[href="/ege-physics/"]'
