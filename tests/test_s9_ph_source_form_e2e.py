@@ -82,6 +82,9 @@ class Form(unittest.TestCase):
         self.pg.evaluate("localStorage.clear()")
 
     def send(self, button, contact, consent, done):
+        # как в test_s9_thanks: плавная прокрутка и .reveal под нагрузкой уводят кнопку из-под клика
+        self.pg.add_style_tag(content="html{scroll-behavior:auto!important}"
+                                      ".reveal{opacity:1!important;transform:none!important;transition:none!important}")
         self.pg.fill(contact, "@tester_ph")
         self.pg.check(consent)
         self.pg.click(button)
