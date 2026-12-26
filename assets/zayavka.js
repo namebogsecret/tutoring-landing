@@ -37,6 +37,48 @@
   };
   function cta(name) { try { if (typeof window.pdlCta === "function") window.pdlCta(name); } catch (e) {} }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  /* События формы: <host>/tutor-<kind>-form-<shown|start|sent>-<экзамен|all>[-t<N>], без префикса cta- (не клики).
+     В имени только ключ EXAMS и номер задания. Шлём пикселем сами (как pdlCta): count.js и site.js не нужны.
+     shown и start — раз за загрузку, sent — каждая попытка. */
+  function tracker(kind, key) {
+    var done = {};
+    return function (stage) {
+      try {
+        if (stage !== "sent" && done[stage]) return;
+        done[stage] = true;
+        var k = key(), n = taskNo();
+        var name = "tutor-" + kind + "-form-" + stage + "-" + (has(EXAMS, k) ? k : "all") + (n ? "-t" + n : "");
+        var u = "https://stats.podlevskikh.com/count?p=" + encodeURIComponent(location.host + "/" + name) + "&e=true";
+        if (!(navigator.sendBeacon && navigator.sendBeacon(u))) (new Image()).src = u;
+      } catch (e) {}
+    };
+  }
+  /* показ и начало ввода; звать, когда форму уже открыли (hidden снят) */
+  function watch(form, track) {
+    try {
+      var typed = function (ev) { if (!ev || ev.isTrusted !== false) track("start"); };
+      form.addEventListener("input", typed);
+      form.addEventListener("change", typed);
+      if (typeof window.IntersectionObserver === "function") {
+        var io = new window.IntersectionObserver(function (es) {
+          for (var i = 0; i < es.length; i++) {
+            if (es[i].isIntersecting && !form.hidden) { track("shown"); io.disconnect(); return; }
+          }
+        }, { threshold: 0.25 });
+        io.observe(form);
+        return;
+      }
+      if (!form.getBoundingClientRect || !window.addEventListener) return;
+      var seen = false, look = function () {
+        if (seen || form.hidden) return;
+        var r = form.getBoundingClientRect();
+        if (r.height > 0 && r.top < window.innerHeight && r.bottom > 0) { seen = true; track("shown"); }
+      };
+      window.addEventListener("scroll", look);
+      window.addEventListener("resize", look);
+      look();
+    } catch (e) {}
+  }
   function qs(name) {
     var m = new RegExp("[?&]" + name + "=([^&#]*)").exec(location.search || ""), v = "";
     if (m) { try { v = decodeURIComponent(m[1].replace(/\+/g, " ")); } catch (e) { v = ""; } }
@@ -197,6 +239,7 @@
       var w = o.who(), sec = o.sec, addr = cleanContact(o.field.value || ""), kind = contactKind(addr);
       if (!kind) { say(o.T.bad); o.field.focus(); return; }
       if (!o.consent.checked) { say(o.T.consent); return; }
+      if (o.track) o.track("sent");
       var body = kind === "email" ? { email: addr, consent: true, source_site: sourceSite(sec) }
         : { contact: addr, consent: true, source_site: sourceSite(sec) };
       if (w.exam) body.exam = w.exam;
@@ -248,7 +291,9 @@
     }
     var open = document.getElementById("zayavka-open");
     if (open) open.addEventListener("click", function () { cta("zayavka-open-" + page); });
+    var track = tracker("zayavka", function () { return selExam.value; });
     wire({
+      track: track,
       sec: sec, form: form, field: document.getElementById("zv-email"), consent: document.getElementById("zv-consent"),
       btn: document.getElementById("zv-send"), msg: document.getElementById("zv-msg"), done: document.getElementById("zv-done"),
       T: { bad: RU.bad, consent: RU.consent, fail: "Не удалось отправить заявку." }, mailto: true,
@@ -263,6 +308,7 @@
       }
     });
     form.hidden = false;
+    watch(form, track);
   }
   function initQuick() {
     var sec = document.getElementById("fs-lead"), form = document.getElementById("zq-form");
@@ -278,7 +324,9 @@
       h.className = "fs-title"; h.lang = "ru"; h.textContent = title;
       sec.insertBefore(h, sec.firstChild);
     }
+    var track = tracker("quiz", function () { return asked || page; });
     wire({
+      track: track,
       sec: sec, form: form, field: document.getElementById("zq-contact"), consent: document.getElementById("zq-consent"),
       btn: btn, msg: document.getElementById("zq-msg"), done: document.getElementById("zq-done"),
       T: T, mailto: false, ok: "quick-send-", err: "quick-error-",
@@ -286,6 +334,7 @@
       who: function () { return { slug: page, exam: ex.exam, subject: ex.subject, role: "", label: ex.label }; }
     });
     btn.disabled = false;
+    watch(form, track);
     /* готовое приветствие в мессенджер: экзамен из закрытого списка и номер задания, ничего другого из адреса */
     if (ex.label) {
       /* номер из атрибуции пути — только если она про этот же экзамен */
