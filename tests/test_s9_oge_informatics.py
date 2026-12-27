@@ -97,7 +97,10 @@ class TestHub(unittest.TestCase):
         self.assertNotIn("Преподаватель —", self.own)
         self.assertNotIn("Praxis", self.own)
         self.assertIn("выпускник физического факультета МГУ", self.own)
-        self.assertIsNone(re.search(r"nyberg|кипр|лимассол|I Can|бесплатн|гарантир", self.text, re.I))
+        # S17: «бесплатн…» допустимо только в утверждённой строке «Что дальше» у кнопки быстрой формы
+        approved = "предложу время бесплатной 20-минутной диагностики."
+        self.assertEqual(self.text.count(approved), 1)
+        self.assertIsNone(re.search(r"nyberg|кипр|лимассол|I Can|бесплатн|гарантир", self.text.replace(approved, " "), re.I))
 
     def test_spec_facts(self):
         for f in ("16 заданий", "21", "150 минут", "13.1", "13.2", "*.odp", "*.odt", "*.ods", "Кумир",
