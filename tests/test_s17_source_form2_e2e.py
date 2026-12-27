@@ -6,6 +6,7 @@ import functools
 import http.server
 import json
 import os
+import re
 import sys
 import threading
 import unittest
@@ -13,6 +14,8 @@ import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, ROOT)
+import first_screen  # noqa: E402
 try:
     import hermetic_net  # noqa: E402
     from playwright.sync_api import sync_playwright  # noqa: E402
@@ -321,7 +324,21 @@ class TestHomeLanguage(Base):
                     "#zq-exam", "s => [s.value, s.selectedIndex, s.selectedOptions[0].text]"), ["", 0, label])
 
 
+    def test_other_sites_keep_english_form(self):
+        """praxis и activities тоже есть в списке источников, но аудитория там англоязычная."""
+        for src in ("praxis", "activities"):
+            with self.subTest(source=src):
+                pg = self.open("/?utm_source=%s.podlevskikh.com" % src, locale="en-US")[0]
+                self.assertFalse(pg.is_visible("#zq-exam"))
+                self.assertIn(NEXT_EN, self.squash(pg.inner_text("#fs-lead")))
+
+
 class TestMarkup(Base):
+    def test_js_texts_equal_first_screen_py(self):
+        with open(os.path.join(ROOT, "assets", "zayavka.js"), encoding="utf-8") as f:
+            block = re.search(r"var RU_FORM = \{(.*?)\n  \};", f.read(), re.S).group(1)
+        self.assertEqual(dict(re.findall(r'(\w+): "([^"]*)"', block)), first_screen.TEXT["ru"])
+
     def test_no_js_select_preselected(self):
         for slug, _ in EXAMS:
             with self.subTest(page=slug):

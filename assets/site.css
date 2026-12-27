@@ -439,7 +439,7 @@ html[data-font="grotesk"] .book h2 em { font-style: normal; }
 
 /* small phone */
 /* 320px: кнопка в шапке не выходит за правый край */
-@media (max-width: 340px) { .nav .nav-cta { white-space: normal; padding-inline: 8px; } }
+@media (max-width: 340px) { .nav .nav-cta { font-size: 12px; padding-inline: 8px; } }
 @media (max-width: 400px) {
   .hero h1 { font-size: clamp(30px, 8.5vw, 40px); }
   .price-amt { font-size: 30px; }

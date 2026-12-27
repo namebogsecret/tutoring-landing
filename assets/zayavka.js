@@ -248,8 +248,8 @@
   }
   /* подпись пустой строки списка: известна половина ph (экзамен или предмет) либо ничего (none) */
   function noExam(exam, subject, none) {
-    var P = window.TpPh, sj = subject ? P.SUBJECTS[subject][0] : "";
-    return exam ? P.EXAMS[exam] + " — предмет обсудим"
+    var P = window.TpPh, sj = P && subject ? P.SUBJECTS[subject][0] : "";
+    return P && exam ? P.EXAMS[exam] + " — предмет обсудим"
       : sj ? sj.charAt(0).toUpperCase() + sj.slice(1) + " — экзамен обсудим" : none;
   }
   /* русский сайт-источник, с которого пришли по referrer: physics|exam|calc|python либо "" */
@@ -397,7 +397,7 @@
     if (page === "en-praxis") ex = praxisExam();
     var p = ph(), ref = refSite(), title = page === "home" ? phTitle() : "";
     /* пришли с русского сайта-источника: вся форма главной по-русски и со списком экзаменов */
-    var ru = page === "home" && !!(p.source || ref), T = has(EXAMS, page) || ru ? RU : EN;
+    var ru = page === "home" && (/^(?:physics|exam|calc|python)$/.test(p.source) || !!ref), T = has(EXAMS, page) || ru ? RU : EN;
     if (ru) {
       sel = russify(sec, form, asked ? "" : noExam(p.exam, p.subject || ((p.source || ref) === "physics" ? "physics" : ""), "Экзамен обсудим"));
       title = title || "Заявка репетитору по физике и математике";
