@@ -92,6 +92,10 @@ class EnPraxis(unittest.TestCase):
         self.assertIn('<html lang="en"', s)
         self.assertIn('data-page="en-praxis"', s)
         main = re.sub(r"<[^>]+>", " ", s.split("<main>")[1].split("</main>")[0])
+        # S17: «free» допустимо только в утверждённой строке «What happens next» у кнопки формы
+        approved = "suggest a time for a free 20-min diagnostic."
+        self.assertEqual(main.count(approved), 1)
+        main = main.replace(approved, " ")
         self.assertIsNone(re.search(r"\$|\bprices?\b|no obligation|guarantee|\bfree\b", main, re.I))
         with open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8") as f:
             self.assertIn("https://tutor.podlevskikh.com/en/praxis/", f.read())

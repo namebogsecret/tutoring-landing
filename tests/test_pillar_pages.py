@@ -21,7 +21,7 @@ PAGES = {"/ege-physics/": "ru", "/igcse-physics-0625/": "en",
          "/ege-math/": "ru", "/oge-math/": "ru"}
 MATH = ("/ege-math/", "/oge-math/")
 LASTMOD = "2026-12-25"  # 25.12: заявка с первого экрана (first_screen.py) на всех страницах экзаменов
-LASTMOD_BY = {}
+LASTMOD_BY = {"/": "2026-12-28"}  # S17: форма главной
 
 # Запретные слова/паттерны (регистронезависимо, кроме помеченных (?-i:)).
 FORBIDDEN = [
@@ -282,9 +282,13 @@ class TestMathPages(Base):
         self.assertLess(js.index(branch), js.index('name="to-tutor-answers-"'))
 
     def test_no_invented_duration_or_offers(self):
+        # S17: «бесплатн…» допустимо только в утверждённой строке «Что дальше» у кнопки быстрой формы
+        approved = "предложу время бесплатной 20-минутной диагностики."
         for u in MATH:
+            self.assertEqual(self.src[u].count(approved), 1, u)
+            src = self.src[u].replace(approved, " ")
             for pat in (r"courseWorkload", r"(?i)бесплатн", r"без обязательств", r"₽|руб\."):
-                self.assertIsNone(re.search(pat, self.src[u]), "%s: %s" % (u, pat))
+                self.assertIsNone(re.search(pat, src), "%s: %s" % (u, pat))
 
     def test_footer_and_home_link_here_but_not_from_answers(self):
         for path in ("index.html", "ege-physics/index.html", "exam-prep-online/index.html"):
