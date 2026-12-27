@@ -212,7 +212,7 @@ class TestStatic(unittest.TestCase):
             after = snapshot(copy)
             self.assertEqual(sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k)), [])
         with open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8") as f:
-            self.assertRegex(f.read(), r"<loc>https://tutor\.podlevskikh\.com/</loc>\s*<lastmod>2026-12-25</lastmod>")
+            self.assertRegex(f.read(), r"<loc>https://tutor\.podlevskikh\.com/</loc>\s*<lastmod>2026-12-28</lastmod>")
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
