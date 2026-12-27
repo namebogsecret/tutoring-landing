@@ -40,9 +40,12 @@ TEXT = {
 }
 
 
-def next_step(block_id, lang="ru"):
+def next_step(block_id, lang="ru", slug=""):
     """Строка «Что дальше» сразу после кнопки, внутри формы: после отправки скрывается вместе с ней."""
-    return f'<div class="fs-next" id="{block_id}">{TEXT[lang]["next"]}</div>'
+    text = TEXT[lang]["next"]
+    if slug == "en-praxis":   # на /en/praxis/ слов о цене и «free» нет (test_en_praxis.test_static_page)
+        text = text.replace("a free 20-min", "a 20-min")
+    return f'<div class="fs-next" id="{block_id}">{text}</div>'
 
 
 def exam_select(slug):
@@ -72,7 +75,7 @@ def first_screen(slug, lang=None):
         <div class="fs-msg" id="zq-msg" role="status" aria-live="polite" hidden></div>
         <label class="fs-consent" for="zq-consent"><input id="zq-consent" type="checkbox" /> <span>{t['consent']}</span></label>
         <button type="submit" class="btn btn-primary" id="zq-send" disabled>{t['send']}</button>
-        {next_step("zq-next", lang)}
+        {next_step("zq-next", lang, slug)}
       </form>
       <div class="fs-done" id="zq-done" role="status" hidden></div>
       <div class="fs-or">{t['or']}</div>

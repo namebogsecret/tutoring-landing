@@ -486,7 +486,6 @@ html[data-font="grotesk"] .book h2 em { font-style: normal; }
   .fs-lead .btn { min-height: 46px; padding-block: 8px; }
   .fs-next { margin-top: 6px; line-height: 1.27; }
   .fs-exam { gap: 8px; margin-bottom: 6px; }
-  .subhero .eyebrow { margin-bottom: 10px; }
   .fs-exam label[for] { font-size: 14px; }
   /* посадочные с формой по ссылке: форма и оба мессенджера в первом экране */
   .ph-zayavka { margin: 12px 0 8px; }
