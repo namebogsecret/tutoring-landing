@@ -116,10 +116,9 @@ class Form(unittest.TestCase):
                 with self.subTest(what):
                     self.open(what)
                     heading = self.pg.locator("#fs-lead .fs-title")
-                    if exam or subject:
-                        self.assertEqual(heading.inner_text(), title)
-                    else:
-                        self.assertEqual(heading.count(), 0)
+                    # S17: с русского сайта-источника форма русская, без экзамена и предмета — общий заголовок
+                    self.assertEqual(heading.inner_text(), title if exam or subject
+                                     else "Заявка репетитору по физике и математике")
                     body = self.send("#zq-send", "#zq-contact", "#zq-consent", "#zq-done")
                     self.check_body(body, src, exam, subject, what)
 

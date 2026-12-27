@@ -489,9 +489,9 @@ html[data-font="grotesk"] .book h2 em { font-style: normal; }
   .subhero .eyebrow { margin-bottom: 10px; }
   .fs-exam label[for] { font-size: 14px; }
   /* посадочные с формой по ссылке: форма и оба мессенджера в первом экране */
-  .ph-zayavka { margin: 8px 0; }
+  .ph-zayavka { margin: 12px 0 8px; }
   .ph-zayavka h2 { margin-bottom: 6px; font-size: 20px; }
-  .ph-zayavka .zv-consent label { align-items: center; margin: 4px 0; font-size: 13.5px; line-height: 1.35; }
+  .ph-zayavka .zayavka-form .zv-consent label { align-items: center; margin: 4px 0; font-size: 13.5px; line-height: 1.35; }
   .ph-zayavka #zv-send { width: 100%; padding-block: 10px; }
   .ph-zayavka .zv-msgr { margin: 6px 0; }
   .ph-zayavka .zv-msgr-t { margin-bottom: 6px; font-size: 13.5px; line-height: 1.35; }
