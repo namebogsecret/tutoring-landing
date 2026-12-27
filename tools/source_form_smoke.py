@@ -21,6 +21,9 @@ SOURCES = (   # адрес, значение select, exam и subject в заяв
     (f"/oge-physics/?exam=oge&subject=physics&task=2&source=physics&{F}", "oge-physics", "oge", "physics"),
     (f"/physics-tutor-online/?{F}&utm_content=oge-physics", "oge-physics", "oge", "physics"),
     (HOME, "", None, "physics"),
+    ("/oge-math/?exam=oge&subject=math&source=exam&utm_source=exam.podlevskikh.com", "oge-math", "oge", "math"),
+    ("/ege-informatics/?exam=ege&subject=informatics&source=python&utm_source=python.podlevskikh.com",
+     "ege-informatics", "ege", "informatics"),
 )
 STUB = {"script": "application/javascript", "stylesheet": "text/css", "document": "text/html"}
 CORS = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}
