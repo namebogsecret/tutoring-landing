@@ -11,6 +11,7 @@ import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCES = ("physics", "exam", "python", "calc", "activities", "praxis", "vuzy")
+RU_SOURCES = ("physics", "exam", "python", "calc")
 PAGES = ("/physics-tutor-online/", "/repetitor-po-ekzamenu/")
 # (параметры, значение списка, заголовок, exam, subject)
 VARIANTS = (
@@ -116,9 +117,14 @@ class Form(unittest.TestCase):
                 with self.subTest(what):
                     self.open(what)
                     heading = self.pg.locator("#fs-lead .fs-title")
-                    # S17: с русского сайта-источника форма русская, без экзамена и предмета — общий заголовок
-                    self.assertEqual(heading.inner_text(), title if exam or subject
-                                     else "Заявка репетитору по физике и математике")
+                    # S17: с physics/exam/calc/python форма русская, без экзамена и предмета — общий заголовок;
+                    # остальным источникам без экзамена и предмета форма остаётся прежней, без своего заголовка
+                    if exam or subject:
+                        self.assertEqual(heading.inner_text(), title)
+                    elif src in RU_SOURCES:
+                        self.assertEqual(heading.inner_text(), "Заявка репетитору по физике и математике")
+                    else:
+                        self.assertEqual(heading.count(), 0)
                     body = self.send("#zq-send", "#zq-contact", "#zq-consent", "#zq-done")
                     self.check_body(body, src, exam, subject, what)
 
