@@ -16,7 +16,7 @@ from pages_registry import NETWORK_SITES
 BASE = "https://tutor.podlevskikh.com"
 HERE = os.path.dirname(os.path.abspath(__file__))
 TODAY = "2026-11-07"
-HOME_LASTMOD = "2026-12-25"   # index.html ведётся руками; дата его последней правки
+HOME_LASTMOD = "2026-12-28"   # index.html ведётся руками; дата его последней правки
 
 EN_METHOD = "/en/physics-tutor-online/#kak"   # «How lessons work» на EN-странице репетитора
 
@@ -297,6 +297,9 @@ def build_page(p):
     if "{{ZV_MESSENGER}}" in body:   # мессенджеры под формой заявки #zayavka (first_screen.py)
         from first_screen import messenger
         body = body.replace("{{ZV_MESSENGER}}", messenger())
+    if "{{ZV_NEXT}}" in body:   # «Что дальше» у кнопки формы заявки (first_screen.py)
+        from first_screen import next_step
+        body = body.replace("{{ZV_NEXT}}", next_step("zv-next"))
     if "{{THANKS_EXAMS}}" in body:   # страница /spasibo/ (thanks_page.py)
         from thanks_page import exam_blocks, program_links
         from thanks_page import quiz_blocks

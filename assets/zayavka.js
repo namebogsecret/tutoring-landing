@@ -36,6 +36,15 @@
     tel: "Request received. I will message or call you on this number.",
     email: "Request received. I will write to this email."
   };
+  /* форма главной по-русски для пришедших с русских сайтов-источников; тексты дословно из TEXT["ru"] (first_screen.py) */
+  var RU_FORM = {
+    exam: "Экзамен",
+    label: "Telegram, телефон или email",
+    consent: "Согласен(на), чтобы мой контакт хранился для ответа по заявке; рассылок нет",
+    send: "Оставить заявку",
+    next: "Что дальше: я сам напишу вам по этому контакту, спрошу про класс и цель и предложу время бесплатной 20-минутной диагностики.",
+    or: "Или напишите сразу:"
+  };
   function cta(name) { try { if (typeof window.pdlCta === "function") window.pdlCta(name); } catch (e) {} }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   /* События формы: <host>/tutor-<kind>-form-<shown|start|sent>-<экзамен|all>[-t<N>], без префикса cta- (не клики).
@@ -237,6 +246,36 @@
     sel.appendChild(o);
     sel.value = value;
   }
+  /* подпись пустой строки списка: известна половина ph (экзамен или предмет) либо ничего (none) */
+  function noExam(exam, subject, none) {
+    var P = window.TpPh, sj = subject ? P.SUBJECTS[subject][0] : "";
+    return exam ? P.EXAMS[exam] + " — предмет обсудим"
+      : sj ? sj.charAt(0).toUpperCase() + sj.slice(1) + " — экзамен обсудим" : none;
+  }
+  /* русский сайт-источник, с которого пришли по referrer: physics|exam|calc|python либо "" */
+  function refSite() {
+    var m = /^https:\/\/(physics|exam|calc|python)\.podlevskikh\.com(?:[\/?#]|$)/.exec(document.referrer || "");
+    return m ? m[1] : "";
+  }
+  /* Главная -> русская форма: тексты блока и список экзаменов. empty — подпись пустой строки ("" = экзамен известен) */
+  function russify(sec, form, empty) {
+    var put = function (sel, t) { var e = sec.querySelector(sel); if (e) e.textContent = t; };
+    sec.lang = "ru";
+    put(".fs-label", RU_FORM.label); put(".fs-consent span", RU_FORM.consent); put("#zq-send", RU_FORM.send);
+    put("#zq-next", RU_FORM.next); put(".fs-or", RU_FORM.or);
+    var row = document.createElement("div"), label = document.createElement("label"), sel = document.createElement("select");
+    row.className = "fs-exam";
+    label.htmlFor = sel.id = "zq-exam"; label.textContent = RU_FORM.exam;
+    if (empty) choose(sel, "", empty);
+    for (var k in EXAMS) if (has(EXAMS, k)) {
+      var o = document.createElement("option");
+      o.value = k; o.textContent = EXAMS[k].label;
+      sel.appendChild(o);
+    }
+    row.appendChild(label); row.appendChild(sel);
+    form.insertBefore(row, form.firstChild);
+    return sel;
+  }
   /* Одна отправка на обе формы. o: sec, form, field, consent, btn, msg, done, T (тексты), okText(вид),
      who() -> {slug, exam, subject, role, label}, ok/err (префиксы событий), mailto (адрес в сообщении об ошибке). */
   function wire(o) {
@@ -296,11 +335,7 @@
     /* посадочная без своей формы: блок виден только пришедшим по ph-ссылке */
     if (phOnly && !title && !p.source) return;
     if (asked) choose(selExam, asked, EXAMS[asked].label);
-    else if (phOnly) {
-      var P = window.TpPh, sj = p.subject ? P.SUBJECTS[p.subject][0] : "";
-      choose(selExam, "", p.exam ? P.EXAMS[p.exam] + " — предмет обсудим"
-        : sj ? sj.charAt(0).toUpperCase() + sj.slice(1) + " — экзамен обсудим" : "Экзамен не выбран");
-    }
+    else if (phOnly) choose(selExam, "", noExam(p.exam, p.subject, "Экзамен не выбран"));
     else selExam.value = has(EXAMS, page) ? page : "ege-physics";
     if (phOnly) {
       page = sec.getAttribute("data-page");
@@ -336,7 +371,8 @@
       who: function () {
         var slug = selExam.value, ex = has(EXAMS, slug) ? EXAMS[slug] : EXAMS["ege-physics"];
         if (phOnly && !has(EXAMS, slug)) { slug = "any"; ex = { exam: p.exam, subject: p.subject, label: "репетитор" }; }
-        return { slug: slug, exam: ex.exam, subject: ex.subject, label: ex.label, role: role.value === "родитель" ? "родитель" : "ученик" };
+        return { slug: slug, exam: ex.exam, subject: ex.subject, label: ex.label,
+          role: !role ? "" : role.value === "родитель" ? "родитель" : "ученик" };
       }
     });
     form.hidden = false;
@@ -356,33 +392,56 @@
     if (!sec || !form) return;
     var page = sec.getAttribute("data-page") || "";
     if (!has(EXAMS, page) && !has(QUICK, page)) return;
-    var T = has(EXAMS, page) ? RU : EN, btn = document.getElementById("zq-send"), asked = paramExam();
+    var btn = document.getElementById("zq-send"), asked = paramExam(), sel = document.getElementById("zq-exam");
     var ex = asked ? EXAMS[asked] : has(EXAMS, page) ? EXAMS[page] : QUICK[page];
     if (page === "en-praxis") ex = praxisExam();
-    var p = ph(), title = page === "home" ? phTitle() : "";
+    var p = ph(), ref = refSite(), title = page === "home" ? phTitle() : "";
+    /* пришли с русского сайта-источника: вся форма главной по-русски и со списком экзаменов */
+    var ru = page === "home" && !!(p.source || ref), T = has(EXAMS, page) || ru ? RU : EN;
+    if (ru) {
+      sel = russify(sec, form, asked ? "" : noExam(p.exam, p.subject || ((p.source || ref) === "physics" ? "physics" : ""), "Экзамен обсудим"));
+      title = title || "Заявка репетитору по физике и математике";
+    }
+    /* экзамен из ссылки; если браузер по «назад» уже вернул другой выбор человека — не трогаем */
+    if (sel && asked && (ru || sel.value === page)) choose(sel, asked, EXAMS[asked].label);
     if (!asked && page === "home" && (p.exam || p.subject)) ex = { exam: p.exam, subject: p.subject };
     if (title) {
       var h = document.createElement("h2");
       h.className = "fs-title"; h.lang = "ru"; h.textContent = title;
       sec.insertBefore(h, sec.firstChild);
     }
-    var track = tracker("quiz", function () { return asked || page; });
+    var first = asked || page, key = function () { return sel ? sel.value : first; };
+    var track = tracker("quiz", key);
     wire({
       track: track,
       sec: sec, form: form, field: document.getElementById("zq-contact"), consent: document.getElementById("zq-consent"),
       btn: btn, msg: document.getElementById("zq-msg"), done: document.getElementById("zq-done"),
       T: T, mailto: false, ok: "quick-send-", err: "quick-error-",
       okText: function (kind) { return T[kind]; },
-      who: function () { return { slug: page, exam: ex.exam, subject: ex.subject, role: "", label: ex.label }; }
+      who: function () {
+        var e = sel && has(EXAMS, sel.value) ? EXAMS[sel.value] : ex;
+        return { slug: page, exam: e.exam, subject: e.subject, role: "", label: e.label };
+      }
     });
     btn.disabled = false;
     watch(form, track);
-    /* готовое приветствие в мессенджер: экзамен из закрытого списка и номер задания, ничего другого из адреса */
-    var links = ["zq-tg", "zq-wa"];
-    if (ex.label) {
-      var n = helloTask(asked || page), ru = T === RU || !!asked;
-      greet(links, ru ? "Здравствуйте! " + ex.label + (n ? ", задание " + n : "") + "." : "Hello! " + ex.label + (n ? ", question " + n : "") + ".");
-    } else if (page === "home") greet(links, phHello() || "Hello! I am looking for a tutor.");
+    /* готовое приветствие в мессенджер: экзамен из закрытого списка и номер задания (пока выбран начальный экзамен),
+       ничего другого из адреса */
+    var hello = function () {
+      var k = key(), e = sel && has(EXAMS, k) ? EXAMS[k] : ex, hi = "";
+      if (e.label) {
+        var n = k === first ? helloTask(first) : 0;
+        hi = T === RU || asked ? "Здравствуйте! " + e.label + (n ? ", задание " + n : "") + "."
+          : "Hello! " + e.label + (n ? ", question " + n : "") + ".";
+      } else if (page === "home") hi = phHello() || (ru ? "Здравствуйте! Ищу репетитора." : "Hello! I am looking for a tutor.");
+      if (hi) greet(["zq-tg", "zq-wa"], hi);
+    };
+    hello();
+    if (sel) {
+      sel.addEventListener("change", hello);
+      /* после «назад» браузер восстанавливает select без change: перед переходом сверяем текст с выбором */
+      sec.addEventListener("click", hello);
+    }
   }
   function init() { initQuick(); initZayavka(); }
   /* "interactive": ph-parse.js (defer ниже по странице) ещё не выполнен — ждём DOMContentLoaded */

@@ -273,11 +273,23 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
     <h1 class="reveal">Подготовка к ОГЭ по математике онлайн — <em>по структуре КИМ 2027</em>.</h1>
     <div class="fs-lead" id="fs-lead" data-page="oge-math">
       <form id="zq-form" novalidate>
+        <div class="fs-exam">
+          <label for="zq-exam">Экзамен</label>
+          <select id="zq-exam">
+            <option value="ege-physics">ЕГЭ физика</option>
+            <option value="ege-math">ЕГЭ математика (профиль)</option>
+            <option value="ege-informatics">ЕГЭ информатика</option>
+            <option value="oge-physics">ОГЭ физика</option>
+            <option value="oge-math" selected>ОГЭ математика</option>
+            <option value="oge-informatics">ОГЭ информатика</option>
+          </select>
+        </div>
         <label class="fs-label" for="zq-contact">Telegram, телефон или email</label>
         <input id="zq-contact" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="100" />
         <div class="fs-msg" id="zq-msg" role="status" aria-live="polite" hidden></div>
         <label class="fs-consent" for="zq-consent"><input id="zq-consent" type="checkbox" /> <span>Согласен(на), чтобы мой контакт хранился для ответа по заявке; рассылок нет</span></label>
         <button type="submit" class="btn btn-primary" id="zq-send" disabled>Оставить заявку</button>
+        <div class="fs-next" id="zq-next">Что дальше: я сам напишу вам по этому контакту, спрошу про класс и цель и предложу время бесплатной 20-минутной диагностики.</div>
       </form>
       <div class="fs-done" id="zq-done" role="status" hidden></div>
       <div class="fs-or">Или напишите сразу:</div>
