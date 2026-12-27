@@ -18,6 +18,13 @@
 }
 .subhero h1 em { color: var(--accent); font-style: italic; }
 html[data-font="grotesk"] .subhero h1 em { font-style: normal; }
+/* телефон: меньше пустоты над h1, чтобы форма первого экрана и ссылка под ней помещались в 360×800 */
+@media (max-width: 600px) {
+  .crumbs { padding-top: 6px; }
+  .subhero { padding-top: 16px; }
+  .subhero .eyebrow { margin-bottom: 8px; }
+}
+@media (max-width: 400px) { .subhero h1 { font-size: 31px; } }
 .subhero .lead { max-width: 64ch; }
 .subhero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
 .subhero-meta {

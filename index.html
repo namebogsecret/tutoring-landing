@@ -301,7 +301,7 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
 </div>
 <script>(function(){try{
   var ru=/^ru\b/i.test(navigator.language||"")||(navigator.languages||[]).some(function(l){return /^ru\b/i.test(l)});
-  var fromRu=/[?&](from|utm_source)=(physics|vuzy|calc|olymp|events|exam|python)/.test(location.search)||/\/\/(vuzy|calc|olymp|events)\.podlevskikh\.com/.test(document.referrer||"");
+  var fromRu=/[?&](from|utm_source)=(physics|vuzy|calc|olymp|events|exam|python)/.test(location.search)||/\/\/(vuzy|calc|olymp|events|physics|exam|python)\.podlevskikh\.com/.test(document.referrer||"");
   if(ru||fromRu){document.getElementById("ru-bridge").hidden=false}
 }catch(e){}})();</script>
 
@@ -335,6 +335,7 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
         <div class="fs-msg" id="zq-msg" role="status" aria-live="polite" hidden></div>
         <label class="fs-consent" for="zq-consent"><input id="zq-consent" type="checkbox" /> <span>I agree that my contact is stored to reply to this request; no mailings</span></label>
         <button type="submit" class="btn btn-primary" id="zq-send" disabled>Send request</button>
+        <div class="fs-next" id="zq-next">What happens next: I will message you myself, ask about your goal and exam date, and suggest a time for a free 20-min diagnostic.</div>
       </form>
       <div class="fs-done" id="zq-done" role="status" hidden></div>
       <div class="fs-or">Or message me now:</div>

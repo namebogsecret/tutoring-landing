@@ -438,6 +438,8 @@ html[data-font="grotesk"] .book h2 em { font-style: normal; }
 }
 
 /* small phone */
+/* 320px: кнопка в шапке не выходит за правый край */
+@media (max-width: 340px) { .nav .nav-cta { font-size: 12px; padding-inline: 8px; } }
 @media (max-width: 400px) {
   .hero h1 { font-size: clamp(30px, 8.5vw, 40px); }
   .price-amt { font-size: 30px; }
@@ -450,6 +452,10 @@ html[data-font="grotesk"] .book h2 em { font-style: normal; }
    ========================================================================= */
 .fs-lead { max-width: 480px; margin-top: 18px; padding: 14px 16px 16px; background: var(--card); border: 1px solid var(--accent-line); border-radius: var(--radius-lg); font-size: 15px; line-height: 1.35; }
 .fs-lead [hidden] { display: none; }
+.fs-exam { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+.fs-exam label[for] { flex: none; margin: 0; font-weight: 600; }
+.fs-exam select { flex: 1 1 0; min-width: 0; height: 46px; padding: 0 6px; font: 16px Roboto, Arial, sans-serif; text-overflow: ellipsis; color: var(--ink); background: var(--bg); border: 1px solid var(--muted); border-radius: var(--radius); }
+.fs-next { margin-top: 8px; color: var(--ink-soft); font-size: 13px; line-height: 1.3; }
 .fs-lead .fs-label { display: block; margin-bottom: 6px; font-weight: 600; }
 .fs-lead #zq-contact { display: block; width: 100%; height: 48px; padding: 10px 12px; font: inherit; font-size: 16px; color: var(--ink); background: var(--bg); border: 1px solid var(--muted); border-radius: var(--radius); }
 .fs-lead .fs-consent { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 6px 0; color: var(--ink-soft); font-size: 13.5px; cursor: pointer; }
@@ -470,6 +476,45 @@ html[data-font="grotesk"] .book h2 em { font-style: normal; }
 .zv-msgr { max-width: 480px; margin: 14px 0; }
 /* телефон: по якорю #zayavka форма и оба мессенджера помещаются в один экран 360×800 */
 @media (max-width: 600px) { .section.zayavka-sec { padding-top: 24px; } }
+@media (max-width: 600px) {
+  .fs-lead { margin-top: 10px; padding: 8px 12px 10px; }
+  .fs-lead .fs-title { margin-bottom: 6px; }
+  .fs-lead .fs-label { margin-bottom: 4px; }
+  .fs-lead #zq-contact { height: 46px; }
+  .fs-lead .fs-consent { margin: 2px 0; line-height: 1.25; }
+  .fs-lead .fs-or { margin: 5px 0 3px; }
+  .fs-lead .btn { min-height: 46px; padding-block: 8px; }
+  .fs-next { margin-top: 6px; line-height: 1.27; }
+  .fs-exam { gap: 8px; margin-bottom: 6px; }
+  .fs-exam label[for] { font-size: 14px; }
+  /* посадочные с формой по ссылке: форма и оба мессенджера в первом экране */
+  .ph-zayavka { margin: 12px 0 8px; }
+  .ph-zayavka h2 { margin-bottom: 6px; font-size: 20px; }
+  .ph-zayavka .zayavka-form .zv-consent label { align-items: center; margin: 4px 0; font-size: 13.5px; line-height: 1.35; }
+  .ph-zayavka #zv-send { width: 100%; padding-block: 10px; }
+  .ph-zayavka .zv-msgr { margin: 6px 0; }
+  .ph-zayavka .zv-msgr-t { margin-bottom: 6px; font-size: 13.5px; line-height: 1.35; }
+}
+/* широкий экран: экзамен и контакт в одну строку, согласие и кнопка в следующую; кнопка и «Что дальше» выше сгиба на 1366×768 */
+@media (min-width: 768px) {
+  .fs-lead { max-width: 560px; margin-top: 14px; padding: 12px 16px 14px; }
+  .fs-lead form { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+  .fs-lead form > * { grid-column: 1 / -1; }
+  .fs-lead .fs-exam { grid-column: 1; grid-row: 1 / span 2; flex-direction: column; align-items: stretch; gap: 6px; margin: 0; }
+  .fs-lead .fs-exam select { flex: none; height: 48px; margin-top: auto; }
+  .fs-lead .fs-exam ~ .fs-label, .fs-lead .fs-exam ~ #zq-contact { grid-column: 2; }
+  .fs-lead .fs-consent { grid-column: 1; margin: 6px 0 2px; line-height: 1.3; }
+  .fs-lead #zq-send { grid-column: 2; align-self: center; margin-top: 4px; }
+  .fs-lead .fs-title { margin-bottom: 6px; }
+  .ph-zayavka { max-width: 560px; margin-top: 10px; }
+  .ph-zayavka .zayavka-form label { font-size: 15px; }
+  .ph-zayavka .zayavka-form:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; max-width: none; }
+  .ph-zayavka .fs-exam { flex-direction: column; align-items: stretch; gap: 6px; margin: 0; }
+  .ph-zayavka .fs-exam select { flex: none; margin-top: auto; }
+  .ph-zayavka .zayavka-form .zv-consent label { align-items: center; margin: 6px 0 2px; font-size: 13.5px; line-height: 1.3; }
+  .ph-zayavka #zv-send { width: 100%; margin-top: 8px; padding-block: 10px; }
+  .ph-zayavka #zv-msg, .ph-zayavka .fs-next { grid-column: 1 / -1; }
+}
 .zv-msgr-t { margin: 0 0 10px; }
 .zv-msgr-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .zv-msgr-links .btn { justify-content: center; min-height: 48px; padding: 10px 16px; }
