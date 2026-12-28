@@ -40,6 +40,7 @@
   var SLUGS = [
     "a-level-further-maths-edexcel-9fm0-tutor-online",
     "a-level-maths-edexcel-9ma0-tutor-online",
+    "a-level-physics-tutor",
     "answers",
     "ap-calculus-ab-tutor-online",
     "ap-physics-1-2-c-chem-otlichayutsya",

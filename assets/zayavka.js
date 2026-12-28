@@ -18,7 +18,8 @@
     "en-praxis": {},
     "ib-physics-tutor": { exam: "ib", subject: "physics", label: "IB Physics" },
     "ap-physics-tutor": { exam: "ap", subject: "physics", label: "AP Physics" },
-    "igcse-physics-0625": { exam: "igcse", subject: "physics", label: "IGCSE Physics" }
+    "igcse-physics-0625": { exam: "igcse", subject: "physics", label: "IGCSE Physics" },
+    "a-level-physics-tutor": { exam: "alevel", subject: "physics", label: "A-Level Physics" }
   };
   var RU = {
     bad: "Укажите @имя в Telegram, телефон с кодом страны (+7\u2026) или email.",
