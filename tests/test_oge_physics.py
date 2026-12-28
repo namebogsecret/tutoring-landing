@@ -51,7 +51,8 @@ class TestOgePhysics(unittest.TestCase):
     def test_internal_links_and_home(self):
         for h in ("/ege-physics/", "/oge-math/", "/exam-prep-online/", "#svoy-plan"):
             self.assertIn('href="%s"' % h, self.doc)
-        self.assertIn('href="/oge-physics/"', rd("index.html"))
+        # A1 29.12: на английской главной русских ссылок нет — вход с русских страниц
+        self.assertNotIn('href="/oge-physics/"', rd("index.html"))
         self.assertIn('href="/oge-physics/"', rd("ege-physics/index.html"))
         self.assertIn('href="/oge-physics/"', rd("oge-math/index.html"))
 
