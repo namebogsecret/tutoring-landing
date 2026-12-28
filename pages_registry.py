@@ -524,7 +524,7 @@ PAGES = [
 {
   "url": "/blog/", "lang": "en", "body": "src/blog-index.html", "lastmod": "2026-12-29",
   "title": "Physics & Maths Method Blog — worked problems, exam technique",
-  "desc": "Worked-problem walkthroughs and exam-technique notes for IB, AP, SAT, A-Level and ЕГЭ physics and maths — from an MSU physicist. Each article links to free calculators and the olympiad knowledge base.",
+  "desc": "Worked-problem walkthroughs and exam-technique notes for IB, AP, SAT and A-Level physics and maths — from an MSU physicist with 23 years of private tutoring.",
   "og_title": "Method Blog — physics & maths worked problems and exam technique",
   "og_type": "website",
   "crumbs": [("Home", "/"), ("Blog", None)],
@@ -533,7 +533,7 @@ PAGES = [
     "name": "Podlevskikh — Physics & Maths Method Blog",
     "url": "https://tutor.podlevskikh.com/blog/",
     "author": PROVIDER,
-    "description": "Worked-problem walkthroughs and exam-technique notes for IB, AP, SAT, A-Level and ЕГЭ physics and maths.",
+    "description": "Worked-problem walkthroughs and exam-technique notes for IB, AP, SAT and A-Level physics and maths.",
   }],
 },
 

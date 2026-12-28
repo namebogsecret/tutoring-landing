@@ -96,8 +96,9 @@ def _nav(no_cta, lang, has_book, en_only):
 </header>"""
 
 # ── visible «Проекты сети» band, rendered from the single NETWORK_SITES source ──
-# на английских страницах — только сайты, которые открываются по-английски (без exam/calc: там русский тест и ЕГЭ)
-NETWORK_SITES_EN = (("https://calculators.podlevskikh.com/", "Calculators"),
+# на английских страницах — только сайты, которые открываются по-английски (без exam/calc/calculators/olymp: они русские)
+NETWORK_SITES_EN = (("https://graph.podlevskikh.com/", "Graphing calculator"),
+                    ("https://space.podlevskikh.com/", "Interstellar flight simulator"),
                     ("https://podlevskikh.com/", "Main site"))
 
 
@@ -164,6 +165,10 @@ def footer(lang, no_cta=False, lastmod=None, math=True, en_only=False):
         <a href="/exam-prep-online/" style="color:var(--muted);">Подготовка к экзаменам онлайн</a>"""
     if lang == "en" and (math or en_only):   # math=False — /answers/, их HTML не меняется
         programmes = EN_PROGRAMMES
+    tools = """        <a href="https://calculators.podlevskikh.com" target="_blank" rel="noopener" style="color:var(--muted);">Physics calculators ↗</a>
+        <a href="https://olymp.podlevskikh.com" target="_blank" rel="noopener" style="color:var(--muted);">Olympiad knowledge base ↗</a>"""
+    if lang == "en" and (math or en_only):   # оба сайта выше открываются только по-русски
+        tools = """        <a href="https://graph.podlevskikh.com/" target="_blank" rel="noopener" style="color:var(--muted);">Graphing calculator ↗</a>"""
     contact_html = "" if no_cta else f"""
       <div class="toc-lbl" style="margin:22px 0 12px;">{cont}</div>
       <div style="display:grid;gap:9px;font-size:14px;">
@@ -197,8 +202,7 @@ def footer(lang, no_cta=False, lastmod=None, math=True, en_only=False):
       <div class="toc-lbl" style="margin-bottom:14px;">{res}</div>
       <div style="display:grid;gap:9px;font-size:14px;">
         <a href="/blog/" style="color:var(--muted);">Blog &amp; method articles</a>
-        <a href="https://calculators.podlevskikh.com" target="_blank" rel="noopener" style="color:var(--muted);">Physics calculators ↗</a>
-        <a href="https://olymp.podlevskikh.com" target="_blank" rel="noopener" style="color:var(--muted);">Olympiad knowledge base ↗</a>
+{tools}
         {mainsite}
       </div>{contact_html}
     </div>
@@ -457,7 +461,7 @@ def build_page(p):
   document.body.appendChild(s);
 }}catch(e){{}}}});</script>
 {FB_WIDGET}
-  <script defer src="https://stats.podlevskikh.com/a/static/network-footer.js"></script>
+  {NET_FOOTER if html_lang != "en" else ALIVE}
 </body>
 </html>
 """
@@ -486,6 +490,11 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
 FB_WIDGET = ('<script src="https://stats.podlevskikh.com/fb/static/feedback-widget.js?v=3"'
              ' defer></script>')
 
+
+# навигатор сети подписывает ссылки только по-русски, языка страницы не смотрит → на английских страницах его нет;
+# счётчик «живой посетитель», который живёт в том же скрипте, там шлёт assets/alive.js
+NET_FOOTER = '<script defer src="https://stats.podlevskikh.com/a/static/network-footer.js"></script>'
+ALIVE = '<script defer src="/assets/alive.js"></script>'
 
 NOINDEX_URLS = {p["url"] for p in PAGES if p.get("noindex")}   # служебные страницы (спасибо после заявки): не в sitemap и llms.txt
 

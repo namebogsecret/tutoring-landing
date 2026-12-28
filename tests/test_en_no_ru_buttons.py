@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """На английском пути нет русских кнопок и ссылок: ни кириллицы в <a>/<button>/input-кнопках, ни переходов на русские
-страницы сайта, quiz-ru.html или exam.podlevskikh.com (тест там открывается по-русски).
+страницы сайта, quiz-ru.html или сайты сети, которые открываются по-русски (RU_SITES).
 Список страниц берётся из реестра (lang == "en") плюс index.html, quiz.html: новая английская страница попадает сама.
 Не входят только страницы замеров /answers/<slug>/: их HTML намеренно не меняется (хаб /answers/en/ входит).
 Исключение: #ru-bridge на главной — скрыт в разметке, его показывает скрипт пришедшим с русских сайтов-источников.
@@ -33,6 +33,11 @@ HOST = "tutor.podlevskikh.com"
 CYR = re.compile("[а-яё]", re.I)
 EN_URLS = ["/", "/quiz.html"] + [p["url"] for p in PAGES + answer_pages()
                                  if p["lang"] == "en" and (not p["url"].startswith("/answers/") or p["url"] == HUB_EN)]
+
+
+ALL_EN = sorted(set(EN_URLS) | {p["url"] for p in PAGES + answer_pages() if p["lang"] == "en"})   # вместе со страницами замеров
+# для en-GB открываются по-русски, английской версии по отдельному адресу нет (проверено 29.12.2026)
+RU_SITES = {"exam.podlevskikh.com", "calc.podlevskikh.com", "calculators.podlevskikh.com", "olymp.podlevskikh.com"}
 
 
 def rel(path):
@@ -87,8 +92,8 @@ def problem(url, href, text):
     u = urlsplit(urljoin("https://%s%s" % (HOST, url), href))
     if u.path.endswith("quiz-ru.html"):
         return "русский квиз"
-    if u.hostname == "exam.podlevskikh.com":
-        return "русский тест"
+    if u.hostname in RU_SITES:
+        return "сайт открывается по-русски"
     if u.hostname == HOST:
         lang = re.search(r'<html[^>]*\blang="([a-z]+)', read(u.path))
         if not lang or lang.group(1) != "en":
@@ -116,9 +121,30 @@ class TestStatic(unittest.TestCase):
             with self.subTest(url=url):
                 self.assertEqual(bad, [])
 
+    def test_no_network_footer_script(self):
+        """network-footer.js вставляет русские ссылки; вместо него на EN — assets/alive.js с тем же счётчиком."""
+        self.assertGreater(len(ALL_EN), len(EN_URLS))
+        for url in ALL_EN:
+            with self.subTest(url=url):
+                src = read(url)
+                self.assertNotIn("network-footer.js", src)
+                self.assertEqual(src.count('<script defer src="/assets/alive.js"></script>'), 1)
+        for p in PAGES + answer_pages():
+            if p["lang"] == "ru":
+                self.assertEqual(read(p["url"]).count("/a/static/network-footer.js"), 1, p["url"])
+        js = open(os.path.join(ROOT, "assets", "alive.js"), encoding="utf-8").read()
+        self.assertIn("'/alive@' : '/alive-in@'", js)
+        self.assertNotIn("createElement", js)
+
+    def test_blog_index_promises_no_ege(self):
+        src = read("/blog/")
+        head = src.split("</head>")[0] + src.split('id="top"')[1].split("</section>")[0]
+        self.assertNotRegex(head, r"ЕГЭ|\bEGE\b")
+
     def test_checker_catches(self):
         for href, text in (("/x", "Записаться"), ("quiz-ru.html", "Quiz"), ("/ege-physics/", "EGE"),
-                           ("https://exam.podlevskikh.com/", "Forecast")):
+                           ("https://exam.podlevskikh.com/", "Forecast"),
+                           ("https://calculators.podlevskikh.com", "Calculators"), ("https://olymp.podlevskikh.com/", "Olympiads")):
             self.assertIsNotNone(problem("/", href, text), (href, text))
         self.assertIsNone(problem("/", "/ib-physics-tutor/", "IB"))
         self.assertEqual(controls('<input type="submit" value="Да"><button>Нет</button>'),
