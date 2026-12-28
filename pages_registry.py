@@ -312,11 +312,22 @@ PAGES = [
 
 {
   "url": "/privacy/", "lang": "ru", "body": "src/privacy.html",
-  "no_cta": True, "lastmod": "2026-12-28",
+  "no_cta": True, "lastmod": "2026-12-29",
+  "alternates": [("ru", "/privacy/"), ("en", "/en/privacy/"), ("x-default", "/en/privacy/")],
   "title": "Конфиденциальность: какие данные хранятся и как их удалить",
   "desc": "Какие данные сайт получает из заявки, журналы и статистика, сроки хранения и как удалить свои данные. Privacy notice in English below.",
   "crumbs": [("Главная", "/"), ("Конфиденциальность", None)],
-  "jsonld": [],
+  "jsonld": [{"@context": "https://schema.org", **PROVIDER}],
+},
+
+{
+  "url": "/en/privacy/", "lang": "en", "body": "src/en-privacy.html",
+  "no_cta": True, "lastmod": "2026-12-29",
+  "alternates": [("ru", "/privacy/"), ("en", "/en/privacy/"), ("x-default", "/en/privacy/")],
+  "title": "Privacy: what data is stored and how to delete it",
+  "desc": "What data the site receives from a request, server logs and statistics, how long it is kept and how to delete it.",
+  "crumbs": [("Home", "/"), ("Privacy", None)],
+  "jsonld": [{"@context": "https://schema.org", **PROVIDER}],
 },
 
 {

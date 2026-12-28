@@ -475,7 +475,7 @@
         where.appendChild(document.createTextNode(parts[1]));
       }
       var pv = form.querySelector("#task-privacy a");
-      if (pv) { pv.textContent = "How your data is stored"; pv.href = "/privacy/#en"; }
+      if (pv) { pv.textContent = "How your data is stored"; pv.href = "/en/privacy/"; }
       ta.setAttribute("aria-label", EN.title);
     }
     var pf, selExam = null, numIn = null, lead = { src: "site", exam: "any", task: 0, from: "" };
