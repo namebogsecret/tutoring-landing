@@ -87,7 +87,7 @@ PAGES = [
 # ═══════════════════════ PILLAR 1 — IB Physics (EN) ═══════════════════════
 {
   "url": "/ib-physics-tutor/", "lang": "en", "body": "src/ib-physics-tutor.html",
-  "no_cta": True, "lastmod": "2026-12-25",
+  "no_cta": True, "lastmod": "2026-12-29",
   "title": "IB Physics Tutor Online (SL & HL) — Syllabus 2025, 1:1",
   "desc": "Online one-to-one IB Physics SL and HL tutor: five themes, Paper 1A/1B and 2, the scientific investigation and AO1-AO3. MSU physicist, Praxis 200/200.",
   "og_title": "IB Physics Tutor (SL/HL) Online — Vladimir Podlevskikh",
@@ -113,7 +113,7 @@ PAGES = [
 # ═══════════════════════ PILLAR 2 — AP Physics C (EN) ═══════════════════════
 {
   "url": "/ap-physics-tutor/", "lang": "en", "body": "src/ap-physics-tutor.html",
-  "no_cta": True, "lastmod": "2026-12-25",
+  "no_cta": True, "lastmod": "2026-12-29",
   "title": "AP Physics C Tutor Online — Mechanics and E&M, 1:1",
   "desc": "Online 1:1 AP Physics C tutor: Mechanics and Electricity & Magnetism, 42 multiple-choice and 4 free-response questions, calculus. MSU physicist, Praxis 200/200.",
   "og_title": "AP Physics C Tutor (Mechanics, E&M) Online — Vladimir Podlevskikh",
@@ -148,7 +148,7 @@ PAGES = [
 
 # ═══ Physics tutor online (EN twin of /physics-tutor-online/) ═══
 {
-  "url": "/en/physics-tutor-online/", "lang": "en", "body": "src/en-physics-tutor-online.html", "lastmod": "2026-11-29",
+  "url": "/en/physics-tutor-online/", "lang": "en", "body": "src/en-physics-tutor-online.html", "lastmod": "2026-12-29",
   "alternates": [("ru", "/physics-tutor-online/"), ("en", "/en/physics-tutor-online/"),
                  ("x-default", "/en/physics-tutor-online/")],
   "title": "Physics Tutor Online, 1:1 — MSU Physicist, Praxis 200/200",
@@ -415,10 +415,36 @@ PAGES = [
   ],
 },
 
+# ═══════════════════════ PILLAR — A-Level Physics (EN) ═══════════════════════
+{
+  "url": "/a-level-physics-tutor/", "lang": "en", "body": "src/a-level-physics-tutor.html",
+  "no_cta": True, "lastmod": "2026-12-29",
+  "title": "A-Level Physics Tutor Online — AQA, Edexcel, OCR, 1:1",
+  "desc": "Online one-to-one A-Level Physics tutor for AQA, Pearson Edexcel and OCR. Physics degree from Moscow State University, 23 years of teaching, Praxis 200/200.",
+  "og_title": "A-Level Physics Tutor Online — Vladimir Podlevskikh",
+  "crumbs": [("Home", "/"), ("A-Level Physics Tutor", None)],
+  "jsonld": course_service("A-Level Physics — online one-to-one tutoring",
+                    "One-to-one online preparation for A-Level Physics (AQA, Pearson Edexcel, OCR): repair of weak topics, exam questions marked line by line, calculations, explanations and practical-skills questions.",
+                    lang=("en",)),
+  "faq_heading": "A-Level Physics tutoring — common questions",
+  "faq": [
+    ("Which A-Level exam boards do you teach?",
+     "AQA, Pearson Edexcel and OCR. The core physics is largely the same, but the specifications, the papers and the wording of the questions differ, so tell me your board and we work from its specification and its past papers."),
+    ("The exam is in three months. Is that enough?",
+     "It is often enough to repair the topics that cost the most marks. It is rarely enough to learn the whole course from scratch. Tell me your exam board and what went wrong in the last mock, and I will say what I would do first and what I would leave."),
+    ("Can you promise a grade?",
+     "No. It depends on where you start, how much time is left and how much you practise between lessons. What you will get is a plain answer, early, about how it is going."),
+    ("I am a student, not a parent. Can I write to you myself?",
+     "Yes. If you are under 18, please let a parent know that you are writing to me."),
+    ("How are the lessons run, and in which language?",
+     "Lessons are online, one to one, in English, worldwide (GMT+2/+3), with a shared whiteboard. If Russian is spoken at home, I can explain in Russian and keep the exam terms in English."),
+  ],
+},
+
 # ═══════════════ PILLAR 5 — Cambridge IGCSE Physics 0625 (EN) ═══════════════
 {
   "url": "/igcse-physics-0625/", "lang": "en", "body": "src/igcse-physics-0625.html",
-  "no_cta": True, "lastmod": "2026-12-25",
+  "no_cta": True, "lastmod": "2026-12-29",
   "title": "IGCSE Physics 0625 Tutor Online — Russian or English, 1:1",
   "desc": "Russian-speaking Cambridge IGCSE Physics 0625 tutor, online 1:1 (репетитор на русском или English): Core vs Extended, Paper 1-6. MSU physicist, Praxis 200/200.",
   "og_title": "IGCSE Physics 0625 Tutor Online — Vladimir Podlevskikh",
@@ -496,7 +522,7 @@ PAGES = [
 
 # ═══════════════════════════ BLOG INDEX ══════════════════════════════════
 {
-  "url": "/blog/", "lang": "en", "body": "src/blog-index.html", "lastmod": "2026-11-28",
+  "url": "/blog/", "lang": "en", "body": "src/blog-index.html", "lastmod": "2026-12-29",
   "title": "Physics & Maths Method Blog — worked problems, exam technique",
   "desc": "Worked-problem walkthroughs and exam-technique notes for IB, AP, SAT, A-Level and ЕГЭ physics and maths — from an MSU physicist. Each article links to free calculators and the olympiad knowledge base.",
   "og_title": "Method Blog — physics & maths worked problems and exam technique",
@@ -549,7 +575,7 @@ PAGES = [
 
 # ═════════════════ BLOG POST 3 — IB Paper 2 technique (EN) ════════════════
 {
-  "url": "/blog/ib-physics-paper-2/", "lang": "en", "body": "src/post-ib-paper-2.html", "lastmod": "2026-11-28",
+  "url": "/blog/ib-physics-paper-2/", "lang": "en", "body": "src/post-ib-paper-2.html", "lastmod": "2026-12-29",
   "title": "IB Physics Paper 2: how to structure long-answer questions",
   "desc": "IB Physics Paper 2 technique: decode command terms, structure extended-response answers, handle data and uncertainties, and stop losing marks you already know. A worked method from an MSU physicist.",
   "og_title": "IB Physics Paper 2 — structuring long-answer questions",

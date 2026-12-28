@@ -17,11 +17,13 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = "https://tutor.podlevskikh.com"
 PAGES = {"/ege-physics/": "ru", "/igcse-physics-0625/": "en",
-         "/ap-physics-tutor/": "en", "/ib-physics-tutor/": "en",
+         "/ap-physics-tutor/": "en", "/ib-physics-tutor/": "en", "/a-level-physics-tutor/": "en",
          "/ege-math/": "ru", "/oge-math/": "ru"}
 MATH = ("/ege-math/", "/oge-math/")
 LASTMOD = "2026-12-25"  # 25.12: заявка с первого экрана (first_screen.py) на всех страницах экзаменов
-LASTMOD_BY = {"/": "2026-12-28"}  # S17: форма главной
+# 29.12: с английских страниц убраны русские ссылки, добавлена A-Level
+LASTMOD_BY = dict.fromkeys(("/", "/igcse-physics-0625/", "/ap-physics-tutor/", "/ib-physics-tutor/",
+                            "/a-level-physics-tutor/"), "2026-12-29")
 
 # Запретные слова/паттерны (регистронезависимо, кроме помеченных (?-i:)).
 FORBIDDEN = [
@@ -176,6 +178,8 @@ class TestLinks(Base):
                                    "/russian-tutor-abroad/", "/olympiad-physics/", "/blog/", "/ege-physics/"],
             "/ib-physics-tutor/": ["/ap-physics-tutor/", "/igcse-physics-0625/", "/physics-tutor-online/",
                                    "/russian-tutor-abroad/", "/olympiad-physics/", "/blog/", "/ege-physics/"],
+            "/a-level-physics-tutor/": ["/ib-physics-tutor/", "/ap-physics-tutor/", "/igcse-physics-0625/",
+                                        "/physics-tutor-online/", "/blog/"],
             "/ege-math/": ["/answers/podgotovka-ege-matematika-profil-2027-plan/", "/oge-math/", "/ege-physics/",
                            "/exam-prep-online/"],  # форма заявки встроена в страницу с 13.12 (S5)
             "/oge-math/": ["/answers/podgotovka-ege-matematika-profil-2027-plan/", "/ege-math/", "/ege-physics/",
@@ -183,7 +187,7 @@ class TestLinks(Base):
         }
         # с 29.11 футер английских страниц ведёт только на английские URL
         ru_only = {"/russian-tutor-abroad/", "/olympiad-physics/", "/ege-physics/"}
-        for u in ("/igcse-physics-0625/", "/ap-physics-tutor/", "/ib-physics-tutor/"):
+        for u in ("/igcse-physics-0625/", "/ap-physics-tutor/", "/ib-physics-tutor/", "/a-level-physics-tutor/"):
             needed[u] = ["/en/physics-tutor-online/" if h == "/physics-tutor-online/" else h
                          for h in needed[u] if h not in ru_only]
         for u, hrefs in needed.items():
@@ -238,7 +242,7 @@ class TestAnswerFirstExtra(Base):
         self.assertRegex(lead, r"онлайн|online")
         self.assertRegex(lead, r"1:1|один на один")
         self.assertRegex(lead, r"русск|English|английск|RU/EN")
-        for u in ("/igcse-physics-0625/", "/ap-physics-tutor/", "/ib-physics-tutor/"):
+        for u in ("/igcse-physics-0625/", "/ap-physics-tutor/", "/ib-physics-tutor/", "/a-level-physics-tutor/"):
             lead = self.lead_p(u)
             self.assertRegex(lead, r"(?i)онлайн|online", u)
             self.assertRegex(lead, r"1:1|one[- ]to[- ]one", u)
@@ -467,7 +471,7 @@ class TestNoCtaChrome(Base):
 class TestApIbDiscoveryRegression(unittest.TestCase):
     """Регресс слияния pillar-ap-ib → main (14.11): переписанные AP/IB-страницы
     сохраняют машинный слой main (JSON-LD-граф сущности) и попадают в llms.txt без стоп-слов."""
-    URLS = ("/ap-physics-tutor/", "/ib-physics-tutor/")
+    URLS = ("/ap-physics-tutor/", "/ib-physics-tutor/", "/a-level-physics-tutor/")
     PERSON_ID = BASE + "/#vladimir"
 
     def test_jsonld_parses_and_types(self):

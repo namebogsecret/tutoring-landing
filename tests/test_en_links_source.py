@@ -34,8 +34,6 @@ class TestEnLinks(unittest.TestCase):
             if f.startswith(("answers" + os.sep, "src" + os.sep)) or not re.search(r'<html[^>]*lang="en', html):
                 continue
             for foot in re.findall(r"<footer.*?</footer>", html, re.S):
-                # исключение: подписанная колонка «На русском» на главной (hreflang="ru")
-                foot = re.sub(r'<a lang="ru" hreflang="ru"[^>]*>', "", foot) if f == "index.html" else foot
                 for url in re.findall(r'href="(/[^"]*)"', foot):
                     seen += 1
                     self.assert_english(url, f)

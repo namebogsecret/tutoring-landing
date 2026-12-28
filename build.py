@@ -16,7 +16,7 @@ from pages_registry import NETWORK_SITES
 BASE = "https://tutor.podlevskikh.com"
 HERE = os.path.dirname(os.path.abspath(__file__))
 TODAY = "2026-11-07"
-HOME_LASTMOD = "2026-12-28"   # index.html ведётся руками; дата его последней правки
+HOME_LASTMOD = "2026-12-29"   # index.html ведётся руками; дата его последней правки
 
 EN_METHOD = "/en/physics-tutor-online/#kak"   # «How lessons work» на EN-странице репетитора
 
@@ -96,21 +96,29 @@ def _nav(no_cta, lang, has_book, en_only):
 </header>"""
 
 # ── visible «Проекты сети» band, rendered from the single NETWORK_SITES source ──
-def net_band():
+# на английских страницах — только сайты, которые открываются по-английски (без exam/calc: там русский тест и ЕГЭ)
+NETWORK_SITES_EN = (("https://calculators.podlevskikh.com/", "Calculators"),
+                    ("https://podlevskikh.com/", "Main site"))
+
+
+def net_band(lang="ru"):
+    sites = NETWORK_SITES if lang != "en" else [{"url": u, "label": t} for u, t in NETWORK_SITES_EN]
+    title = "Проекты сети" if lang != "en" else "More from the author"
     links = "".join(
         f'<a style="color:#D9B477;text-decoration:none;font-size:14.5px;'
         f'white-space:nowrap;font-weight:500" href="{s["url"]}">{s["label"]}</a>'
-        for s in NETWORK_SITES)
+        for s in sites)
     return ('<div class="net-band" style="background:#1C2536;border-top:1px solid '
             'rgba(255,255,255,.1);padding:36px 16px 28px;text-align:center;'
             "font-family:'Manrope',-apple-system,Segoe UI,Roboto,sans-serif\">"
             '<div style="font-weight:700;color:#A9B0C0;font-size:12.5px;'
             'letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px">'
-            'Проекты сети</div><nav style="display:flex;flex-wrap:wrap;gap:10px 22px;'
+            + title + '</div><nav style="display:flex;flex-wrap:wrap;gap:10px 22px;'
             'justify-content:center;max-width:860px;margin:0 auto">' + links + '</nav></div>')
 
 # футер английских страниц: только английские URL
 EN_PROGRAMMES = """        <a href="/ib-physics-tutor/" style="color:var(--muted);">IB Physics Tutor</a>
+        <a href="/a-level-physics-tutor/" style="color:var(--muted);">A-Level Physics Tutor</a>
         <a href="/ap-physics-tutor/" style="color:var(--muted);">AP Physics Tutor</a>
         <a href="/igcse-physics-0625/" style="color:var(--muted);">IGCSE Physics 0625 Tutor</a>
         <a href="/en/physics-tutor-online/" style="color:var(--muted);">Online Physics Tutor</a>
@@ -196,7 +204,7 @@ def footer(lang, no_cta=False, lastmod=None, math=True, en_only=False):
     </div>
     <div class="loc" style="grid-column:1/-1;">© <span data-year>2026</span> Vladimir Podlevskikh · {loc} · {upd_lbl}: {upd} · <a href="{'/en' if lang == 'en' else ''}/privacy/">{'Privacy' if lang == 'en' else 'Конфиденциальность'}</a></div>
   </div>
-</footer>""" + ("" if no_cta or en_only else net_band())
+</footer>""" + ("" if no_cta or en_only else net_band(lang))
 
 # ── visible FAQ + FAQPage JSON-LD from one list ──────────────────────────
 def render_faq(faq, heading):
@@ -249,7 +257,15 @@ def _strip(s):
 
 
 # ── блок «страница репетитора» перед подвалом (метрика: /cta-tutor-page) ──
-def tutor_block(lang):
+def tutor_block(lang, measured=False):
+    """measured — английские страницы замеров /answers/<slug>/: их HTML не меняется (ссылка на русскую страницу)."""
+    if lang == "en" and not measured:
+        return ("""<section class="section" id="tutor-page-block"><div class="wrap">
+  <div class="cta-inline reveal"><div>
+    <h3>Online exam preparation — the tutor's page</h3>
+    <p>Who teaches, which exams and how lessons run: straight answers to the questions families ask when choosing a physics and maths tutor.</p>
+  </div><a class="btn btn-ghost btn-lg" data-cta="tutor-page" href="/en/physics-tutor-online/">Tutor's page</a></div>
+</div></section>""")
     if lang == "en":
         return ("""<section class="section" id="tutor-page-block"><div class="wrap">
   <div class="cta-inline reveal"><div>
@@ -269,7 +285,7 @@ def tutor_block(lang):
 MAIN_PAGES = {"/ap-physics-tutor/", "/ib-physics-tutor/", "/igcse-physics-0625/", "/ege-physics/",
               "/olympiad-physics/", "/physics-tutor-online/", "/russian-tutor-abroad/",
               "/ege-math/", "/oge-math/", "/oge-physics/", "/oge-informatics/", "/ege-informatics/",
-              "/en/physics-tutor-online/", "/en/praxis/"}
+              "/en/physics-tutor-online/", "/en/praxis/", "/a-level-physics-tutor/"}
 
 # Пара RU/EN «репетитор по физике онлайн»: цели нажатия ≥44px (CSS .tap44 в content.css).
 TAP44_PAGES = {"/physics-tutor-online/", "/en/physics-tutor-online/", "/en/praxis/"}
@@ -361,7 +377,9 @@ def build_page(p):
     else:
         site_js_head, site_js_tail = "", f'<script src="/assets/site.js"{" defer" if fast_render else ""}></script>'
     en_only = p["url"] in EN_ONLY_PAGES
-    content = f'{body}\n\n{"" if p["url"] == "/exam-prep-online/" or en_only else tutor_block(p["lang"])}'
+    en_hub = p["url"] == "/answers/en/"   # хаб — обычная английская страница, без русских ссылок
+    measured = p["url"].startswith("/answers/") and not en_hub
+    content = f'{body}\n\n{"" if p["url"] == "/exam-prep-online/" or en_only else tutor_block(p["lang"], measured)}'
     if p["url"] in MAIN_PAGES or p.get("main"):
         content = f"<main>\n{content}\n</main>"
     if p["url"] in TAP44_PAGES:
@@ -382,6 +400,9 @@ def build_page(p):
         _label = "К репетитору →" if html_lang == "ru" else "Tutor (RU) →"
         _cta = (f'<a class="btn btn-primary btn-sm top-cta" data-tutor-src="{_src}" '
                 f'href="{TUTOR_PAGE}?utm_source=answers&amp;utm_medium=top-cta&amp;utm_campaign={_src}#razbor-zapros">{_label}</a>')
+        if en_hub:
+            _cta = (f'<a class="btn btn-primary btn-sm top-cta" data-tutor-src="{_src}" '
+                    f'href="/en/physics-tutor-online/?utm_source=answers&amp;utm_medium=top-cta&amp;utm_campaign={_src}#kak">Tutor →</a>')
         nav_html = nav_html.replace("  </div>\n</header>", f"    {_cta}\n  </div>\n</header>", 1)
     # Фавиконка — РЕАЛЬНЫМИ файлами, не data:-URI: Яндекс не считает inline-иконку
     # фавиконкой сайта (диагностика «фавиконка недоступна», письмо Вебмастера 2026-08-10).
@@ -423,7 +444,7 @@ def build_page(p):
 
 {content}
 
-{footer(html_lang, no_cta, p.get("lastmod"), math=not p["url"].startswith("/answers/"), en_only=en_only)}
+{footer(html_lang, no_cta, p.get("lastmod"), math=not measured, en_only=en_only)}
 
 {site_js_tail}
 

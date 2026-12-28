@@ -47,6 +47,10 @@ PILLARS = {
            ("/igcse-physics-0625/", "IGCSE Physics 0625 tutor")],
 }
 
+# хаб /answers/en/: только английские страницы (PILLARS["en"] остаётся на страницах замеров)
+EN_HUB_PROGRAMMES = [(h, t) for h, t in PILLARS["en"] if h != "/ege-physics/"] + [
+    ("/a-level-physics-tutor/", "A-Level Physics tutor")]
+
 _RU_WHO = ("Владимир Подлевских — физик, выпускник физического факультета МГУ им. Ломоносова (2006); "
            "23 года частного преподавания, 350+ учеников; 200/200 на американском экзамене Praxis Physics (5266).")
 _EN_WHO = ("Vladimir Podlevskikh is a physicist, a graduate of the Faculty of Physics of Lomonosov Moscow State "
@@ -1889,7 +1893,7 @@ def _hub_en():
       <h2>Mathematics: IB, AP, IGCSE</h2>
       <ul>{math_rows}</ul>
       <h2>Programmes</h2>
-      <ul>{"".join(f'<li><a href="{h}">{t}</a></li>' for h, t in PILLARS["en"])}</ul>
+      <ul>{"".join(f'<li><a href="{h}">{t}</a></li>' for h, t in EN_HUB_PROGRAMMES)}</ul>
     </div>
   </div>
 </section>

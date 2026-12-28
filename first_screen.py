@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Заявка с первого экрана (#fs-lead): один блок сразу после <h1> на главной, шести экзаменах и трёх EN-страницах.
+"""Заявка с первого экрана (#fs-lead): один блок сразу после <h1> на главной, шести экзаменах и EN-страницах экзаменов.
 Страницы из src/*.html берут его плейсхолдером {{FIRST_SCREEN}} (build.py); index.html ведётся руками и содержит
 ровно first_screen("home"). Внутри блока нет тега <p>: Answer-First читает первый <p> после h1.
 Поведение — assets/zayavka.js, вид — assets/site.css (раздел FIRST SCREEN)."""
 
 RU_PAGES = ("ege-physics", "ege-math", "ege-informatics", "oge-physics", "oge-math", "oge-informatics")
-EN_PAGES = ("home", "en-praxis", "ib-physics-tutor", "ap-physics-tutor", "igcse-physics-0625")
+EN_PAGES = ("home", "en-praxis", "ib-physics-tutor", "ap-physics-tutor", "igcse-physics-0625",
+            "a-level-physics-tutor")
 
 # порядок, ключи и подписи — как EXAMS в assets/zayavka.js
 EXAMS = (

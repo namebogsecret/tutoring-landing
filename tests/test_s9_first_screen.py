@@ -33,7 +33,7 @@ except ImportError:
 hermetic_net.install()
 
 RU_EXAMS = ("ege-physics", "ege-math", "ege-informatics", "oge-physics", "oge-math", "oge-informatics")
-EN_EXAMS = ("ib-physics-tutor", "ap-physics-tutor", "igcse-physics-0625")
+EN_EXAMS = ("ib-physics-tutor", "ap-physics-tutor", "igcse-physics-0625", "a-level-physics-tutor")
 PAGES = ("home",) + RU_EXAMS + EN_EXAMS
 TG_URL = "https://t.me/VladimirPodlevskikh"
 WA_URL = "https://wa.me/37455873402"
@@ -212,7 +212,7 @@ class TestStatic(unittest.TestCase):
             after = snapshot(copy)
             self.assertEqual(sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k)), [])
         with open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8") as f:
-            self.assertRegex(f.read(), r"<loc>https://tutor\.podlevskikh\.com/</loc>\s*<lastmod>2026-12-28</lastmod>")
+            self.assertRegex(f.read(), r"<loc>https://tutor\.podlevskikh\.com/</loc>\s*<lastmod>2026-12-29</lastmod>")
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -375,7 +375,8 @@ class TestSubmit(Browser):
 
     def test_other_pages_exam_codes(self):
         for page, exam, subj in (("oge-math", "oge", "math"), ("ege-informatics", "ege", "informatics"),
-                                 ("ap-physics-tutor", "ap", "physics"), ("igcse-physics-0625", "igcse", "physics")):
+                                 ("ap-physics-tutor", "ap", "physics"), ("igcse-physics-0625", "igcse", "physics"),
+                                 ("a-level-physics-tutor", "alevel", "physics")):
             with self.subTest(page=page):
                 pg, _, leads, _ = self.open(url_of(page))
                 self.send(pg, "@ivan_petrov")

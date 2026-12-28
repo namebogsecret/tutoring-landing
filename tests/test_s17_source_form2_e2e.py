@@ -30,7 +30,7 @@ hermetic_net.install()
 EXAMS = (("ege-physics", "ЕГЭ физика"), ("ege-math", "ЕГЭ математика (профиль)"),
          ("ege-informatics", "ЕГЭ информатика"), ("oge-physics", "ОГЭ физика"),
          ("oge-math", "ОГЭ математика"), ("oge-informatics", "ОГЭ информатика"))
-EN_PAGES = ("/ib-physics-tutor/", "/ap-physics-tutor/", "/igcse-physics-0625/")
+EN_PAGES = ("/ib-physics-tutor/", "/ap-physics-tutor/", "/igcse-physics-0625/", "/a-level-physics-tutor/")
 PH_PAGES = ("/physics-tutor-online/", "/repetitor-po-ekzamenu/")
 NEXT_RU = ("Что дальше: я сам напишу вам по этому контакту, спрошу про класс и цель и предложу время бесплатной "
            "20-минутной диагностики.")
