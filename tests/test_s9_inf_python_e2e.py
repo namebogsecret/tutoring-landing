@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """S9 19.12: «Репетитор по информатике (Python)» в браузере 360×800.
-Вход на главной виден в первом экране и шлёт cta-inf-python-entry-home; входы на /ege-informatics/ и /hub/ работают;
+На английской главной входа нет (29.12); входы на /ege-informatics/ и /hub/ работают;
 посадочная /ege-informatics/python/ без горизонтального скролла и JS-ошибок; ?exam=inf&source=python&task=25 даёт
 ege-informatics/№25/«Источник: python» и врезку «Вы с python.podlevskikh.com (ЕГЭ информатика)»; отправка формы шлёт
 book-task-intake-<канал>-inf-python (внутренний вход) или …-inf-python-from-python (внешняя ссылка).
@@ -53,24 +53,10 @@ class TestInfPython(unittest.TestCase):
     def events(self, hits, key="/cta-"):
         return [h for h in hits if key in h]
 
-    def test_home_entry_visible_and_click_event(self):
-        pg, hits = self.open("/")
-        sel = 'a[data-inf-entry="home"]'
-        self.assertTrue(pg.is_visible(sel))
-        box = pg.eval_on_selector(sel, "e=>{const r=e.getBoundingClientRect();return {t:r.top,b:r.bottom,h:r.height,w:r.width}}")
-        self.assertGreaterEqual(box["h"], 44)
-        self.assertLessEqual(box["b"], 800, box)   # в первом экране телефона
-        self.assertLessEqual(box["w"], 360, box)
-        self.assertIn("cta-inf-python-entry", pg.get_attribute(sel, "class"))
-        self.assertEqual(self.events(hits), [])
-        if SHOTS:
-            pg.screenshot(path=os.path.join(SHOTS, "home-360.png"))
-        with pg.expect_navigation():
-            pg.click(sel)
-        ev = self.events(hits)
-        self.assertEqual(len(ev), 1, hits)
-        self.assertTrue(ev[0].endswith("/cta-inf-python-entry-home"), ev)
-        self.assertTrue(pg.url.endswith(ENTRY), pg.url)
+    def test_home_has_no_entry(self):
+        """29.12: главная английская, русского входа в курс на ней нет даже у русского браузера."""
+        pg, _ = self.open("/")
+        self.assertEqual(pg.locator("[data-inf-entry]").count(), 0)
 
     def test_ege_informatics_and_hub_entries(self):
         for path, place, sel in (("/ege-informatics/", "ege-inf", 'a[data-inf-entry="ege-inf"]'),

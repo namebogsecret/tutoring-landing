@@ -295,7 +295,8 @@ class TestMathPages(Base):
                 self.assertIsNone(re.search(pat, src), "%s: %s" % (u, pat))
 
     def test_footer_and_home_link_here_but_not_from_answers(self):
-        for path in ("index.html", "ege-physics/index.html", "exam-prep-online/index.html"):
+        # 29.12: главная английская, русские программы с неё убраны (test_en_no_ru_buttons)
+        for path in ("ege-physics/index.html", "exam-prep-online/index.html"):
             with open(os.path.join(ROOT, path), encoding="utf-8") as f:
                 s = f.read()
             for u in MATH:

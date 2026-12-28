@@ -12,7 +12,7 @@ H = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = "https://tutor.podlevskikh.com"
 PID = BASE + "/#vladimir"
 SUBJECT = ["exam-prep-online", "ap-physics-tutor", "ib-physics-tutor", "igcse-physics-0625",
-           "ege-physics", "olympiad-physics", "physics-tutor-online", "russian-tutor-abroad",
+           "a-level-physics-tutor", "ege-physics", "olympiad-physics", "physics-tutor-online", "russian-tutor-abroad",
            "ege-math", "oge-math", "oge-physics", "ege-informatics"]
 PAGES = [""] + SUBJECT
 BANNED = re.compile(r"nyberg|нюберг|найберг|cyprus|кипр|limassol|лимассол", re.I)

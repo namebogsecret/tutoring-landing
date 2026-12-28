@@ -31,7 +31,9 @@ for w in ("Nyberg", "Кипр", "Лимассол", "Cyprus", "Limassol"):
         check(w.lower() not in rd(p).lower(), f"{p}: {w}")
 
 # блок на других страницах и ссылка в sitemap/llms
-for p in ("ege-physics", "ib-physics-tutor", "olympiad-physics", "blog/kinematics-grafiki"):
+for p in ("ib-physics-tutor", "a-level-physics-tutor"):   # с 29.12 английские страницы ведут на английскую
+    check('data-cta="tutor-page" href="/en/physics-tutor-online/"' in rd(p + "/index.html"), f"{p}: нет блока")
+for p in ("ege-physics", "olympiad-physics", "blog/kinematics-grafiki"):
     h = rd(p + "/index.html")
     check('data-cta="tutor-page" href="/exam-prep-online/"' in h, f"{p}: нет блока")
 check(BASE + "/exam-prep-online/" in rd("sitemap.xml"), "sitemap")

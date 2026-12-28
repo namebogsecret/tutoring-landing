@@ -18,7 +18,8 @@ EDITS = {
     2: ("ege-physics/", 'href="/answers/repetitor-fizika-ege-msu/"'),
     3: ("russian-tutor-abroad/", 'href="/answers/podgotovka-ege-fizika-za-rubezhom/"'),
     4: (A % "repetitor-igcse-fizika-0625-na-russkom", "Как выбрать русскоязычного репетитора IGCSE Physics 0625</h2>"),
-    5: ("ib-physics-tutor/", 'href="/answers/repetitor-ib-physics-russkoyazychnyj/"'),
+    # 29.12: русская ссылка с английской /ib-physics-tutor/ убрана; запрос 5 закрывает сама русская страница-ответ
+    5: (A % "repetitor-ib-physics-russkoyazychnyj", "IB Physics SL/HL на русском: как проходят занятия"),
     6: (A % "repetitor-ap-physics-na-russkom", "Как выбрать репетитора AP Physics на русском: что проверить</h2>"),
     7: (A % "vladimir-podlevskikh-physics-tutor", "Is this the official page of Vladimir Podlevskikh, physics tutor?"),
     8: (A % "igcse-physics-0625-tutor-russian-speaking", "How to choose a Russian-speaking IGCSE Physics 0625 tutor</h2>"),
@@ -46,7 +47,7 @@ class TestMiss1126(unittest.TestCase):
             self.assertEqual(read(d + "index.html").count(marker) >= 1, True, "#%d %s" % (n, d))
 
     def test_link_targets_exist(self):
-        for n in (2, 3, 5, 9):
+        for n in (2, 3, 9):
             target = EDITS[n][1].split('"')[1].strip("/")
             self.assertTrue(os.path.isfile(os.path.join(ROOT, target, "index.html")), target)
 
@@ -69,8 +70,10 @@ class TestMiss1126(unittest.TestCase):
 
     def test_lastmod(self):
         sm = read("sitemap.xml")
-        for d, _ in EDITS.values():
-            self.assertRegex(sm, r"<loc>https://tutor\.podlevskikh\.com/%s</loc>\s*<lastmod>(?:2026-11-2[68]|2026-12-25)<" % re.escape(d))   # 28.11: футер с математикой; 25.12: заявка с первого экрана
+        for n, (d, _) in EDITS.items():
+            if n == 5:   # правка перенесена на готовую страницу-ответ, её дата не менялась
+                continue
+            self.assertRegex(sm, r"<loc>https://tutor\.podlevskikh\.com/%s</loc>\s*<lastmod>(?:2026-11-2[68]|2026-12-25|2026-12-29)<" % re.escape(d))   # 28.11: футер с математикой; 25.12: заявка с первого экрана
 
 
 if __name__ == "__main__":

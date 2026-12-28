@@ -112,7 +112,7 @@ class TestPage(unittest.TestCase):
 
 
 class TestEntries(unittest.TestCase):
-    PLACES = {"index.html": "home", os.path.join("hub", "index.html"): "hub", os.path.join("src", "ege-informatics.html"): "ege-inf"}
+    PLACES = {os.path.join("hub", "index.html"): "hub", os.path.join("src", "ege-informatics.html"): "ege-inf"}
 
     def test_entries_exact_href_no_source(self):
         for f, place in self.PLACES.items():
@@ -125,6 +125,11 @@ class TestEntries(unittest.TestCase):
             self.assertNotIn("source=", links[0], f)
         # собранная /ege-informatics/ несёт тот же вход
         self.assertIn('href="%s"' % ENTRY, rd("ege-informatics", "index.html"))
+
+    def test_home_has_no_russian_entry(self):
+        """29.12: главная английская, русский вход в Python-курс с неё убран."""
+        self.assertNotIn('data-inf-entry="home"', rd("index.html"))
+        self.assertNotIn("hero-ru-entry", rd("index.html"))
 
     def test_no_source_python_in_any_internal_link(self):
         for f in ("index.html", "hub/index.html", "src/ege-informatics.html", "ege-informatics/index.html", "ege-informatics/python/index.html"):

@@ -12,6 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import answer_pages as AP                      # noqa: E402
+from pages_registry import PAGES as REG          # noqa: E402
 from test_pillar_pages import FORBIDDEN, FORBIDDEN_VISIBLE, visible_text, jsonld_blocks  # noqa: E402
 
 BASE = "https://tutor.podlevskikh.com"
@@ -1463,7 +1464,11 @@ class TestNewAnswers20261124(Base):
             self.assertIn('href="%s"' % URLS[slug], self.src[HUB], slug)
 
     def test_linked_from_profile_page(self):
+        # с 29.12 английские страницы не ссылаются на русские ответы (test_en_no_ru_buttons): им хватает ссылки с хаба
+        en = {p["url"].strip("/") for p in REG if p["lang"] == "en"}
         for slug, (_, prof, _) in self.PAGES.items():
+            if prof in en:
+                continue
             html = open(os.path.join(ROOT, prof, "index.html"), encoding="utf-8").read()
             self.assertIn('href="/answers/%s/"' % slug, html, (slug, prof))
             src = open(os.path.join(ROOT, "src", prof + ".html"), encoding="utf-8").read()
