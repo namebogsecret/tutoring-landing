@@ -138,7 +138,7 @@ if F is not None:
             ctx.route(F.LEAD_URL, lead)
             pg = ctx.new_page()
             pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.set_default_timeout(5000)
+            pg.set_default_timeout(20000)  # гейт -n 4 под нагрузкой: 5с не хватало
             pg.set_default_navigation_timeout(30000)
             pg.goto(self.base + path, wait_until="domcontentloaded")
             pg.wait_for_function("document.readyState!=='loading' && (%s)" % ready)
