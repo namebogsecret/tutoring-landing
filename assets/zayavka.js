@@ -261,8 +261,7 @@
   function russify(sec, form, empty) {
     var put = function (sel, t) { var e = sec.querySelector(sel); if (e) e.textContent = t; };
     sec.lang = "ru";
-    put(".fs-label", RU_FORM.label); put(".fs-consent .ct", RU_FORM.consent); put(".fs-consent .pv", "Подробнее");
-    var pv = sec.querySelector(".fs-consent .pv"); if (pv) pv.href = "/privacy/"; put("#zq-send", RU_FORM.send);
+    put(".fs-label", RU_FORM.label); put(".fs-consent span", RU_FORM.consent); put("#zq-send", RU_FORM.send);
     put("#zq-next", RU_FORM.next); put(".fs-or", RU_FORM.or);
     var row = document.createElement("div"), label = document.createElement("label"), sel = document.createElement("select");
     row.className = "fs-exam";
