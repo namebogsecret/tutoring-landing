@@ -421,7 +421,7 @@ class TestSubmit(Browser):
                     pg.evaluate("document.getElementById('zq-msg').hidden=true")
                     self.send(pg, raw, wait=80)
                     self.assertEqual(leads, [])
-                    self.assertTrue(pg.is_visible("#zq-msg"))
+                    pg.wait_for_selector("#zq-msg", state="visible", timeout=5000)  # жёсткая пауза 80 мс флейкала под нагрузкой
                     msg = pg.inner_text("#zq-msg").strip()
                     if page == "home":
                         self.assertTrue(msg and not re.search("[а-яё]", msg, re.I), msg)
