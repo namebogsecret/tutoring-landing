@@ -138,7 +138,8 @@ class TestStatic(unittest.TestCase):
 
     def test_blog_index_promises_no_ege(self):
         src = read("/blog/")
-        head = src.split("</head>")[0] + src.split('id="top"')[1].split("</section>")[0]
+        # title, все meta и описание блога в JSON-LD; knowsAbout автора (предметы репетитора) не трогаем
+        head = " ".join(re.findall(r'<title>.*?</title>|<meta [^>]*>|"description": "[^"]*"', src)) + src.split('id="top"')[1].split("</section>")[0]
         self.assertNotRegex(head, r"ЕГЭ|\bEGE\b")
 
     def test_checker_catches(self):
