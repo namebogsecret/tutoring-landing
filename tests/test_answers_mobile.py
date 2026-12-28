@@ -26,7 +26,9 @@ class TestAnswersMobile(unittest.TestCase):
 
     def test_top_cta_one_per_page_with_event_source(self):
         for f, h in pages():
-            m = re.findall(r'<a class="btn btn-primary btn-sm top-cta" data-tutor-src="(top-[a-z0-9-]+)" href="/exam-prep-online/\?utm_source=answers&amp;utm_medium=top-cta&amp;utm_campaign=\1#razbor-zapros">', h)
+            # A1 29.12: английский хаб ведёт на английскую страницу, остальные — как раньше
+            to = (r"/en/physics-tutor-online/", "kak") if f.endswith(os.path.join("answers", "en", "index.html")) else (r"/exam-prep-online/", "razbor-zapros")
+            m = re.findall(r'<a class="btn btn-primary btn-sm top-cta" data-tutor-src="(top-[a-z0-9-]+)" href="%s\?utm_source=answers&amp;utm_medium=top-cta&amp;utm_campaign=\1#%s">' % to, h)
             self.assertEqual(len(m), 1, f)
             self.assertLess(h.index("top-cta\" data-tutor-src"), h.index("<main"), f)   # в шапке, до контента
 

@@ -158,7 +158,9 @@ class TestHub(unittest.TestCase):
         sm, llms = rd("sitemap.xml"), rd("llms.txt")
         self.assertRegex(sm, r"<loc>%s</loc>\s*<lastmod>2026-12-25</lastmod>" % re.escape(BASE + HUB))
         self.assertIn("](%s)" % (BASE + HUB), llms)
-        for page in (("index.html",), ("ege-informatics", "index.html"), ("oge-physics", "index.html"),
+        # A1 29.12: на английской главной русских ссылок нет — вход с русских страниц
+        self.assertNotIn('href="/oge-informatics/"', rd("index.html"))
+        for page in (("ege-informatics", "index.html"), ("oge-physics", "index.html"),
                      ("oge-math", "index.html")):
             self.assertIn('href="/oge-informatics/"', rd(*page), page)
         self.assertIn('<link rel="canonical" href="%s" />' % (BASE + HUB), self.doc)
