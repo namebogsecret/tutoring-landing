@@ -1,11 +1,11 @@
 <section class="section" id="top">
   <div class="wrap" style="max-width:760px;">
     <h1>Конфиденциальность: какие данные я получаю</h1>
-    <p class="muted">Редакция от 28.12.2026. Оператор данных: Vladimir Podlevskikh, частное лицо. <a href="#en">English version</a></p>
+    <p class="muted">Редакция от 28.12.2026. Оператор данных: Подлевских Владимир (Vladimir Podlevskikh). <a href="#en">English version</a></p>
 
     <h2>Заявка с сайта</h2>
     <p>Если вы оставляете заявку, в базу записываются: ваш контакт (email, телефон или имя в мессенджере); экзамен, предмет, год и «кто вы» (ученик или родитель), если они указаны; с какого сайта и по какой метке (utm) вы пришли; время согласия. Открытый IP-адрес, сведения о браузере и адрес предыдущей страницы в базу заявок не пишутся. В журнале согласий сохраняется необратимый хеш IP-адреса (HMAC).</p>
-    <p>О новой заявке мне приходит уведомление в мессенджер Telegram. В нём есть ваш контакт (телефон и имя в Telegram целиком, email в скрытом виде), сайт, экзамен и роль.</p>
+    <p>О новой заявке мне приходит уведомление в мессенджер Telegram. В нём есть ваш контакт целиком (email, телефон или имя в мессенджере), сайт, экзамен и метка перехода.</p>
     <p>Если вы отправляете задачу письмом, на сервер сайта она не передаётся: открывается ваша почтовая программа, и письмо приходит мне как обычная почта.</p>
 
     <h2>Журналы веб-сервера</h2>
@@ -16,8 +16,9 @@
       <li>Cookie <code>pdl_ft</code>: источник первого визита (метка или сайт, с которого вы пришли). Общая для сайтов *.podlevskikh.com, действует до конца сессии браузера.</li>
       <li>Локальное хранилище браузера: на 30 минут запоминаются сайт-источник, экзамен, номер задания и текст задачи, который вы вставили.</li>
       <li>Собственная статистика посещений (stats.podlevskikh.com): страницы и нажатия на кнопки, без передачи вашего контакта.</li>
-      <li>Собственная запись действий на странице (клики, прокрутка, время, ошибки): то, что вы вводите в поля, скрывается; записи хранятся не дольше 60 дней.</li>
-      <li>Форма «сообщить о проблеме»: ваш текст и технические сведения о странице, только если вы отправляете сообщение.</li>
+      <li>Собственная запись действий на странице (клики, прокрутка, время, ошибки): то, что вы вводите в поля, скрывается; кроме того, записываются страна и город по IP, провайдер, тип устройства и браузер; идентификатор сессии лежит в хранилище вкладки; записи хранятся не дольше 60 дней.</li>
+      <li>«Что-то не работает?»: при нажатии сразу уходит технический отчёт (браузер, экран, часовой пояс, адрес страницы и предыдущей, последние действия, ошибки), ваш текст — если допишете. Отчёт об ошибке скрипта уходит автоматически. Отчёты хранятся с хешем IP-адреса до 365 дней.</li>
+      <li>Шрифты загружаются с серверов Google (Google получает ваш IP); страницы размещены на GitHub Pages, GitHub получает ваш IP.</li>
     </ul>
     <p>Calendly, Telegram, WhatsApp и почта — внешние сервисы: перейдя в них, вы действуете по их правилам.</p>
 
@@ -25,19 +26,19 @@
     <p>Чтобы ответить на заявку и договориться о занятиях, понимать, откуда приходят люди, находить ошибки на сайте и защищаться от спама. Рассылок нет.</p>
 
     <h2>Сколько хранится</h2>
-    <p>Автоматического удаления заявок нет: запись хранится, пока вы не попросите её удалить. Резервные копии базы заменяются новыми по кругу, поэтому удалённая запись может ещё некоторое время оставаться в копиях.</p>
+    <p>Автоматического удаления заявок нет: запись хранится, пока вы не попросите её удалить. Удалённые записи могут ещё оставаться в резервных и разовых служебных копиях.</p>
 
     <h2>Как удалить свои данные</h2>
     <p>Напишите на <a href="mailto:lessons@podlevskikh.com">lessons@podlevskikh.com</a> или в Telegram <a href="https://t.me/VladimirPodlevskikh" target="_blank" rel="noopener">t.me/VladimirPodlevskikh</a> и укажите тот контакт, который оставляли. Я удаляю запись из базы вручную. Уведомления в мессенджере, переписка, журналы сервера и резервные копии этой командой не очищаются.</p>
 
     <div id="en" lang="en">
       <h2>Privacy (English)</h2>
-      <p>Version of 28.12.2026. Data controller: Vladimir Podlevskikh, a private individual.</p>
-      <p><strong>Requests.</strong> The database stores your contact (email, phone or messenger handle); exam, subject, year and whether you are a student or a parent, if given; the site and utm tag you came from; and the time of consent. Your plain IP address, browser details and referring page are not written to the request database. The consent log keeps an irreversible keyed hash (HMAC) of the IP. I receive a Telegram notification that contains your contact (email is masked). A task you send by email goes through your own mail program, not through this site's server.</p>
+      <p>Version of 28.12.2026. Data controller: Vladimir Podlevskikh.</p>
+      <p><strong>Requests.</strong> The database stores your contact (email, phone or messenger handle); exam, subject, year and whether you are a student or a parent, if given; the site and utm tag you came from; and the time of consent. Your plain IP address, browser details and referring page are not written to the request database. The consent log keeps an irreversible keyed hash (HMAC) of the IP. I receive a Telegram notification that contains your contact in full (email, phone or messenger handle), the site, the exam and the referral tag. A task you send by email goes through your own mail program, not through this site's server.</p>
       <p><strong>Server logs.</strong> The server that receives requests logs IP address, time, requested address, referring page and browser details, kept for up to 365 days.</p>
-      <p><strong>In your browser and statistics.</strong> A session cookie <code>pdl_ft</code> (source of your first visit, shared across *.podlevskikh.com); local storage for 30 minutes (source site, exam, task number, the task text you pasted); our own visit statistics on stats.podlevskikh.com, without your contact; our own recording of on-page actions (clicks, scrolling, timing, errors) with typed input masked, kept no longer than 60 days; the problem report form sends your text and technical page details only if you submit it. Calendly, Telegram, WhatsApp and email are external services with their own rules.</p>
+      <p><strong>In your browser and statistics.</strong> A session cookie <code>pdl_ft</code> (source of your first visit, shared across *.podlevskikh.com); local storage for 30 minutes (source site, exam, task number, the task text you pasted); our own visit statistics on stats.podlevskikh.com, without your contact; our own recording of on-page actions (clicks, scrolling, timing, errors) with typed input masked, which also records country and city by IP, internet provider, device type and browser, keeps a session identifier in the tab's storage, and is kept no longer than 60 days. “Something not working?”: pressing it immediately sends a technical report (browser, screen, time zone, address of the page and of the previous one, recent actions, errors), plus your text if you add it. A script error report is sent automatically. Reports are stored with a hash of your IP address for up to 365 days. Fonts are loaded from Google servers (Google receives your IP address); the pages are hosted on GitHub Pages, so GitHub receives your IP address. Calendly, Telegram, WhatsApp and email are external services with their own rules.</p>
       <p><strong>Why.</strong> To answer your request and arrange lessons, to understand where visitors come from, to fix errors and to block spam. No mailings.</p>
-      <p><strong>Retention.</strong> Requests are not deleted automatically: they are kept until you ask me to delete them. Database backups are replaced on a rolling basis, so a deleted record may remain in them for a while.</p>
+      <p><strong>Retention.</strong> Requests are not deleted automatically: they are kept until you ask me to delete them. Deleted records may still remain in backups and one-off working copies.</p>
       <p><strong>Deletion.</strong> Write to <a href="mailto:lessons@podlevskikh.com">lessons@podlevskikh.com</a> or <a href="https://t.me/VladimirPodlevskikh" target="_blank" rel="noopener">t.me/VladimirPodlevskikh</a>, quoting the contact you left. I delete the record from the database by hand. Messenger notifications, correspondence, server logs and backups are not cleared by that step.</p>
     </div>
   </div>
