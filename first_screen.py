@@ -70,7 +70,7 @@ def first_screen(slug, lang=None):
         {exam}<label class="fs-label" for="zq-contact">{t['label']}</label>
         <input id="zq-contact" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="100" />
         <div class="fs-msg" id="zq-msg" role="status" aria-live="polite" hidden></div>
-        <label class="fs-consent" for="zq-consent"><input id="zq-consent" type="checkbox" /> <span>{t['consent']}</span></label>
+        <label class="fs-consent" for="zq-consent"><input id="zq-consent" type="checkbox" /> <span><span class="ct">{t['consent']}</span> <a class="pv" href="/privacy/{'#en' if lang == 'en' else ''}" target="_blank" rel="noopener">{'Details' if lang == 'en' else 'Подробнее'}</a></span></label>
         <button type="submit" class="btn btn-primary" id="zq-send" disabled>{t['send']}</button>
         {next_step("zq-next", lang)}
       </form>

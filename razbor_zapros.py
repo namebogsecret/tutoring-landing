@@ -137,6 +137,7 @@ def _task_intake():
             ' <span class="muted" id="task-copied" role="status" aria-live="polite"></span></p>\n'
             '        <p class="muted" id="task-long" role="status" hidden></p>\n'
             f'        <p class="muted" id="task-addr">Адрес для заявки: <strong>{TASK_MAIL}</strong>. Если почтовая программа не открылась, скопируйте текст и отправьте его на этот адрес со своей почты: ответ придёт на неё.</p>\n'
+            '        <p class="muted" id="task-privacy"><a class="pv" href="/privacy/" target="_blank" rel="noopener">Как хранятся данные</a></p>\n'
             '      </form>\n'
             '      <script src="/assets/ph-parse.js" defer></script>\n      <script src="/assets/ai-task-paste.js" defer></script>\n')
 

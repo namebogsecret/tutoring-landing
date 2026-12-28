@@ -311,6 +311,15 @@ PAGES = [
 },
 
 {
+  "url": "/privacy/", "lang": "ru", "body": "src/privacy.html",
+  "no_cta": True, "lastmod": "2026-12-28",
+  "title": "Конфиденциальность: какие данные хранятся и как их удалить",
+  "desc": "Какие данные сайт получает из заявки, журналы и статистика, сроки хранения и как удалить свои данные. Privacy notice in English below.",
+  "crumbs": [("Главная", "/"), ("Конфиденциальность", None)],
+  "jsonld": [],
+},
+
+{
   "url": "/repetitor-po-ekzamenu/", "lang": "ru", "body": "src/repetitor-po-ekzamenu.html",
   "no_cta": True, "main": True, "lastmod": "2026-12-24",
   "title": "Репетитор по экзамену: ЕГЭ и ОГЭ — физика, профильная математика, информатика",

@@ -194,7 +194,7 @@ def footer(lang, no_cta=False, lastmod=None, math=True, en_only=False):
         {mainsite}
       </div>{contact_html}
     </div>
-    <div class="loc" style="grid-column:1/-1;">© <span data-year>2026</span> Vladimir Podlevskikh · {loc} · {upd_lbl}: {upd}</div>
+    <div class="loc" style="grid-column:1/-1;">© <span data-year>2026</span> Vladimir Podlevskikh · {loc} · {upd_lbl}: {upd} · <a href="/privacy/{'#en' if lang == 'en' else ''}">{'Privacy' if lang == 'en' else 'Конфиденциальность'}</a></div>
   </div>
 </footer>""" + ("" if no_cta or en_only else net_band())
 

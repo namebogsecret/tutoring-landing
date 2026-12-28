@@ -363,6 +363,7 @@ def _form(subject, n, intro=None, pick=False):
           <p class="task-actions"><a class="btn btn-primary" id="task-mail">Отправить по почте</a> <button type="button" class="btn" id="task-copy">Скопировать текст</button> <span class="muted" id="task-copied" role="status" aria-live="polite"></span></p>
           <p class="muted" id="task-long" role="status" hidden></p>
           <p class="muted" id="task-addr">Адрес для заявки: <strong>vladimir@podlevskikh.com</strong>. Если почтовая программа не открылась, скопируйте текст и отправьте его на этот адрес со своей почты: ответ придёт на неё.</p>
+          <p class="muted" id="task-privacy"><a class="pv" href="/privacy/" target="_blank" rel="noopener">Как хранятся данные</a></p>
         </form>
         <noscript><p>Без JavaScript форма не работает: напишите на <strong>vladimir@podlevskikh.com</strong>.</p></noscript>
         <script src="/assets/ph-parse.js" defer></script>
