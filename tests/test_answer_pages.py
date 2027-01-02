@@ -880,10 +880,10 @@ class TestALevelIbPage(Base):
         al, hl, sl = (self._json(n) for n in ("alevel-physics.json", "ib-physics.json", "ib-physics-sl.json"))
         self.assertEqual([t["maxPrimary"] for t in al["tasks"]], [90, 90, 120])
         self.assertEqual(al["maxPrimary"], 300)
-        # с 29.12.2026 SL в exam-topics хранится весами из 100 (Paper 1A + 1B = 36, Paper 2 = 44, IA = 20), а не сырыми баллами
-        w = [t["maxPrimary"] for t in sl["tasks"]]
-        self.assertEqual((w[0] + w[1], w[2], w[3], sl["maxPrimary"]), (36, 44, 20, 100))
-        self.assertEqual(hl["tasks"][0]["maxPrimary"], 40)
+        # с 29.12.2026 IB в exam-topics хранится весами из 100 (Paper 1A + 1B = 36, Paper 2 = 44, IA = 20), а не сырыми баллами
+        for ib in (sl, hl):
+            w = [t["maxPrimary"] for t in ib["tasks"]]
+            self.assertEqual((w[0] + w[1], w[2], w[3], ib["maxPrimary"]), (36, 44, 20, 100))
         text = visible_text(self.s)
         for must in ("Paper 1 (90 баллов)", "Paper 2 (90)", "Paper 3 (120)", "300 баллов", "25 вопросов (1A)", "40 вопросов (1A)",
                      "240 часов", "150 часов", "24 балла", "13 тем", "9PH0", "Physics data booklet"):
