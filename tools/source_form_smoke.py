@@ -28,6 +28,13 @@ SOURCES = (   # адрес, значение select, exam и subject в заяв
     *((f"/physics-tutor-online/?from={site}", "", None, None) for site in ("calc", "physics", "python", "my", "vuzy")),
     ("/repetitor-po-ekzamenu/", "", None, None),
     ("/?utm_source=vuzy&utm_medium=netband", "", None, None),
+    # блок physics /en: экзамен и тема из utm_campaign; страницы без своего экзамена
+    ("/en/physics-tutor-online/?utm_source=physics.podlevskikh.com&utm_medium=header&utm_campaign=physics-en-a-level-physics-"
+     "projectile-motion&utm_content=en-physics", "alevel", "alevel", "physics"),
+    ("/en/physics-tutor-online/?utm_source=physics.podlevskikh.com&utm_medium=prep-plan&utm_campaign=physics-freefall&utm_content="
+     "en-physics", "", None, "physics"),
+    ("/russian-tutor-abroad/", "", None, None),
+    ("/exam-prep-online/", "", None, None),
 )
 STUB = {"script": "application/javascript", "stylesheet": "text/css", "document": "text/html"}
 CORS = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}
@@ -81,6 +88,11 @@ def run(b, size, path, value, exam, subject):
     got = leads[0] if leads else {}
     ok(len(leads) == 1 and (got.get("exam"), got.get("subject"), got.get("contact")) == (exam, subject, "@smoke_test"),
        f"{name} заявка: {len(leads)} {got}")
+    camp = re.search(r"utm_campaign=([^&]+)", path)
+    if camp:
+        ok((got.get("utm_source"), got.get("utm_campaign")) == ("physics.podlevskikh.com", camp[1]), f"{name} источник и кампания в заявке")
+        ok(pg.inner_text("#zq-title") == ("Request: A-Level Physics, projectile motion" if value else "Request: physics, free fall"),
+           f"{name} тема в заголовке")
     ok(not errs, f"{name} js: {errs}")
     c.close()
 
