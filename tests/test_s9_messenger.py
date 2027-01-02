@@ -318,8 +318,6 @@ if F is not None:
             pg = ctx.new_page()
             pg.set_default_navigation_timeout(30000)
             for page in PAGES:
-                if page in PH_ONLY:   # вся секция там скрыта без JS по конструкции (data-ph-only hidden)
-                    continue
                 with self.subTest(page=page):
                     pg.goto(self.base + "/%s/" % page, wait_until="load")
                     for sel, ch in CHANNELS:

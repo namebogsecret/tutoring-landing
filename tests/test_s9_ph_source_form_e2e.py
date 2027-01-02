@@ -11,7 +11,7 @@ import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCES = ("physics", "exam", "python", "calc", "activities", "praxis", "vuzy")
-RU_SOURCES = ("physics", "exam", "python", "calc")
+RU_SOURCES = ("physics", "exam", "python", "calc", "vuzy")
 PAGES = ("/physics-tutor-online/", "/repetitor-po-ekzamenu/")
 # (параметры, значение списка, заголовок, exam, subject)
 VARIANTS = (
@@ -117,7 +117,7 @@ class Form(unittest.TestCase):
                 with self.subTest(what):
                     self.open(what)
                     heading = self.pg.locator("#fs-lead .fs-title")
-                    # S17: с physics/exam/calc/python форма русская, без экзамена и предмета — общий заголовок;
+                    # S17: с physics/exam/calc/python/vuzy форма русская, без экзамена и предмета — общий заголовок;
                     # остальным источникам без экзамена и предмета форма остаётся прежней, без своего заголовка
                     if exam or subject:
                         self.assertEqual(heading.inner_text(), title)
@@ -173,11 +173,7 @@ class Form(unittest.TestCase):
         self.assertEqual(self.pg.eval_on_selector(link, "a => a.getClientRects().length"), 1)
         self.assertLessEqual(self.pg.evaluate("document.documentElement.scrollWidth"), 360)
 
-    def test_without_ph_unchanged(self):
-        for page in PAGES:
-            for q in ("", "?source=evil", "?exam=xx&subject=yy"):
-                self.open(page + q)
-                self.assertFalse(self.pg.is_visible("#zayavka"), page + q)
+    def test_without_ph_home_unchanged(self):
         self.open("/")
         self.assertEqual(self.pg.locator(".fs-title").count(), 0)
 
