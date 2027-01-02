@@ -253,9 +253,9 @@
     return P && exam ? P.EXAMS[exam] + " — предмет обсудим"
       : sj ? sj.charAt(0).toUpperCase() + sj.slice(1) + " — экзамен обсудим" : none;
   }
-  /* русский сайт-источник, с которого пришли по referrer: physics|exam|calc|python либо "" */
+  /* русский сайт-источник, с которого пришли по referrer, либо "" */
   function refSite() {
-    var m = /^https:\/\/(physics|exam|calc|python)\.podlevskikh\.com(?:[\/?#]|$)/.exec(document.referrer || "");
+    var m = /^https:\/\/(physics|exam|calc|python|vuzy|olymp|calculators)\.podlevskikh\.com(?:[\/?#]|$)/.exec(document.referrer || "");
     return m ? m[1] : "";
   }
   /* Главная -> русская форма: тексты блока и список экзаменов. empty — подпись пустой строки ("" = экзамен известен) */
@@ -334,22 +334,22 @@
     var page = sec.getAttribute("data-exam"), selExam = document.getElementById("zv-exam");
     var role = document.getElementById("zv-role");
     var asked = paramExam(), p = ph(), phOnly = !!(sec.hasAttribute && sec.hasAttribute("data-ph-only")), title = phOnly ? phTitle() : "";
-    /* посадочная без своей формы: блок виден только пришедшим по ph-ссылке */
-    if (phOnly && !title && !p.source) return;
-    if (asked) choose(selExam, asked, EXAMS[asked].label);
-    else if (phOnly) choose(selExam, "", noExam(p.exam, p.subject, "Экзамен не выбран"));
+    if (phOnly) {
+      /* список открыт до скрипта: уже выбранный человеком экзамен не трогаем, подписываем только пустую первую строку */
+      selExam.options[0].textContent = noExam(p.exam, p.subject, "Экзамен не выбран");
+      if (asked && !selExam.value) choose(selExam, asked, EXAMS[asked].label);
+    } else if (asked) choose(selExam, asked, EXAMS[asked].label);
     else selExam.value = has(EXAMS, page) ? page : "ege-physics";
     if (phOnly) {
       page = sec.getAttribute("data-page");
       var h = sec.querySelector("h2");
       if (h && title) h.textContent = title;
-      sec.hidden = false;
     }
     var open = document.getElementById("zayavka-open");
     if (open) open.addEventListener("click", function () { cta("zayavka-open-" + page); });
     var track = tracker("zayavka", function () { return selExam.value; });
     /* мессенджеры под формой (#zv-msgr): текст следует за выбранным экзаменом; номер задания — только пока выбран начальный */
-    var first = selExam.value, n = helloTask(first);
+    var first = phOnly ? asked : selExam.value, n = helloTask(first);
     var msgr = function () {
       var k = selExam.value;
       greet(["zv-tg", "zv-wa"], has(EXAMS, k)
@@ -378,6 +378,8 @@
       }
     });
     form.hidden = false;
+    /* на посадочных форма стоит в разметке открытой, а кнопка до этой строки выключена: без скрипта браузер унёс бы контакт в адрес */
+    document.getElementById("zv-send").disabled = false;
     watch(form, track);
   }
   /* /en/praxis/: экзамен из ?exam=5266|5165 (без него — по subject, иначе 5266); человек ничего не выбирает */
@@ -399,7 +401,7 @@
     if (page === "en-praxis") ex = praxisExam();
     var p = ph(), ref = refSite(), title = page === "home" ? phTitle() : "";
     /* пришли с русского сайта-источника: вся форма главной по-русски и со списком экзаменов */
-    var ru = page === "home" && (/^(?:physics|exam|calc|python)$/.test(p.source) || !!ref), T = has(EXAMS, page) || ru ? RU : EN;
+    var ru = page === "home" && (/^(?:physics|exam|calc|python|vuzy)$/.test(p.source) || !!ref), T = has(EXAMS, page) || ru ? RU : EN;
     if (ru) {
       sel = russify(sec, form, asked ? "" : noExam(p.exam, p.subject || ((p.source || ref) === "physics" ? "physics" : ""), "Экзамен обсудим"));
       title = title || "Заявка репетитору по физике и математике";
