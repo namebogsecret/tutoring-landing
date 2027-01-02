@@ -111,6 +111,29 @@ class OpenForm(unittest.TestCase):
                     self.send(pg)
                     self.assertEqual((leads[0]["exam"], leads[0]["subject"]), ("oge", "math"))
 
+    def test_choice_before_script_kept(self):
+        """Медленная сеть: экзамен выбран до загрузки zayavka.js — скрипт его не стирает."""
+        for page in PAGES:
+            for q in ("?from=vuzy", "?source=physics&exam=ege&subject=physics"):
+                with self.subTest(page + q):
+                    pg, leads, _ = self.open(page, SIZES[0], js=True)
+                    held = []
+                    pg.route("**/assets/zayavka.js*", lambda rt, _req, got=held: got.append(rt))
+                    pg.goto("http://127.0.0.1:%d%s%s" % (self.srv.server_port, page, q), wait_until="commit")
+                    pg.wait_for_selector("#zv-next")
+                    self.assertEqual(pg.input_value("#zv-exam"), "")
+                    self.assertTrue(pg.is_disabled("#zv-send"))
+                    pg.select_option("#zv-exam", "oge-math")
+                    for _ in range(100):
+                        if held:
+                            break
+                        pg.wait_for_timeout(100)
+                    held[0].continue_()
+                    pg.wait_for_selector("#zv-send:enabled")
+                    self.assertEqual(pg.input_value("#zv-exam"), "oge-math")
+                    self.send(pg)
+                    self.assertEqual((leads[0]["exam"], leads[0]["subject"]), ("oge", "math"))
+
     def test_without_js(self):
         for page in PAGES:
             pg, _, _ = self.open(page, SIZES[0], js=False)

@@ -24,6 +24,10 @@ SOURCES = (   # адрес, значение select, exam и subject в заяв
     ("/oge-math/?exam=oge&subject=math&source=exam&utm_source=exam.podlevskikh.com", "oge-math", "oge", "math"),
     ("/ege-informatics/?exam=ege&subject=informatics&source=python&utm_source=python.podlevskikh.com",
      "ege-informatics", "ege", "informatics"),
+    # автор-карточка network-footer.js: /physics-tutor-online/?from=<сайт>, экзамен неизвестен; главная для vuzy — русская
+    *((f"/physics-tutor-online/?from={site}", "", None, None) for site in ("calc", "physics", "python", "my", "vuzy")),
+    ("/repetitor-po-ekzamenu/", "", None, None),
+    ("/?utm_source=vuzy&utm_medium=netband", "", None, None),
 )
 STUB = {"script": "application/javascript", "stylesheet": "text/css", "document": "text/html"}
 CORS = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}
@@ -62,7 +66,7 @@ def run(b, size, path, value, exam, subject):
             pg.close()
             if n == 3:
                 raise
-    p, contact = ("zv", "#zv-email") if "tutor-online" in path else ("zq", "#zq-contact")
+    p, contact = ("zv", "#zv-email") if path.startswith(("/physics-tutor-online/", "/repetitor-po-ekzamenu/")) else ("zq", "#zq-contact")
     pg.wait_for_selector(f"#{p}-send:enabled")
     pg.wait_for_timeout(1500)
     name = f"{size[0]} {path.split('?')[0]} [{value or 'экзамен обсудим'}]"

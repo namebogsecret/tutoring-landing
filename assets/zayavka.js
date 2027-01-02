@@ -334,8 +334,11 @@
     var page = sec.getAttribute("data-exam"), selExam = document.getElementById("zv-exam");
     var role = document.getElementById("zv-role");
     var asked = paramExam(), p = ph(), phOnly = !!(sec.hasAttribute && sec.hasAttribute("data-ph-only")), title = phOnly ? phTitle() : "";
-    if (asked) choose(selExam, asked, EXAMS[asked].label);
-    else if (phOnly) choose(selExam, "", noExam(p.exam, p.subject, "Экзамен не выбран"));
+    if (phOnly) {
+      /* список открыт до скрипта: уже выбранный человеком экзамен не трогаем, подписываем только пустую первую строку */
+      selExam.options[0].textContent = noExam(p.exam, p.subject, "Экзамен не выбран");
+      if (asked && !selExam.value) choose(selExam, asked, EXAMS[asked].label);
+    } else if (asked) choose(selExam, asked, EXAMS[asked].label);
     else selExam.value = has(EXAMS, page) ? page : "ege-physics";
     if (phOnly) {
       page = sec.getAttribute("data-page");
@@ -346,7 +349,7 @@
     if (open) open.addEventListener("click", function () { cta("zayavka-open-" + page); });
     var track = tracker("zayavka", function () { return selExam.value; });
     /* мессенджеры под формой (#zv-msgr): текст следует за выбранным экзаменом; номер задания — только пока выбран начальный */
-    var first = selExam.value, n = helloTask(first);
+    var first = phOnly ? asked : selExam.value, n = helloTask(first);
     var msgr = function () {
       var k = selExam.value;
       greet(["zv-tg", "zv-wa"], has(EXAMS, k)
