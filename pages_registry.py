@@ -148,7 +148,7 @@ PAGES = [
 
 # ═══ Physics tutor online (EN twin of /physics-tutor-online/) ═══
 {
-  "url": "/en/physics-tutor-online/", "lang": "en", "body": "src/en-physics-tutor-online.html", "lastmod": "2026-12-29",
+  "url": "/en/physics-tutor-online/", "lang": "en", "body": "src/en-physics-tutor-online.html", "lastmod": "2027-01-02",
   "alternates": [("ru", "/physics-tutor-online/"), ("en", "/en/physics-tutor-online/"),
                  ("x-default", "/en/physics-tutor-online/")],
   "title": "Physics Tutor Online, 1:1 — MSU Physicist, Praxis 200/200",
@@ -474,7 +474,7 @@ PAGES = [
 # ═══════════════ SEGMENT 1 — Русскоязычным за рубежом (RU) ════════════════
 {
   "url": "/russian-tutor-abroad/", "lang": "ru", "body": "src/russian-tutor-abroad.html",
-  "lastmod": "2026-11-28",
+  "lastmod": "2027-01-02",
   "title": "Репетитор по физике и математике для русскоязычных за рубежом",
   "desc": "Репетитор по физике и математике для русскоязычных семей за границей: IB, AP, A-Level, IGCSE на русском и английском. Любой часовой пояс.",
   "og_title": "Репетитор для русскоязычных за рубежом — физика и математика",
@@ -594,7 +594,7 @@ PAGES = [
 
 # ═══════ Страница репетитора для AI-выдачи (ChatGPT/Claude): ответы на вопросы выбирающих ═══════
 {
-  "url": "/exam-prep-online/", "lang": "ru", "body": "src/exam-prep-online.html", "lastmod": "2026-11-28",
+  "url": "/exam-prep-online/", "lang": "ru", "body": "src/exam-prep-online.html", "lastmod": "2027-01-02",
   "title": "Подготовка к экзаменам онлайн — репетитор по физике и математике, физик МГУ",
   "desc": "Подготовка к ЕГЭ, ОГЭ, ДВИ, IB, AP, SAT, A-Level и IGCSE онлайн 1:1. Физик МГУ, 23 года частного преподавания, 350+ учеников.",
   "og_title": "Подготовка к экзаменам онлайн — страница репетитора Владимира Подлевских",

@@ -242,6 +242,34 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
   <div class="wrap">
     <p class="eyebrow reveal">Online, one-to-one</p>
     <h1 class="reveal">Physics tutor online — <em>MSU physicist</em>, 23 years of private tutoring.</h1>
+    <div class="fs-lead" id="fs-lead" data-page="en-physics-tutor-online">
+      <h2 class="fs-title" id="zq-title">Request to the tutor</h2>
+      <form id="zq-form" novalidate>
+        <div class="fs-exam">
+          <label for="zq-exam">Exam</label>
+          <select id="zq-exam">
+            <option value="" selected>Not sure yet</option>
+            <option value="ib">IB Physics</option>
+            <option value="ap">AP Physics</option>
+            <option value="alevel">A-Level Physics</option>
+            <option value="igcse">IGCSE Physics</option>
+            <option value="gcse">GCSE Physics</option>
+          </select>
+        </div>
+        <label class="fs-label" for="zq-contact">Telegram, phone or email</label>
+        <input id="zq-contact" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="100" />
+        <div class="fs-msg" id="zq-msg" role="status" aria-live="polite" hidden></div>
+        <label class="fs-consent" for="zq-consent"><input id="zq-consent" type="checkbox" /> <span><span class="ct">I agree that my contact is stored to reply to this request; no mailings</span> <a class="pv" href="/en/privacy/" target="_blank" rel="noopener">Details</a></span></label>
+        <button type="submit" class="btn btn-primary" id="zq-send" disabled>Send request</button>
+        <div class="fs-next" id="zq-next">What happens next: I will message you myself, ask about your goal and exam date, and suggest a time for a 20-min diagnostic.</div>
+      </form>
+      <div class="fs-done" id="zq-done" role="status" hidden></div>
+      <div class="fs-or">Or message me now:</div>
+      <div class="fs-links">
+        <a class="btn btn-ghost" id="zq-tg" href="https://t.me/VladimirPodlevskikh" target="_blank" rel="noopener">Telegram</a>
+        <a class="btn btn-ghost" id="zq-wa" href="https://wa.me/37455873402" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </div>
     <p class="lead reveal">One-to-one physics lessons in English or Russian for IB, AP, SAT, A-level and Cambridge IGCSE, as well as the Russian exams ЕГЭ, ОГЭ and ДВИ and physics olympiads.</p>
     <div class="subhero-actions reveal">
       <a class="btn btn-primary btn-lg" data-cta="calendly" href="#">Book a diagnostic</a>
@@ -254,6 +282,9 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
       <div><b>200/200</b><span>US Praxis Physics and Maths</span></div>
     </div>
   </div>
+  <script src="/assets/ph-parse.js" defer></script>
+  <script src="/assets/en-topics.js" defer></script>
+  <script src="/assets/zayavka.js" defer></script>
 </section>
 
 <!-- ===================== BODY ===================== -->
@@ -387,7 +418,7 @@ addEventListener("load",function(){go();setTimeout(go,600);if(document.fonts)doc
         </div>
       </div>
     </div>
-    <div class="loc" style="grid-column:1/-1;">© <span data-year>2026</span> Vladimir Podlevskikh · Online worldwide (GMT+2/+3) · Last updated: <time datetime="2026-12">December 2026</time> · <a href="/en/privacy/">Privacy</a></div>
+    <div class="loc" style="grid-column:1/-1;">© <span data-year>2026</span> Vladimir Podlevskikh · Online worldwide (GMT+2/+3) · Last updated: <time datetime="2027-01">January 2027</time> · <a href="/en/privacy/">Privacy</a></div>
   </div>
 </footer>
 

@@ -6,7 +6,9 @@
 
 RU_PAGES = ("ege-physics", "ege-math", "ege-informatics", "oge-physics", "oge-math", "oge-informatics")
 EN_PAGES = ("home", "en-praxis", "ib-physics-tutor", "ap-physics-tutor", "igcse-physics-0625",
-            "a-level-physics-tutor")
+            "a-level-physics-tutor", "en-physics-tutor-online")
+# страницы без своего экзамена: в списке пустая первая строка, экзамен — из ссылки или рукой; заголовок стоит в разметке
+RU_MULTI = ("russian-tutor-abroad", "exam-prep-online")
 
 # порядок, ключи и подписи — как EXAMS в assets/zayavka.js
 EXAMS = (
@@ -17,6 +19,19 @@ EXAMS = (
     ("oge-math", "ОГЭ математика"),
     ("oge-informatics", "ОГЭ информатика"),
 )
+
+# международные экзамены: ключ (= exam в заявке) и подпись; ключи — как INTL в assets/zayavka.js
+INTL = (("ib", "IB"), ("ap", "AP"), ("alevel", "A-Level"), ("igcse", "IGCSE"))
+MULTI = {
+    "en-physics-tutor-online": (("", "Not sure yet"),) + tuple((k, v + " Physics") for k, v in INTL)
+    + (("gcse", "GCSE Physics"),),
+    "russian-tutor-abroad": (("", "Экзамен обсудим"),) + INTL + EXAMS,
+    "exam-prep-online": (("", "Экзамен обсудим"),) + EXAMS + INTL,
+}
+# на этой странице не обещаем «free» (tests/test_en_physics_online.py)
+NEXT = {"en-physics-tutor-online": "What happens next: I will message you myself, ask about your goal and exam date, "
+                                   "and suggest a time for a 20-min diagnostic."}
+MULTI_TITLE = {"ru": "Заявка репетитору", "en": "Request to the tutor"}
 
 # Тексты "ru" и "exam" повторены в RU_FORM (assets/zayavka.js): им скрипт переводит форму главной для пришедших
 # с русских сайтов-источников. Менять вместе.
@@ -31,6 +46,7 @@ TEXT = {
         "or": "Или напишите сразу:",
     },
     "en": {
+        "exam": "Exam",
         "label": "Telegram, phone or email",
         "consent": "I agree that my contact is stored to reply to this request; no mailings",
         "send": "Send request",
@@ -41,18 +57,19 @@ TEXT = {
 }
 
 
-def next_step(block_id, lang="ru"):
+def next_step(block_id, lang="ru", text=None):
     """Строка «Что дальше» сразу после кнопки, внутри формы: после отправки скрывается вместе с ней."""
-    return f'<div class="fs-next" id="{block_id}">{TEXT[lang]["next"]}</div>'
+    return f'<div class="fs-next" id="{block_id}">{text or TEXT[lang]["next"]}</div>'
 
 
-def exam_select(slug):
-    """Выбор экзамена на странице экзамена: её экзамен выбран прямо в разметке (верно и без JS). Без name."""
+def exam_select(slug, lang="ru"):
+    """Выбор экзамена: на странице экзамена её экзамен выбран прямо в разметке (верно и без JS), на MULTI — пустая строка. Без name."""
+    chosen = "" if slug in MULTI else slug
     options = "".join(
         f"""
-            <option value="{key}"{' selected' if key == slug else ''}>{label}</option>""" for key, label in EXAMS)
+            <option value="{key}"{' selected' if key == chosen else ''}>{label}</option>""" for key, label in MULTI.get(slug, EXAMS))
     return f"""<div class="fs-exam">
-          <label for="zq-exam">{TEXT['ru']['exam']}</label>
+          <label for="zq-exam">{TEXT[lang]['exam']}</label>
           <select id="zq-exam">{options}
           </select>
         </div>
@@ -61,19 +78,21 @@ def exam_select(slug):
 
 def first_screen(slug, lang=None):
     """HTML блока для страницы slug («home» — главная). Язык по умолчанию — язык страницы."""
-    if slug not in RU_PAGES + EN_PAGES:
+    if slug not in RU_PAGES + EN_PAGES + RU_MULTI:
         raise ValueError(f"first_screen: неизвестная страница {slug!r}")
-    lang = lang or ("ru" if slug in RU_PAGES else "en")
+    lang = lang or ("ru" if slug in RU_PAGES + RU_MULTI else "en")
     t = TEXT[lang]
-    exam = exam_select(slug) if slug in RU_PAGES else ""
+    exam = exam_select(slug, lang) if slug in RU_PAGES or slug in MULTI else ""
+    title = f"""<h2 class="fs-title" id="zq-title">{MULTI_TITLE[lang]}</h2>
+      """ if slug in MULTI else ""
     return f"""<div class="fs-lead" id="fs-lead" data-page="{slug}">
-      <form id="zq-form" novalidate>
+      {title}<form id="zq-form" novalidate>
         {exam}<label class="fs-label" for="zq-contact">{t['label']}</label>
         <input id="zq-contact" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="100" />
         <div class="fs-msg" id="zq-msg" role="status" aria-live="polite" hidden></div>
         <label class="fs-consent" for="zq-consent"><input id="zq-consent" type="checkbox" /> <span><span class="ct">{t['consent']}</span> <a class="pv" href="{'/en' if lang == 'en' else ''}/privacy/" target="_blank" rel="noopener">{'Details' if lang == 'en' else 'Подробнее'}</a></span></label>
         <button type="submit" class="btn btn-primary" id="zq-send" disabled>{t['send']}</button>
-        {next_step("zq-next", lang)}
+        {next_step("zq-next", lang, NEXT.get(slug))}
       </form>
       <div class="fs-done" id="zq-done" role="status" hidden></div>
       <div class="fs-or">{t['or']}</div>

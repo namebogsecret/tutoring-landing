@@ -240,6 +240,39 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
   <div class="wrap">
     <p class="eyebrow reveal">Русскоязычным семьям за рубежом</p>
     <h1 class="reveal">Репетитор по физике и математике <em>для русскоязычных за рубежом</em>.</h1>
+    <div class="fs-lead" id="fs-lead" data-page="russian-tutor-abroad">
+      <h2 class="fs-title" id="zq-title">Заявка репетитору</h2>
+      <form id="zq-form" novalidate>
+        <div class="fs-exam">
+          <label for="zq-exam">Экзамен</label>
+          <select id="zq-exam">
+            <option value="" selected>Экзамен обсудим</option>
+            <option value="ib">IB</option>
+            <option value="ap">AP</option>
+            <option value="alevel">A-Level</option>
+            <option value="igcse">IGCSE</option>
+            <option value="ege-physics">ЕГЭ физика</option>
+            <option value="ege-math">ЕГЭ математика (профиль)</option>
+            <option value="ege-informatics">ЕГЭ информатика</option>
+            <option value="oge-physics">ОГЭ физика</option>
+            <option value="oge-math">ОГЭ математика</option>
+            <option value="oge-informatics">ОГЭ информатика</option>
+          </select>
+        </div>
+        <label class="fs-label" for="zq-contact">Telegram, телефон или email</label>
+        <input id="zq-contact" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="100" />
+        <div class="fs-msg" id="zq-msg" role="status" aria-live="polite" hidden></div>
+        <label class="fs-consent" for="zq-consent"><input id="zq-consent" type="checkbox" /> <span><span class="ct">Согласен(на), чтобы мой контакт хранился для ответа по заявке; рассылок нет</span> <a class="pv" href="/privacy/" target="_blank" rel="noopener">Подробнее</a></span></label>
+        <button type="submit" class="btn btn-primary" id="zq-send" disabled>Оставить заявку</button>
+        <div class="fs-next" id="zq-next">Что дальше: я сам напишу вам по этому контакту, спрошу про класс и цель и предложу время бесплатной 20-минутной диагностики.</div>
+      </form>
+      <div class="fs-done" id="zq-done" role="status" hidden></div>
+      <div class="fs-or">Или напишите сразу:</div>
+      <div class="fs-links">
+        <a class="btn btn-ghost" id="zq-tg" href="https://t.me/VladimirPodlevskikh" target="_blank" rel="noopener">Telegram</a>
+        <a class="btn btn-ghost" id="zq-wa" href="https://wa.me/37455873402" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </div>
     <p class="lead reveal">Ваш ребёнок переехал и учится в международной школе? Я физик, выпускник МГУ, и преподаю на русском и английском, поэтому помогу перейти на IB, AP, A-Level или IGCSE, не потеряв сильную математическую базу. Занятия на русском, английском или смешанно.</p>
     <div class="subhero-actions reveal">
       <a class="btn btn-primary btn-lg" data-cta="calendly" href="#">Бесплатная диагностика, 20 минут</a>
@@ -252,6 +285,8 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
       <div><b>USD / EUR</b><span>оплата из любой страны</span></div>
     </div>
   </div>
+  <script src="/assets/ph-parse.js" defer></script>
+  <script src="/assets/zayavka.js" defer></script>
 </section>
 
 <div class="cred-strip">
@@ -456,7 +491,7 @@ window.addEventListener("unhandledrejection",function(ev){var r=ev.reason;p({typ
         </div>
       </div>
     </div>
-    <div class="loc" style="grid-column:1/-1;">© <span data-year>2026</span> Vladimir Podlevskikh · Онлайн по всему миру (GMT+2/+3) · Обновлено: <time datetime="2026-11">ноябрь 2026</time> · <a href="/privacy/">Конфиденциальность</a></div>
+    <div class="loc" style="grid-column:1/-1;">© <span data-year>2026</span> Vladimir Podlevskikh · Онлайн по всему миру (GMT+2/+3) · Обновлено: <time datetime="2027-01">январь 2027</time> · <a href="/privacy/">Конфиденциальность</a></div>
   </div>
 </footer><div class="net-band" style="background:#1C2536;border-top:1px solid rgba(255,255,255,.1);padding:36px 16px 28px;text-align:center;font-family:'Manrope',-apple-system,Segoe UI,Roboto,sans-serif"><div style="font-weight:700;color:#A9B0C0;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px">Проекты сети</div><nav style="display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;max-width:860px;margin:0 auto"><a style="color:#D9B477;text-decoration:none;font-size:14.5px;white-space:nowrap;font-weight:500" href="https://physics.podlevskikh.com/">Физика — теория и практика</a><a style="color:#D9B477;text-decoration:none;font-size:14.5px;white-space:nowrap;font-weight:500" href="https://calc.podlevskikh.com/">Баллы ЕГЭ/ОГЭ</a><a style="color:#D9B477;text-decoration:none;font-size:14.5px;white-space:nowrap;font-weight:500" href="https://calculators.podlevskikh.com/">Калькуляторы</a><a style="color:#D9B477;text-decoration:none;font-size:14.5px;white-space:nowrap;font-weight:500" href="https://olymp.podlevskikh.com/">Олимпиады физ-мат</a><a style="color:#D9B477;text-decoration:none;font-size:14.5px;white-space:nowrap;font-weight:500" href="https://exam.podlevskikh.com/">Экспресс-тест по экзаменам</a><a style="color:#D9B477;text-decoration:none;font-size:14.5px;white-space:nowrap;font-weight:500" href="https://graph.podlevskikh.com/">Графический калькулятор</a><a style="color:#D9B477;text-decoration:none;font-size:14.5px;white-space:nowrap;font-weight:500" href="https://python.podlevskikh.com/">Python Learning Game</a><a style="color:#D9B477;text-decoration:none;font-size:14.5px;white-space:nowrap;font-weight:500" href="https://praxis.podlevskikh.com/">Praxis 5266</a><a style="color:#D9B477;text-decoration:none;font-size:14.5px;white-space:nowrap;font-weight:500" href="https://rocket.podlevskikh.com/">RocketSim</a><a style="color:#D9B477;text-decoration:none;font-size:14.5px;white-space:nowrap;font-weight:500" href="https://space.podlevskikh.com/">Interstellar</a><a style="color:#D9B477;text-decoration:none;font-size:14.5px;white-space:nowrap;font-weight:500" href="https://podlevskikh.com/">Главный сайт</a></nav></div>
 

@@ -19,8 +19,14 @@
     "ib-physics-tutor": { exam: "ib", subject: "physics", label: "IB Physics" },
     "ap-physics-tutor": { exam: "ap", subject: "physics", label: "AP Physics" },
     "igcse-physics-0625": { exam: "igcse", subject: "physics", label: "IGCSE Physics" },
-    "a-level-physics-tutor": { exam: "alevel", subject: "physics", label: "A-Level Physics" }
+    "a-level-physics-tutor": { exam: "alevel", subject: "physics", label: "A-Level Physics" },
+    /* multi: своего экзамена у страницы нет, в разметке список с пустой первой строкой (MULTI в first_screen.py) */
+    "en-physics-tutor-online": { multi: true, subject: "physics" },
+    "russian-tutor-abroad": { multi: true, ru: true },
+    "exam-prep-online": { multi: true, ru: true }
   };
+  /* международные экзамены списка MULTI (ключ = exam в заявке) */
+  var INTL = { ib: 1, ap: 1, alevel: 1, igcse: 1, gcse: 1 };
   var RU = {
     bad: "Укажите @имя в Telegram, телефон с кодом страны (+7\u2026) или email.",
     consent: "Нужно согласие на хранение контакта, иначе я не смогу ответить на заявку.",
@@ -195,10 +201,11 @@
     }
     return out;
   }
-  /* главная и блок data-ph-only: своего экзамена у страницы нет, его можно вывести из ссылки */
+  /* главная, страницы multi и блок data-ph-only: своего экзамена у страницы нет, его можно вывести из ссылки */
   function wide() {
     var f = document.getElementById("fs-lead"), z = document.getElementById("zayavka");
-    return !!((f && f.getAttribute("data-page") === "home") || (z && z.hasAttribute && z.hasAttribute("data-ph-only")));
+    var pg = f ? f.getAttribute("data-page") || "" : "";
+    return !!(pg === "home" || (has(QUICK, pg) && QUICK[pg].multi) || (z && z.hasAttribute && z.hasAttribute("data-ph-only")));
   }
   function paramExam() {
     var m = /[?&]exam=([^&#]*)/.exec(location.search || ""), v = "";
@@ -391,6 +398,41 @@
     for (var i = 0; i < els.length; i++) els[i].textContent = ex.label;
     return ex;
   }
+  /* Страница multi: экзамен и тема из ссылки, заголовок, приветствие. Человек уже выбрал экзамен — выбор не трогаем. */
+  function multiForm(sec, sel, conf, asked) {
+    var p = ph(), en = !conf.ru, camp = en && window.TpEnTopics ? window.TpEnTopics.parse(qs("utm_campaign")) : { exam: "", topic: "" };
+    var e = qs("exam").toLowerCase(), want = asked || (has(INTL, e) ? e : camp.exam);
+    /* русский экзамен на английской странице (ссылка «English version» переносит параметры): подпись латиницей */
+    var label = asked ? (en ? asked.split("-")[0].toUpperCase() + " " + EXAMS[asked].subject : EXAMS[asked].label) : want.toUpperCase();
+    if (!en) sel.options[0].textContent = noExam(p.exam, p.subject, "Экзамен обсудим");
+    if (want && !sel.value) choose(sel, want, label);
+    var name = function () { return sel.value ? sel.options[sel.selectedIndex].textContent : ""; };
+    var title = document.getElementById("zq-title"), plain = title ? title.textContent : "";
+    var head = function () {
+      if (!title) return;
+      if (en) title.textContent = sel.value || camp.topic ? "Request: " + (name() || "physics") + (camp.topic ? ", " + camp.topic : "") : plain;
+      else title.textContent = (sel.value === want && phTitle()) || (sel.value ? "Заявка: " + (has(INTL, sel.value) ? "подготовка к " : "") + name() : plain);
+    };
+    head();
+    sel.addEventListener("change", head);
+    return {
+      who: function () {
+        var k = sel.value;
+        if (has(EXAMS, k)) return EXAMS[k];
+        return has(INTL, k) ? { exam: k, subject: conf.subject || "", label: name() }
+          : { exam: want ? "" : p.exam, subject: p.subject || conf.subject || "", label: "" };
+      },
+      hello: function () {
+        var k = sel.value, n = k && k === want ? helloTask(k) : 0;
+        if (en) {
+          return !k && !camp.topic ? "Hello! I am looking for a physics tutor."
+            : "Hello! " + (name() || "Physics") + (camp.topic ? ", " + camp.topic : "") + (n ? ", question " + n : "") + ".";
+        }
+        return k ? "Здравствуйте! " + (has(INTL, k) ? "Подготовка к " : "") + name() + (n ? ", задание " + n : "") + "."
+          : phHello() || "Здравствуйте! Ищу репетитора.";
+      }
+    };
+  }
   function initQuick() {
     var sec = document.getElementById("fs-lead"), form = document.getElementById("zq-form");
     if (!sec || !form) return;
@@ -398,16 +440,17 @@
     if (!has(EXAMS, page) && !has(QUICK, page)) return;
     var btn = document.getElementById("zq-send"), asked = paramExam(), sel = document.getElementById("zq-exam");
     var ex = asked ? EXAMS[asked] : has(EXAMS, page) ? EXAMS[page] : QUICK[page];
+    var multi = has(QUICK, page) && QUICK[page].multi && sel ? multiForm(sec, sel, QUICK[page], asked) : null;
     if (page === "en-praxis") ex = praxisExam();
     var p = ph(), ref = refSite(), title = page === "home" ? phTitle() : "";
     /* пришли с русского сайта-источника: вся форма главной по-русски и со списком экзаменов */
-    var ru = page === "home" && (/^(?:physics|exam|calc|python|vuzy)$/.test(p.source) || !!ref), T = has(EXAMS, page) || ru ? RU : EN;
+    var ru = page === "home" && (/^(?:physics|exam|calc|python|vuzy)$/.test(p.source) || !!ref), T = has(EXAMS, page) || ru || (multi && QUICK[page].ru) ? RU : EN;
     if (ru) {
       sel = russify(sec, form, asked ? "" : noExam(p.exam, p.subject || ((p.source || ref) === "physics" ? "physics" : ""), "Экзамен обсудим"));
       title = title || "Заявка репетитору по физике и математике";
     }
     /* экзамен из ссылки; если браузер по «назад» уже вернул другой выбор человека — не трогаем */
-    if (sel && asked && (ru || sel.value === page)) choose(sel, asked, EXAMS[asked].label);
+    if (!multi && sel && asked && (ru || sel.value === page)) choose(sel, asked, EXAMS[asked].label);
     if (!asked && page === "home" && (p.exam || p.subject)) ex = { exam: p.exam, subject: p.subject };
     if (title) {
       var h = document.createElement("h2");
@@ -423,7 +466,7 @@
       T: T, mailto: false, ok: "quick-send-", err: "quick-error-",
       okText: function (kind) { return T[kind]; },
       who: function () {
-        var e = sel && has(EXAMS, sel.value) ? EXAMS[sel.value] : ex;
+        var e = multi ? multi.who() : sel && has(EXAMS, sel.value) ? EXAMS[sel.value] : ex;
         return { slug: page, exam: e.exam, subject: e.subject, role: "", label: e.label };
       }
     });
@@ -433,7 +476,8 @@
        ничего другого из адреса */
     var hello = function () {
       var k = key(), e = sel && has(EXAMS, k) ? EXAMS[k] : ex, hi = "";
-      if (e.label) {
+      if (multi) hi = multi.hello();
+      else if (e.label) {
         var n = k === first ? helloTask(first) : 0;
         hi = T === RU || asked ? "Здравствуйте! " + e.label + (n ? ", задание " + n : "") + "."
           : "Hello! " + e.label + (n ? ", question " + n : "") + ".";
